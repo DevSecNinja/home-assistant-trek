@@ -1,0 +1,20 @@
+---
+name: Config Sync
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+# No workflow-level grant: the sync job below asks for what it needs
+# (zizmor excessive-permissions, DevSecNinja/repo-steward T332).
+permissions: {}
+
+jobs:
+  sync:
+    uses: DevSecNinja/.github/.github/workflows/config-sync.yml@be4ad185104ac024876f6a1db398786a5511d435 # v6.1.0
+    permissions:
+      contents: write
+      pull-requests: write
+    secrets:
+      AUTOMATION_APP_PRIVATE_KEY: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
