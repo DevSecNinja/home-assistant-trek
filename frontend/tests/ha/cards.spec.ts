@@ -127,8 +127,6 @@ for (const scheme of ["light", "dark"] as const) {
     const stats = page.locator("trek-stats-card").first();
     for (const [key, label] of [
       ["countries_visited", "Countries"],
-      ["cities_visited", "Cities"],
-      ["places_visited", "Places"],
       ["total_trips", "Trips"],
     ] as const) {
       const value = values[key]!.state;
@@ -138,6 +136,16 @@ for (const scheme of ["light", "dark"] as const) {
           exact: true,
         }),
       ).toBeVisible();
+    }
+    // Cities and places visited are disabled by default: no state, no tile.
+    for (const [key, label] of [
+      ["cities_visited", "Cities"],
+      ["places_visited", "Places"],
+    ] as const) {
+      expect(values[key], key).toBeUndefined();
+      await expect(
+        stats.getByRole("button", { name: new RegExp(` ${label}$`) }),
+      ).toHaveCount(0);
     }
 
     const packing = page.locator("trek-packing-card").first();

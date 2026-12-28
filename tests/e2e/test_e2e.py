@@ -65,8 +65,6 @@ CORE_KEYS = {
     "next_reservation_start",
     "total_trips",
     "countries_visited",
-    "cities_visited",
-    "places_visited",
     "days_travelled",
     "distance_travelled",
     "bucket_list",
@@ -77,10 +75,15 @@ EXTRA_KEYS = {
     "trip_budget",
     "packing_progress",
     "open_todos",
-    "unread_notifications",
     "packing",
     "todos",
 }
+# Registered but disabled by default; test_oauth_entry enables them on the
+# OAuth entry, so its later checks cover them too.
+DISABLED_CORE_KEYS = {"cities_visited", "places_visited"}
+DISABLED_EXTRA_KEYS = {"unread_notifications"}
+DISABLED_KEYS = DISABLED_CORE_KEYS | DISABLED_EXTRA_KEYS
+OAUTH_KEYS = CORE_KEYS | EXTRA_KEYS | DISABLED_KEYS
 STATS_KEYS = {
     "total_trips": "total_trips",
     "countries_visited": "total_countries",
@@ -182,6 +185,39 @@ def wait_loaded(ha: HomeAssistant, entry_id: str, keys: set[str]) -> dict[str, s
     )
 
 
+def assert_disabled_by_default(
+    ha: HomeAssistant, entry_id: str, keys: set[str]
+) -> dict[str, dict[str, Any]]:
+    """The rarely used sensors are registered, disabled and without a state."""
+    registry = ha.registry(entry_id)
+    for key in keys:
+        assert registry[key]["disabled_by"] == "integration", registry[key]
+        assert ha.state(registry[key]["entity_id"]) is None, key
+    return registry
+
+
+def enable_disabled_by_default(
+    ha: HomeAssistant, entry_id: str, keys: set[str]
+) -> dict[str, str]:
+    """Enable the sensors that start disabled and wait for the entry reload."""
+    registry = assert_disabled_by_default(ha, entry_id, keys)
+    result = ha.enable_entities([registry[key]["entity_id"] for key in sorted(keys)])
+    assert result.get("reload_delay"), result
+
+    def reloaded() -> dict[str, str] | None:
+        if ha.entry(entry_id)["state"] != "loaded":
+            return None
+        entities = ha.entities(entry_id)
+        states = [ha.state(eid) for eid in entities.values()]
+        if not all(live(s) and s["state"] != "unavailable" for s in states):
+            return None
+        return entities
+
+    return wait_for(
+        reloaded, timeout=120, what=f"entry {entry_id} reloaded with {sorted(keys)}"
+    )
+
+
 def local(value: str) -> dt.datetime:
     return dt.datetime.fromisoformat(value).astimezone(TZ)
 
@@ -264,7 +300,10 @@ def assert_core_entities(
     assert local(s["next_reservation_start"]["state"]) == coming[0][1]
 
     stats = trek_v1["stats"]
+    assert set(STATS_KEYS) - set(s) <= DISABLED_CORE_KEYS, sorted(s)
     for key, field in STATS_KEYS.items():
+        if key not in s:
+            continue
         assert float(s[key]["state"]) == pytest.approx(float(stats[field]), abs=0.05), (
             key
         )
@@ -282,7 +321,10 @@ def assert_extra_entities(
 ) -> None:
     """OAuth-only entities: budget, packing, to-dos, notifications, lists."""
     current = specs["current"]
-    s = {key: ha.state(entities[key]) for key in EXTRA_KEYS}
+    s = {
+        key: ha.state(entities[key])
+        for key in EXTRA_KEYS | (DISABLED_EXTRA_KEYS & set(entities))
+    }
 
     machine = state["oauth_machine_client"]
     token = machine_token(
@@ -307,7 +349,8 @@ def assert_extra_entities(
         "count"
     ]
     assert unread >= 1
-    assert int(s["unread_notifications"]["state"]) == unread
+    if "unread_notifications" in s:
+        assert int(s["unread_notifications"]["state"]) == unread
 
     lists = ha.service(
         "todo",
@@ -470,7 +513,10 @@ def test_api_key_entry(
     shared["api_key"] = entry_id
 
     entities = wait_loaded(ha, entry_id, CORE_KEYS)
-    assert not EXTRA_KEYS & set(entities), "extras need OAuth"
+    assert not (EXTRA_KEYS | DISABLED_EXTRA_KEYS) & set(ha.registry(entry_id)), (
+        "extras need OAuth"
+    )
+    assert_disabled_by_default(ha, entry_id, DISABLED_CORE_KEYS)
     assert_core_entities(ha, entities, state, specs, trek_v1)
     assert_calendar(ha, entities["trips"], specs)
 
@@ -542,7 +588,9 @@ def test_oauth_entry(
     )
     assert stored["unique_id"] == f"{TREK_URL}#{sso['user_id']}", stored["unique_id"]
 
-    entities = wait_loaded(ha, entry_id, CORE_KEYS | EXTRA_KEYS)
+    wait_loaded(ha, entry_id, CORE_KEYS | EXTRA_KEYS)
+    entities = enable_disabled_by_default(ha, entry_id, DISABLED_KEYS)
+    assert set(entities) >= OAUTH_KEYS, sorted(entities)
     assert_core_entities(ha, entities, state, specs, trek_v1)
     assert_calendar(ha, entities["trips"], specs)
 
@@ -799,7 +847,7 @@ def test_token_rotation_across_restarts(
         run("docker", "compose", "start", "homeassistant")
         ha.wait_running()
 
-        entities = wait_loaded(ha, entry_id, CORE_KEYS | EXTRA_KEYS)
+        entities = wait_loaded(ha, entry_id, OAUTH_KEYS)
         assert_core_entities(ha, entities, state, specs, trek_v1)
         assert_extra_entities(ha, entities, state, specs)
         stored = wait_for(
