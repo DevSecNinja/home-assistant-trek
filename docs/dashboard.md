@@ -35,7 +35,7 @@ their entities through the device, so renaming entities does not break them.
 | --------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `custom:trek-trip-card`     | The current trip with "Day X of Y", or the next trip with a countdown; dates, budget and next booking | `device`, `title`                               |
 | `custom:trek-bookings-card` | Upcoming bookings from the trips calendar, per day, with type icons                                   | `device`, `title`, `days` (14), `max_items` (8) |
-| `custom:trek-stats-card`    | Countries, cities, places, days, distance, trips and bucket list; tap for details                     | `device`, `title`                               |
+| `custom:trek-stats-card`    | Countries, cities\*, places\*, days, distance, trips and bucket list; tap for details                 | `device`, `title`                               |
 | `custom:trek-packing-card`  | Packing and to-do progress with the open items; OAuth entries only                                    | `device`, `title`, `max_items` (5)              |
 
 `title: ""` hides a card's header; in the visual editor, delete the title text.
@@ -46,6 +46,10 @@ dashboard. Bookings are listed in time order in your time zone. When a refresh
 of the bookings fails, the card keeps the last bookings it loaded and shows a
 warning above them. Numbers follow the number format of your Home Assistant
 profile.
+
+\* The Cities visited and Places visited sensors are disabled by default, so
+the stats card leaves those tiles out until you enable the sensors (see
+[Entities](../README.md#entities)).
 
 ```yaml
 type: custom:trek-bookings-card
@@ -63,7 +67,9 @@ If you prefer Home Assistant's own cards, this dashboard uses only those.
 Replace `trek_ssouser` with the prefix of your own entities (the TREK device
 name, for example `trek_jane` or `trek_trek_example_com`). Cards for the
 OAuth-only entities (budget, packing, to-dos) can be left out when you use an
-API key.
+API key. The example leaves out Cities visited, Places visited and Unread
+notifications because they are disabled by default. Enable them first (see
+[Entities](../README.md#entities)) if you want to add them.
 
 Add it with **Settings > Dashboards > Add dashboard**, open the new dashboard,
 choose **Edit > Raw configuration editor** and paste:
@@ -123,8 +129,6 @@ views:
             entity: sensor.trek_ssouser_packing_progress
           - type: tile
             entity: sensor.trek_ssouser_open_to_dos
-          - type: tile
-            entity: sensor.trek_ssouser_unread_notifications
       - type: calendar
         initial_view: listWeek
         entities:
@@ -140,9 +144,8 @@ views:
         entities:
           - entity: sensor.trek_ssouser_trips
           - entity: sensor.trek_ssouser_countries_visited
-          - entity: sensor.trek_ssouser_cities_visited
-          - entity: sensor.trek_ssouser_places_visited
           - entity: sensor.trek_ssouser_days_travelled
+          - entity: sensor.trek_ssouser_distance_travelled
           - entity: sensor.trek_ssouser_bucket_list
 ```
 

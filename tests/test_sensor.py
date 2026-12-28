@@ -63,6 +63,7 @@ async def _refresh(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     await hass.async_block_till_done()
 
 
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
 @pytest.mark.parametrize(
     "auth_kind", [AuthKind.API_KEY, AuthKind.OAUTH, AuthKind.CLIENT_CREDENTIALS]
 )
@@ -76,6 +77,7 @@ async def test_snapshot(
     await snapshot_platform(hass, entity_registry, snapshot, init_integration.entry_id)
 
 
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
 async def test_travelling_values(
     hass: HomeAssistant, init_integration: MockConfigEntry
 ) -> None:
@@ -126,6 +128,27 @@ async def test_travelling_values(
     assert bucket.attributes["items"] == ["Patagonia", "Kyoto"]
 
 
+@pytest.mark.parametrize("auth_kind", [AuthKind.OAUTH])
+async def test_disabled_by_default(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    init_integration: MockConfigEntry,
+) -> None:
+    """Rarely used sensors are registered but disabled until the user enables them."""
+    for key in ("cities_visited", "places_visited", "unread_notifications"):
+        entity_id = _entity_id(hass, init_integration, key)
+        assert entity_id is not None, key
+        entry = entity_registry.async_get(entity_id)
+        assert entry is not None
+        assert entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION, key
+        assert hass.states.get(entity_id) is None, key
+    for key in ("countries_visited", "next_reservation_start", "open_todos"):
+        entity_id = _entity_id(hass, init_integration, key)
+        assert entity_id is not None, key
+        assert entity_registry.async_get(entity_id).disabled_by is None, key
+        assert hass.states.get(entity_id) is not None, key
+
+
 async def test_device(
     hass: HomeAssistant,
     device_registry: dr.DeviceRegistry,
@@ -174,6 +197,7 @@ async def test_extras_not_created_with_api_key(
         assert _entity_id(hass, init_integration, key) is None
 
 
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
 @pytest.mark.parametrize("auth_kind", [AuthKind.OAUTH])
 async def test_extras_values(
     hass: HomeAssistant, fake_client: FakeTrekClient, init_integration: MockConfigEntry
