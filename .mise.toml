@@ -5,9 +5,6 @@
 # renovate: datasource=github-releases depName=jdx/mise
 min_version = "2026.11.14"
 
-[env]
-SPECIFY_FEATURE_DIRECTORY = "specs/001-trek-integration"
-
 [tools]
 python = "3.14.11"
 node = "24.24.0"
