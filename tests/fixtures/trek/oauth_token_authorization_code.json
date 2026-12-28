@@ -1,0 +1,7 @@
+{
+  "access_token": "trekoa_<redacted-access-token>",
+  "refresh_token": "trekrf_<redacted-refresh-token>",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "scope": "trips:read places:read atlas:read packing:read todos:read budget:read reservations:read collab:read notifications:read vacay:read journey:read"
+}

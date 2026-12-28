@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "name": "Patagonia W trek",
+      "lat": -50.9423,
+      "lng": -73.4068,
+      "country_code": "CL",
+      "notes": "Torres del Paine",
+      "target_date": "2028-01"
+    },
+    {
+      "name": "Hokkaido powder",
+      "lat": 43.0642,
+      "lng": 141.3469,
+      "country_code": "JP",
+      "notes": "",
+      "target_date": null
+    },
+    {
+      "name": "Northern lights in Tromso",
+      "lat": 69.6492,
+      "lng": 18.9553,
+      "country_code": "NO",
+      "notes": "Winter, ideally February",
+      "target_date": "2027-02"
+    }
+  ]
+}

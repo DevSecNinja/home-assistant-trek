@@ -1,0 +1,27 @@
+{
+  "total_trips": 2,
+  "total_countries": 2,
+  "total_cities": 4,
+  "total_places": 15,
+  "total_days": 7,
+  "total_distance_km": 0,
+  "last_trip": {
+    "title": "E2E Lisbon city break",
+    "start_date": "2026-12-26",
+    "end_date": "2026-12-31",
+    "country": "PT",
+    "countries": [
+      "PT"
+    ]
+  },
+  "next_trip": {
+    "title": "E2E Japan spring trip",
+    "start_date": "2027-02-06",
+    "end_date": "2027-02-15",
+    "days_until": 40,
+    "country": "JP",
+    "countries": [
+      "JP"
+    ]
+  }
+}

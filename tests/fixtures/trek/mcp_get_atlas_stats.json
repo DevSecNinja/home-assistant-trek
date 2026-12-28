@@ -1,0 +1,11 @@
+{
+  "arguments": {},
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"stats\": {\n    \"countries\": [\n      {\n        \"code\": \"PT\",\n        \"placeCount\": 7,\n        \"tripCount\": 1,\n        \"firstVisit\": \"2026-12-26\",\n        \"lastVisit\": \"2026-12-28\",\n        \"status\": \"visited\"\n      },\n      {\n        \"code\": \"JP\",\n        \"placeCount\": 5,\n        \"tripCount\": 1,\n        \"firstVisit\": \"2027-02-06\",\n        \"lastVisit\": \"2027-02-15\",\n        \"status\": \"planned\"\n      },\n      {\n        \"code\": \"IT\",\n        \"placeCount\": 3,\n        \"tripCount\": 1,\n        \"firstVisit\": \"2026-10-14\",\n        \"lastVisit\": \"2026-10-17\",\n        \"status\": \"visited\"\n      }\n    ],\n    \"stats\": {\n      \"totalTrips\": 2,\n      \"totalPlaces\": 15,\n      \"totalCountries\": 2,\n      \"totalCountriesPlanned\": 1,\n      \"totalCountriesIdea\": 0,\n      \"totalDays\": 7,\n      \"totalCities\": 4\n    },\n    \"mostVisited\": {\n      \"code\": \"PT\",\n      \"placeCount\": 7,\n      \"tripCount\": 1,\n      \"firstVisit\": \"2026-12-26\",\n      \"lastVisit\": \"2026-12-28\",\n      \"status\": \"visited\"\n    },\n    \"continents\": {\n      \"Europe\": 2\n    },\n    \"continentsPlanned\": {\n      \"Asia\": 1\n    },\n    \"lastTrip\": {\n      \"id\": 8,\n      \"title\": \"E2E Rome long weekend\",\n      \"start_date\": \"2026-10-14\",\n      \"end_date\": \"2026-10-17\",\n      \"countryCode\": \"IT\"\n    },\n    \"nextTrip\": {\n      \"id\": 7,\n      \"title\": \"E2E Japan spring trip\",\n      \"start_date\": \"2027-02-06\",\n      \"daysUntil\": 40\n    },\n    \"streak\": 1,\n    \"firstYear\": 2026,\n    \"tripsThisYear\": 2\n  },\n  \"travel\": {\n    \"countries\": [\n      \"PT\",\n      \"IT\"\n    ],\n    \"cities\": [\n      \"Sintra\",\n      \"Taito City\",\n      \"Kyoto\",\n      \"Roma\"\n    ],\n    \"totalTrips\": 2,\n    \"totalDays\": 7,\n    \"totalPlaces\": 15,\n    \"totalDistanceKm\": 0\n  }\n}"
+      }
+    ]
+  }
+}

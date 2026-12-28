@@ -1,0 +1,13 @@
+{
+  "arguments": {
+    "tripId": 6
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"warnings\": []\n}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "id": 6,
+  "title": "E2E Lisbon city break",
+  "description": "Seeded trip that is in progress today.",
+  "start_date": "2026-12-26",
+  "end_date": "2026-12-31",
+  "currency": "EUR",
+  "archived": false,
+  "updated_at": "2026-12-28 11:56:29",
+  "days": [
+    {
+      "date": "2026-12-26",
+      "day_number": 1,
+      "title": "Arrival and Belem",
+      "notes": null,
+      "places": [
+        {
+          "name": "Belem Tower",
+          "address": "Av. Brasilia, 1400-038 Lisboa",
+          "lat": 38.6916,
+          "lng": -9.216,
+          "time": "10:00",
+          "end_time": "11:30",
+          "duration_minutes": 90,
+          "category": null,
+          "notes": null,
+          "transport_mode": "walking"
+        },
+        {
+          "name": "Time Out Market",
+          "address": "Av. 24 de Julho 49, Lisboa",
+          "lat": 38.7069,
+          "lng": -9.1459,
+          "time": "13:00",
+          "end_time": "14:00",
+          "duration_minutes": 90,
+          "category": null,
+          "notes": null,
+          "transport_mode": "walking"
+        }
+      ],
+      "day_notes": [
+        {
+          "text": "Pick up the Lisboa Card at the airport",
+          "time": "09:30"
+        }
+      ],
+      "reservations": [
+        {
+          "type": "hotel",
+          "title": "Hotel Avenida Palace",
+          "location": null,
+          "time": "2026-12-26",
+          "end_time": null,
+          "status": "confirmed",
+          "notes": "Seeded accommodation"
+        },
+        {
+          "type": "flight",
+          "title": "KL1691 AMS to LIS",
+          "location": "AMS -> LIS",
+          "time": "2026-12-26T07:05",
+          "end_time": "2026-12-26T09:00",
+          "status": "confirmed",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "day_number": 2,
+      "title": null,
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": []
+    },
+    {
+      "date": "2026-12-28",
+      "day_number": 3,
+      "title": "Castle and LX Factory",
+      "notes": null,
+      "places": [
+        {
+          "name": "Sao Jorge Castle",
+          "address": "R. de Santa Cruz do Castelo, Lisboa",
+          "lat": 38.7139,
+          "lng": -9.1335,
+          "time": "09:30",
+          "end_time": "11:00",
+          "duration_minutes": 90,
+          "category": null,
+          "notes": null,
+          "transport_mode": "walking"
+        },
+        {
+          "name": "LX Factory",
+          "address": "R. Rodrigues de Faria 103, Lisboa",
+          "lat": 38.7036,
+          "lng": -9.1786,
+          "time": "15:00",
+          "end_time": null,
+          "duration_minutes": 90,
+          "category": null,
+          "notes": null,
+          "transport_mode": "walking"
+        }
+      ],
+      "day_notes": [],
+      "reservations": [
+        {
+          "type": "restaurant",
+          "title": "Dinner at Cervejaria Ramiro",
+          "location": "Av. Almirante Reis 1, Lisboa",
+          "time": "2026-12-28T20:00",
+          "end_time": null,
+          "status": "confirmed",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "day_number": 4,
+      "title": "Sintra",
+      "notes": null,
+      "places": [
+        {
+          "name": "Sintra Pena Palace",
+          "address": "Estrada da Pena, Sintra",
+          "lat": 38.7876,
+          "lng": -9.3906,
+          "time": "10:00",
+          "end_time": "13:00",
+          "duration_minutes": 90,
+          "category": null,
+          "notes": null,
+          "transport_mode": "walking"
+        }
+      ],
+      "day_notes": [
+        {
+          "text": "Train from Rossio every 20 min",
+          "time": "08:45"
+        }
+      ],
+      "reservations": []
+    },
+    {
+      "date": "2026-12-30",
+      "day_number": 5,
+      "title": null,
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": []
+    },
+    {
+      "date": "2026-12-31",
+      "day_number": 6,
+      "title": null,
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": [
+        {
+          "type": "flight",
+          "title": "KL1694 LIS to AMS",
+          "location": "LIS -> AMS",
+          "time": "2026-12-31T18:40",
+          "end_time": "2026-12-31T22:30",
+          "status": "confirmed",
+          "notes": null
+        }
+      ]
+    }
+  ],
+  "unplanned_places": [
+    {
+      "name": "Pasteis de Belem",
+      "address": "R. de Belem 84-92, Lisboa",
+      "lat": 38.6975,
+      "lng": -9.2032,
+      "time": null,
+      "end_time": null,
+      "duration_minutes": 90,
+      "category": null,
+      "notes": null,
+      "transport_mode": "walking"
+    }
+  ],
+  "unscheduled_reservations": [
+    {
+      "type": "event",
+      "title": "Fado show tickets",
+      "location": "Alfama",
+      "time": null,
+      "end_time": null,
+      "status": "pending",
+      "notes": null
+    }
+  ],
+  "accommodations": [
+    {
+      "name": "Hotel Avenida Palace",
+      "address": "R. 1 de Dezembro 123, Lisboa",
+      "lat": 38.714,
+      "lng": -9.1413,
+      "start_date": "2026-12-26",
+      "end_date": "2026-12-31",
+      "check_in": "15:00",
+      "check_out": "11:00",
+      "notes": "Seeded accommodation"
+    }
+  ],
+  "travellers": [
+    {
+      "name": "SsoUser",
+      "owner": true
+    },
+    {
+      "name": "admin",
+      "owner": false
+    }
+  ]
+}

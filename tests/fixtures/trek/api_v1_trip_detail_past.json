@@ -1,0 +1,114 @@
+{
+  "id": 8,
+  "title": "E2E Rome long weekend",
+  "description": "Seeded trip that already happened.",
+  "start_date": "2026-10-14",
+  "end_date": "2026-10-17",
+  "currency": "EUR",
+  "archived": false,
+  "updated_at": "2026-12-28 11:56:30",
+  "days": [
+    {
+      "date": "2026-10-14",
+      "day_number": 1,
+      "title": "Ancient Rome",
+      "notes": null,
+      "places": [
+        {
+          "name": "Colosseum",
+          "address": "Piazza del Colosseo, Roma",
+          "lat": 41.8902,
+          "lng": 12.4922,
+          "time": "10:00",
+          "end_time": "12:00",
+          "duration_minutes": 90,
+          "category": null,
+          "notes": null,
+          "transport_mode": "walking"
+        }
+      ],
+      "day_notes": [],
+      "reservations": [
+        {
+          "type": "hotel",
+          "title": "Hotel Artemide",
+          "location": null,
+          "time": "2026-10-14",
+          "end_time": null,
+          "status": "confirmed",
+          "notes": "Seeded accommodation"
+        },
+        {
+          "type": "flight",
+          "title": "AZ109 AMS to FCO",
+          "location": "AMS -> FCO",
+          "time": "2026-10-14T06:50",
+          "end_time": "2026-10-14T09:05",
+          "status": "confirmed",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "date": "2026-10-15",
+      "day_number": 2,
+      "title": null,
+      "notes": null,
+      "places": [
+        {
+          "name": "Trevi Fountain",
+          "address": "Piazza di Trevi, Roma",
+          "lat": 41.9009,
+          "lng": 12.4833,
+          "time": "21:00",
+          "end_time": null,
+          "duration_minutes": 90,
+          "category": null,
+          "notes": null,
+          "transport_mode": "walking"
+        }
+      ],
+      "day_notes": [],
+      "reservations": []
+    },
+    {
+      "date": "2026-10-16",
+      "day_number": 3,
+      "title": null,
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": []
+    },
+    {
+      "date": "2026-10-17",
+      "day_number": 4,
+      "title": null,
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": []
+    }
+  ],
+  "unplanned_places": [],
+  "unscheduled_reservations": [],
+  "accommodations": [
+    {
+      "name": "Hotel Artemide",
+      "address": "Via Nazionale 22, Roma",
+      "lat": 41.9003,
+      "lng": 12.4938,
+      "start_date": "2026-10-14",
+      "end_date": "2026-10-17",
+      "check_in": "15:00",
+      "check_out": "11:00",
+      "notes": "Seeded accommodation"
+    }
+  ],
+  "travellers": [
+    {
+      "name": "SsoUser",
+      "owner": true
+    }
+  ]
+}

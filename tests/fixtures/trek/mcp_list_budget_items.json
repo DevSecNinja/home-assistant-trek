@@ -1,0 +1,13 @@
+{
+  "arguments": {
+    "tripId": 6
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"currency\": \"EUR\",\n  \"total\": 1205.73,\n  \"by_category\": {\n    \"transport\": 286.4,\n    \"accommodation\": 742,\n    \"activities\": 88.83,\n    \"food\": 88.5\n  },\n  \"unconverted_item_ids\": [],\n  \"item_count\": 4,\n  \"offset\": 0,\n  \"next_offset\": null,\n  \"items\": [\n    {\n      \"id\": 16,\n      \"name\": \"Flights AMS-LIS return\",\n      \"category\": \"transport\",\n      \"total_price\": 286.4,\n      \"currency\": \"EUR\",\n      \"trip_amount\": null,\n      \"expense_date\": null,\n      \"note\": null,\n      \"place_id\": null,\n      \"reservation_id\": null,\n      \"payers\": [],\n      \"members\": [],\n      \"receipt_count\": 0\n    },\n    {\n      \"id\": 17,\n      \"name\": \"Hotel Avenida Palace\",\n      \"category\": \"accommodation\",\n      \"total_price\": 742,\n      \"currency\": \"EUR\",\n      \"trip_amount\": null,\n      \"expense_date\": null,\n      \"note\": null,\n      \"place_id\": null,\n      \"reservation_id\": null,\n      \"payers\": [],\n      \"members\": [],\n      \"receipt_count\": 0\n    },\n    {\n      \"id\": 18,\n      \"name\": \"Sintra day tour\",\n      \"category\": \"activities\",\n      \"total_price\": 95,\n      \"currency\": \"USD\",\n      \"trip_amount\": 88.83,\n      \"expense_date\": null,\n      \"note\": null,\n      \"place_id\": null,\n      \"reservation_id\": null,\n      \"payers\": [],\n      \"members\": [],\n      \"receipt_count\": 0\n    },\n    {\n      \"id\": 19,\n      \"name\": \"Dinner at Ramiro\",\n      \"category\": \"food\",\n      \"total_price\": 88.5,\n      \"currency\": \"EUR\",\n      \"trip_amount\": null,\n      \"expense_date\": null,\n      \"note\": null,\n      \"place_id\": null,\n      \"reservation_id\": null,\n      \"payers\": [],\n      \"members\": [],\n      \"receipt_count\": 0\n    }\n  ],\n  \"people\": []\n}"
+      }
+    ]
+  }
+}
