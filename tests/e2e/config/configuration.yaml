@@ -1,0 +1,41 @@
+---
+# Minimal Home Assistant config for the E2E stack. HA shares TREK's network
+# namespace (see ../compose.yaml), so it listens on 18123 directly and the same
+# URL works inside and outside the containers.
+#
+# `default_config` is deliberately absent: it loads `my`, which would switch
+# the OAuth redirect URI to https://my.home-assistant.io/redirect/oauth. Without
+# it HA uses http://127.0.0.1:18123/auth/external/callback (taken from the
+# HA-Frontend-Base header the test sends, as the frontend would).
+homeassistant:
+  name: TREK E2E
+  time_zone: Europe/Amsterdam
+  country: NL
+  currency: EUR
+  unit_system: metric
+  latitude: 52.3676
+  longitude: 4.9041
+  elevation: 0
+  internal_url: http://127.0.0.1:18123
+
+# No `http:` block: HA 2026.12 migrates YAML HTTP settings into storage as a
+# "pending" config that reverts (with a restart) unless confirmed in the UI
+# within 5 minutes. The port comes from SETUP_PORT in compose.yaml instead.
+
+# What the tests drive: onboarding, auth, REST and websocket API, config
+# entries, diagnostics. Entity platforms (calendar, todo, ...) load on demand.
+api:
+auth:
+config:
+diagnostics:
+onboarding:
+websocket_api:
+# For browsing the instance (`run.sh demo`); neither pulls in `my`.
+frontend:
+history:
+
+logger:
+  default: warning
+  logs:
+    custom_components.trek: debug
+    homeassistant.helpers.config_entry_oauth2_flow: debug

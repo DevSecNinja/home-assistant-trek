@@ -45,3 +45,7 @@ jobs:
       # gitleaks, trivy, zizmor or checkov needs a repo-steward exception
       # (rule security/ci-scanners). See DevSecNinja/.github
       # workflow-templates/lint.yml for the other inputs.
+      # Spec Kit's vendored scripts follow upstream style; only our own
+      # scripts are linted (a find -not -path glob).
+      lint-shellcheck-exclude: ".specify/*"
+      lint-shfmt-exclude: ".specify/*"

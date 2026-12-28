@@ -1,0 +1,11 @@
+{
+  "arguments": {},
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"notifications\": [],\n  \"total\": 0,\n  \"unread_count\": 0\n}"
+      }
+    ]
+  }
+}

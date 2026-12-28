@@ -1,0 +1,151 @@
+---
+# End-to-end test stack: TREK + Pocket ID (OIDC SSO for TREK) + Home Assistant.
+#
+# Networking choice: every service joins the network namespace of `trek`
+# (`network_mode: service:trek`). Inside that shared namespace each app listens
+# on its own port, and `trek` publishes those same ports on the host loopback
+# only. The result is that one URL works identically from the host (test
+# scripts, a browser) and from inside any container (Home Assistant, TREK's
+# server-side OIDC calls to Pocket ID):
+#
+#   TREK            http://127.0.0.1:13000   (APP_URL, OAuth issuer)
+#   Pocket ID       https://localhost:11411  (OIDC issuer for TREK SSO)
+#   Home Assistant  http://127.0.0.1:18123   (OAuth redirect target)
+#
+# TREK only accepts an http:// OAuth issuer on localhost/127.0.0.1, and its
+# redirect URI check allows plain HTTP only on loopback, so a shared loopback
+# lets the OAuth flows run without TLS. TREK does insist on an https:// OIDC
+# issuer in production mode, so Pocket ID serves TLS with a throwaway
+# certificate from ./gen-certs.sh (run it before `up`) and TREK trusts that CA
+# via NODE_EXTRA_CA_CERTS. Pocket ID uses `localhost` rather than `127.0.0.1`
+# so its cookies (scoped by host, not by port) never collide with TREK's.
+#
+# Because the other services live in trek's namespace, never restart `trek` on
+# its own (that strands them in a dead namespace). Recreate the stack instead:
+# `docker compose up -d --wait --force-recreate`.
+#
+# All credentials below are throwaway test values for this local stack only.
+name: hatrek-e2e
+
+services:
+  trek:
+    image: mauriceboe/trek:5.3.1@sha256:80696f66e6df61a52632dfaac8f6b73053c6186943adb7e3d173de2af96669c7
+    container_name: hatrek-e2e-trek
+    hostname: hatrek-e2e
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PORT: "13000"
+      APP_URL: http://127.0.0.1:13000
+      TZ: Europe/Amsterdam
+      LOG_LEVEL: info
+      # Plain-HTTP test stack: NODE_ENV=production would otherwise force the
+      # `secure` flag on the session cookie and HTTP clients would drop it.
+      COOKIE_SECURE: "false"
+      ENCRYPTION_KEY: hatrek-e2e-test-only-trek-encryption-key
+      ADMIN_EMAIL: admin@hatrek.test
+      # checkov:skip=CKV_SECRET_6: fixed test-only value for the local E2E stack
+      ADMIN_PASSWORD: HaTrek-E2E-admin-pw-1
+      # SSO via Pocket ID. seed.py creates the Pocket ID client with exactly
+      # this id and secret; TREK fetches the discovery document lazily at login.
+      OIDC_ISSUER: https://localhost:11411
+      OIDC_CLIENT_ID: hatrek-e2e-trek
+      # checkov:skip=CKV_SECRET_6: fixed test-only value for the local E2E stack
+      OIDC_CLIENT_SECRET: hatrek-e2e-test-only-oidc-client-secret
+      OIDC_DISPLAY_NAME: Pocket ID
+      NODE_EXTRA_CA_CERTS: /certs/ca.pem
+    volumes:
+      - ./certs/ca.pem:/certs/ca.pem:ro
+      - trek-data:/app/data
+      - trek-uploads:/app/uploads
+    ports:
+      - 127.0.0.1:13000:13000 # TREK
+      - 127.0.0.1:11411:11411 # Pocket ID (shares this network namespace)
+      - 127.0.0.1:18123:18123 # Home Assistant (shares this network namespace)
+    networks:
+      - e2e
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://127.0.0.1:13000/api/health || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  pocket-id:
+    image: ghcr.io/pocket-id/pocket-id:v3.5.0@sha256:020da8d8b8c851c068fde0aa57940dd4cf85570d0970288fe6b838870b54b72b
+    container_name: hatrek-e2e-pocket-id
+    network_mode: service:trek
+    depends_on:
+      trek:
+        condition: service_started
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_URL: https://localhost:11411
+      PORT: "11411"
+      TLS_CERT_FILE: /certs/localhost.pem
+      TLS_KEY_FILE: /certs/localhost-key.pem
+      ENCRYPTION_KEY: hatrek-e2e-test-only-pocket-id-encryption-key
+      # checkov:skip=CKV_SECRET_6: fixed test-only value for the local E2E stack
+      STATIC_API_KEY: hatrek-e2e-test-only-pocket-id-static-api-key
+      # TREK's OIDC callback is plain HTTP on loopback.
+      ALLOW_INSECURE_CALLBACK_URLS: "true"
+      ANALYTICS_DISABLED: "true"
+      VERSION_CHECK_DISABLED: "true"
+      DISABLE_RATE_LIMITING: "true"
+    volumes:
+      - ./certs/localhost.pem:/certs/localhost.pem:ro
+      - ./certs/localhost-key.pem:/certs/localhost-key.pem:ro
+      - pocket-id-data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - /app/pocket-id
+        - healthcheck
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.12.3@sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae
+    container_name: hatrek-e2e-homeassistant
+    network_mode: service:trek
+    depends_on:
+      trek:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: Europe/Amsterdam
+      # Default HTTP port of a fresh install. Avoids an `http:` YAML block,
+      # which 2026.12 stages as a pending config and reverts after 5 minutes.
+      SETUP_PORT: "18123"
+    volumes:
+      # Runtime state (.storage, logs) lands in ./config and is gitignored;
+      # `run.sh down` removes it.
+      - ./config:/config
+      - ../../custom_components/trek:/config/custom_components/trek:ro
+    healthcheck:
+      # Any HTTP answer (a redirect here) means the HTTP server is up.
+      test:
+        - CMD-SHELL
+        - curl -so /dev/null http://127.0.0.1:18123/ || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+
+networks:
+  e2e:
+    name: hatrek-e2e-net
+
+volumes:
+  trek-data:
+    name: hatrek-e2e-trek-data
+  trek-uploads:
+    name: hatrek-e2e-trek-uploads
+  pocket-id-data:
+    name: hatrek-e2e-pocket-id-data

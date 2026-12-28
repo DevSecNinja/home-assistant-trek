@@ -24,3 +24,4 @@ exclude:
   # nothing and still exits 0.
   - .specify/**
   - .venv*/**
+  - "**/node_modules/**"

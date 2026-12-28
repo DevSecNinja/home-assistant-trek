@@ -1,0 +1,402 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to TREK",
+        "description": "Enter the address of your TREK server. TREK {min_version} or newer is required.",
+        "data": {
+          "url": "URL",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "Address of your TREK server, for example {example_url}.",
+          "verify_ssl": "Turn off only for servers with a self-signed certificate."
+        }
+      },
+      "auth_method": {
+        "title": "Choose how to sign in",
+        "description": "OAuth signs in through TREK, including single sign-on such as Pocket ID, and also reads budget, packing lists and to-dos.",
+        "menu_options": {
+          "oauth": "Sign in with TREK (OAuth, recommended)",
+          "api_key": "API key",
+          "client_credentials": "OAuth machine client"
+        }
+      },
+      "api_key": {
+        "title": "API key",
+        "description": "The key needs at least these scopes: {scope}.\n\nAn API key cannot read budgets, packing lists, to-dos or notifications, so those entities are not created. Sign in with TREK (OAuth) to get them.\n\nTo choose another sign-in method, leave the field empty and submit.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "An integration API key from TREK under Settings > Integrations > API Keys."
+        }
+      },
+      "client_credentials": {
+        "title": "OAuth machine client",
+        "description": "Create an OAuth client in TREK with read access and enter its credentials. The TREK MCP add-on must be enabled.\n\nTo choose another sign-in method, leave both fields empty and submit.",
+        "data": {
+          "client_id": "Client ID",
+          "client_secret": "Client secret"
+        },
+        "data_description": {
+          "client_id": "Client ID of an OAuth client created in TREK.",
+          "client_secret": "Client secret of that OAuth client."
+        }
+      },
+      "missing_scopes_oauth": {
+        "title": "Some permissions were not granted",
+        "description": "TREK did not grant these permissions: {scopes}.\n\nWhat each permission is for:\n- reservations:read: next booking sensors, bookings in the calendar, exact departure and return times\n- budget:read: trip budget sensor\n- packing:read: packing progress sensor and packing list\n- todos:read: open to-dos sensor and trip to-do list\n- atlas:read: travel statistics sensors and bucket list sensor\n- notifications:read: unread notifications sensor\n- places:read: not used by any entity yet\n\nPermissions not listed here are for features of later versions.\n\nContinue with limited features, or sign in again and allow all permissions.",
+        "menu_options": {
+          "scopes_continue": "Continue with limited features",
+          "scopes_sign_in": "Sign in again"
+        }
+      },
+      "missing_scopes_api_key": {
+        "title": "Some permissions were not granted",
+        "description": "The API key lacks these scopes: {scopes}.\n\nWhat each optional scope is for:\n- reservations: next booking sensors, bookings in the calendar, exact departure and return times\n- accommodations: hotel stays in the calendar\n- bucket-list: bucket list sensor\n\nContinue with limited features, or enter a key that has these scopes.",
+        "menu_options": {
+          "scopes_continue": "Continue with limited features",
+          "scopes_change_credentials": "Enter other credentials"
+        }
+      },
+      "missing_scopes_client_credentials": {
+        "title": "Some permissions were not granted",
+        "description": "The machine client may not use these scopes: {scopes}.\n\nWhat each permission is for:\n- reservations:read: next booking sensors, bookings in the calendar, exact departure and return times\n- budget:read: trip budget sensor\n- packing:read: packing progress sensor and packing list\n- todos:read: open to-dos sensor and trip to-do list\n- atlas:read: travel statistics sensors and bucket list sensor\n- notifications:read: unread notifications sensor\n- places:read: not used by any entity yet\n\nPermissions not listed here are for features of later versions.\n\nContinue with limited features, or enter a client that may use these scopes.",
+        "menu_options": {
+          "scopes_continue": "Continue with limited features",
+          "scopes_change_credentials": "Enter other credentials"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate TREK",
+        "description": "TREK rejected the credentials of {title}. Provide new credentials, or sign in again for OAuth.",
+        "data": {
+          "api_key": "API key",
+          "client_id": "Client ID",
+          "client_secret": "Client secret"
+        },
+        "data_description": {
+          "api_key": "An integration API key from TREK under Settings > Integrations > API Keys.",
+          "client_id": "Client ID of an OAuth client created in TREK.",
+          "client_secret": "Client secret of that OAuth client."
+        }
+      },
+      "reauth_scopes_oauth": {
+        "title": "Grant missing permissions",
+        "description": "{title} lacks these permissions: {scopes}.\n\nWhat each permission is for:\n- reservations:read: next booking sensors, bookings in the calendar, exact departure and return times\n- budget:read: trip budget sensor\n- packing:read: packing progress sensor and packing list\n- todos:read: open to-dos sensor and trip to-do list\n- atlas:read: travel statistics sensors and bucket list sensor\n- notifications:read: unread notifications sensor\n- places:read: not used by any entity yet\n\nPermissions not listed here are for features of later versions.\n\nSubmit to sign in to TREK again and allow all requested permissions."
+      },
+      "reauth_scopes_api_key": {
+        "title": "Grant missing permissions",
+        "description": "The API key of {title} lacks these scopes: {scopes}.\n\nWhat each optional scope is for:\n- reservations: next booking sensors, bookings in the calendar, exact departure and return times\n- accommodations: hotel stays in the calendar\n- bucket-list: bucket list sensor\n\nEnter an API key that has these scopes. Create one in TREK under Settings > Integrations > API Keys.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "An integration API key from TREK under Settings > Integrations > API Keys."
+        }
+      },
+      "reauth_scopes_client_credentials": {
+        "title": "Grant missing permissions",
+        "description": "The machine client of {title} may not use these scopes: {scopes}.\n\nWhat each permission is for:\n- reservations:read: next booking sensors, bookings in the calendar, exact departure and return times\n- budget:read: trip budget sensor\n- packing:read: packing progress sensor and packing list\n- todos:read: open to-dos sensor and trip to-do list\n- atlas:read: travel statistics sensors and bucket list sensor\n- notifications:read: unread notifications sensor\n- places:read: not used by any entity yet\n\nPermissions not listed here are for features of later versions.\n\nGive the client these scopes in TREK, or create a client that has them, and enter its credentials.",
+        "data": {
+          "client_id": "Client ID",
+          "client_secret": "Client secret"
+        },
+        "data_description": {
+          "client_id": "Client ID of an OAuth client created in TREK.",
+          "client_secret": "Client secret of that OAuth client."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure TREK",
+        "description": "Change the server address, or sign in again, for example to grant permissions that a new version of the integration needs.",
+        "menu_options": {
+          "reconfigure_url": "Change server address",
+          "reconfigure_sign_in": "Sign in again"
+        }
+      },
+      "reconfigure_url": {
+        "title": "Change server address",
+        "description": "Change the address of your TREK server. The current credentials are checked against the new address.",
+        "data": {
+          "url": "URL",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "Address of your TREK server, for example {example_url}.",
+          "verify_ssl": "Turn off only for servers with a self-signed certificate."
+        }
+      },
+      "reconfigure_sign_in": {
+        "title": "Sign in again",
+        "description": "Enter new credentials for {title}. They must belong to the same TREK account.",
+        "data": {
+          "api_key": "API key",
+          "client_id": "Client ID",
+          "client_secret": "Client secret"
+        },
+        "data_description": {
+          "api_key": "An integration API key from TREK under Settings > Integrations > API Keys.",
+          "client_id": "Client ID of an OAuth client created in TREK.",
+          "client_secret": "Client secret of that OAuth client."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to TREK.",
+      "not_trek": "This address does not point to a TREK server.",
+      "invalid_url": "Enter a full address starting with http:// or https://.",
+      "invalid_auth": "TREK rejected the credentials.",
+      "missing_scope": "The credentials lack a required permission: {scope}.",
+      "unsupported_version": "This TREK version is not supported. Upgrade to TREK {min_version} or newer.",
+      "mcp_unavailable": "The TREK MCP add-on is disabled. An administrator can enable it in TREK.",
+      "unknown": "Unexpected error.",
+      "credentials_incomplete": "Enter both the client ID and the client secret, or leave both empty to choose another sign-in method."
+    },
+    "abort": {
+      "already_configured": "This TREK account is already configured.",
+      "oauth_unavailable": "This TREK server does not offer OAuth client registration. Use an API key or a machine client instead.",
+      "registration_rate_limited": "TREK limits how often Home Assistant can register a new sign-in (20 per hour). Wait up to an hour, then try again.",
+      "redirect_uri_rejected": "TREK rejected the redirect address {redirect_uri}. TREK only accepts HTTPS or loopback addresses: open Home Assistant over HTTPS, enable My Home Assistant, or use another sign-in method.",
+      "oauth_error": "TREK could not complete the sign-in. Try again, or use another sign-in method.",
+      "mcp_unavailable": "The TREK MCP add-on is disabled. An administrator can enable it in TREK.",
+      "missing_scope": "The credentials lack a required permission: {scope}.",
+      "reauth_successful": "Reauthentication was successful.",
+      "reconfigure_successful": "Reconfiguration was successful.",
+      "wrong_account": "These credentials belong to a different TREK account.",
+      "unsupported_version": "This TREK version is not supported. Upgrade to TREK {min_version} or newer."
+    },
+    "create_entry": {
+      "default": "Successfully connected to TREK."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TREK options",
+        "data": {
+          "scan_interval": "Update interval",
+          "include_archived": "Include archived trips"
+        },
+        "data_description": {
+          "scan_interval": "Minutes between updates (5 to 120).",
+          "include_archived": "Also consider archived trips for the calendar and the current and next trip."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "travelling": {
+        "name": "Travelling"
+      }
+    },
+    "calendar": {
+      "trips": {
+        "name": "Trips"
+      }
+    },
+    "sensor": {
+      "trip_status": {
+        "name": "Trip status",
+        "state": {
+          "travelling": "Travelling",
+          "upcoming": "Upcoming",
+          "none": "No trip"
+        }
+      },
+      "current_trip": {
+        "name": "Current trip",
+        "state_attributes": {
+          "trip_id": {
+            "name": "Trip ID"
+          },
+          "start_date": {
+            "name": "Start date"
+          },
+          "end_date": {
+            "name": "End date"
+          },
+          "currency": {
+            "name": "Currency"
+          }
+        }
+      },
+      "current_trip_day": {
+        "name": "Current trip day",
+        "state_attributes": {
+          "days_total": {
+            "name": "Total days"
+          }
+        }
+      },
+      "next_trip": {
+        "name": "Next trip",
+        "state_attributes": {
+          "trip_id": {
+            "name": "Trip ID"
+          },
+          "start_date": {
+            "name": "Start date"
+          },
+          "end_date": {
+            "name": "End date"
+          },
+          "currency": {
+            "name": "Currency"
+          }
+        }
+      },
+      "days_until_next_trip": {
+        "name": "Days until next trip"
+      },
+      "trip_departure": {
+        "name": "Departure",
+        "state_attributes": {
+          "trip_id": {
+            "name": "Trip ID"
+          }
+        }
+      },
+      "trip_return": {
+        "name": "Return",
+        "state_attributes": {
+          "trip_id": {
+            "name": "Trip ID"
+          }
+        }
+      },
+      "next_reservation": {
+        "name": "Next booking",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "start": {
+            "name": "Start"
+          },
+          "end": {
+            "name": "End"
+          },
+          "location": {
+            "name": "Location"
+          },
+          "status": {
+            "name": "Status"
+          },
+          "trip": {
+            "name": "Trip"
+          }
+        }
+      },
+      "next_reservation_start": {
+        "name": "Next booking start"
+      },
+      "total_trips": {
+        "name": "Trips"
+      },
+      "countries_visited": {
+        "name": "Countries visited"
+      },
+      "cities_visited": {
+        "name": "Cities visited"
+      },
+      "places_visited": {
+        "name": "Places visited"
+      },
+      "days_travelled": {
+        "name": "Days travelled"
+      },
+      "distance_travelled": {
+        "name": "Distance travelled"
+      },
+      "bucket_list": {
+        "name": "Bucket list",
+        "state_attributes": {
+          "items": {
+            "name": "Items"
+          }
+        }
+      },
+      "trip_budget": {
+        "name": "Trip budget",
+        "state_attributes": {
+          "by_category": {
+            "name": "By category"
+          },
+          "unconverted_items": {
+            "name": "Unconverted items"
+          }
+        }
+      },
+      "packing_progress": {
+        "name": "Packing progress",
+        "state_attributes": {
+          "packed": {
+            "name": "Packed"
+          },
+          "total": {
+            "name": "Total"
+          }
+        }
+      },
+      "open_todos": {
+        "name": "Open to-dos"
+      },
+      "unread_notifications": {
+        "name": "Unread notifications"
+      }
+    },
+    "todo": {
+      "packing": {
+        "name": "Packing list"
+      },
+      "todos": {
+        "name": "Trip to-dos"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "TREK rejected the credentials. Reauthenticate the integration."
+    },
+    "cannot_connect": {
+      "message": "Failed to connect to TREK."
+    },
+    "rate_limited": {
+      "message": "TREK is rate limiting requests. Retrying in {minutes} minutes."
+    },
+    "update_failed": {
+      "message": "Updating TREK data failed: {error}."
+    },
+    "unsupported_version": {
+      "message": "TREK {version} is not supported. Upgrade to TREK {min_version} or newer, then reload {title}."
+    }
+  },
+  "issues": {
+    "unsupported_version": {
+      "title": "Unsupported TREK version",
+      "description": "The TREK server of {title} runs version {version}, which is older than the supported minimum {min_version}. Upgrade TREK, then reload the integration."
+    },
+    "missing_scopes": {
+      "title": "TREK permissions missing for {title}",
+      "fix_flow": {
+        "step": {
+          "oauth": {
+            "title": "Grant the missing permissions",
+            "description": "TREK did not grant {title} these permissions: {scopes}.\n\nWhat each permission is for:\n- reservations:read: next booking sensors, bookings in the calendar, exact departure and return times\n- budget:read: trip budget sensor\n- packing:read: packing progress sensor and packing list\n- todos:read: open to-dos sensor and trip to-do list\n- atlas:read: travel statistics sensors and bucket list sensor\n- notifications:read: unread notifications sensor\n- places:read: not used by any entity yet\n\nPermissions not listed here are for features of later versions.\n\nSubmit to start reauthentication. Then open Settings > Devices & services, select Reauthenticate on TREK, sign in and allow all requested permissions."
+          },
+          "api_key": {
+            "title": "Grant the missing permissions",
+            "description": "The API key of {title} lacks these scopes: {scopes}.\n\nWhat each optional scope is for:\n- reservations: next booking sensors, bookings in the calendar, exact departure and return times\n- accommodations: hotel stays in the calendar\n- bucket-list: bucket list sensor\n\nCreate an API key with these scopes in TREK under Settings > Integrations > API Keys. Then submit, open Settings > Devices & services, select Reauthenticate on TREK and enter the new key."
+          },
+          "client_credentials": {
+            "title": "Grant the missing permissions",
+            "description": "The OAuth machine client of {title} may not use these scopes: {scopes}.\n\nWhat each permission is for:\n- reservations:read: next booking sensors, bookings in the calendar, exact departure and return times\n- budget:read: trip budget sensor\n- packing:read: packing progress sensor and packing list\n- todos:read: open to-dos sensor and trip to-do list\n- atlas:read: travel statistics sensors and bucket list sensor\n- notifications:read: unread notifications sensor\n- places:read: not used by any entity yet\n\nPermissions not listed here are for features of later versions.\n\nGive the client these scopes in TREK, or create a client that has them. Then submit, open Settings > Devices & services, select Reauthenticate on TREK and enter the client credentials."
+          }
+        }
+      }
+    }
+  }
+}

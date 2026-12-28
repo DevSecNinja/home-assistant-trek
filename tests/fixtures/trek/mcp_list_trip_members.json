@@ -1,0 +1,13 @@
+{
+  "arguments": {
+    "tripId": 6
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"owner\": {\n    \"id\": 2,\n    \"username\": \"SsoUser\",\n    \"email\": \"sso.user@hatrek.test\",\n    \"avatar\": \"https://localhost:11411/api/users/<pocket-id-user-id>/profile-picture.png\",\n    \"role\": \"owner\",\n    \"is_guest\": false,\n    \"avatar_url\": \"https://localhost:11411/api/users/<pocket-id-user-id>/profile-picture.png\"\n  },\n  \"members\": [\n    {\n      \"id\": 1,\n      \"username\": \"admin\",\n      \"email\": \"admin@hatrek.test\",\n      \"avatar\": null,\n      \"is_guest\": false,\n      \"role\": \"member\",\n      \"added_at\": \"2026-12-28 11:56:30\",\n      \"invited_by_username\": \"SsoUser\",\n      \"avatar_url\": null\n    }\n  ]\n}"
+      }
+    ]
+  }
+}

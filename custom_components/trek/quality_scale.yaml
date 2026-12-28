@@ -1,0 +1,100 @@
+---
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The integration does not register service actions.
+  appropriate-polling: done
+  brands:
+    status: done
+    comment: Brand images ship in the local brand/ folder (Home Assistant 2026.3+).
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency: done
+  docs-actions:
+    status: exempt
+    comment: The integration does not register service actions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup:
+    status: exempt
+    comment: >-
+      Entities subscribe to no events. They only listen to the coordinator
+      through CoordinatorEntity, which handles that subscription itself.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: >-
+      The integration registers no actions and every platform is read-only.
+      The calendar and to-do list entities support no create, update or delete
+      features and serve their data from the coordinator, so no entity action
+      calls TREK.
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage: done
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery-update-info:
+    status: exempt
+    comment: >-
+      TREK is a self-hosted web service that announces itself through no
+      discovery protocol (zeroconf, SSDP, DHCP), so it cannot be discovered.
+  discovery:
+    status: exempt
+    comment: >-
+      TREK is a self-hosted web service that announces itself through no
+      discovery protocol (zeroconf, SSDP, DHCP), so it cannot be discovered.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices:
+    status: exempt
+    comment: This is a service integration without physical devices.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: >-
+      Each config entry has a single, fixed service device for its TREK
+      account, created and removed with the entry.
+  entity-category:
+    status: exempt
+    comment: >-
+      Every entity is a primary entity reporting the user's trips. None
+      changes configuration or describes the TREK service itself, so no
+      category applies.
+  entity-device-class: done
+  entity-disabled-by-default: done
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues: done
+  stale-devices:
+    status: exempt
+    comment: >-
+      Each config entry has a single, fixed service device for its TREK
+      account, created and removed with the entry.
+
+  # Platinum
+  async-dependency: done
+  inject-websession: done
+  strict-typing: done

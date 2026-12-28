@@ -1,0 +1,62 @@
+{
+  "result": {
+    "resources": [
+      {
+        "uri": "trek://categories",
+        "name": "categories",
+        "description": "All available place categories (id, name, color, icon) for use when creating places",
+        "mimeType": "application/json"
+      },
+      {
+        "uri": "trek://notifications/in-app",
+        "name": "notifications-in-app",
+        "description": "The current user's in-app notifications (most recent 50)",
+        "mimeType": "application/json"
+      },
+      {
+        "uri": "trek://bucket-list",
+        "name": "bucket-list",
+        "description": "Your personal travel bucket list",
+        "mimeType": "application/json"
+      },
+      {
+        "uri": "trek://visited-countries",
+        "name": "visited-countries",
+        "description": "Countries you have marked as visited in Atlas",
+        "mimeType": "application/json"
+      },
+      {
+        "uri": "trek://atlas/stats",
+        "name": "atlas-stats",
+        "description": "User's atlas statistics — visited country counts and breakdown",
+        "mimeType": "application/json"
+      },
+      {
+        "uri": "trek://atlas/regions",
+        "name": "atlas-regions",
+        "description": "Visited regions grouped by country, as the Atlas map paints them",
+        "mimeType": "application/json"
+      },
+      {
+        "uri": "trek://vacay/plan",
+        "name": "vacay-plan",
+        "description": "Full snapshot of the user's active vacation plan (members, years, settings)",
+        "mimeType": "application/json"
+      },
+      {
+        "uri": "trek://trips",
+        "name": "trips",
+        "description": "All trips the user owns or is a member of",
+        "mimeType": "application/json"
+      },
+      {
+        "uri": "trek://journeys",
+        "name": "journeys",
+        "description": "All journeys owned or contributed to by the current user",
+        "mimeType": "application/json"
+      }
+    ]
+  },
+  "jsonrpc": "2.0",
+  "id": 11
+}

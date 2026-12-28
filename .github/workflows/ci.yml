@@ -1,0 +1,109 @@
+---
+# Backend tests, typing, Lovelace card checks, hassfest and HACS validation.
+# The shared lint workflow runs separately from lint.yml.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: backend (${{ matrix.runtime }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime:
+          - locked
+          - minimum
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          # renovate: datasource=github-releases depName=jdx/mise
+          version: "2026.12.3"
+      - run: mise run install
+        if: matrix.runtime == 'locked'
+      - run: mise run test
+        if: matrix.runtime == 'locked'
+        env:
+          PYTEST_ADDOPTS: --junitxml=test-results.xml
+      - run: mise run test-minimum
+        if: matrix.runtime == 'minimum'
+        env:
+          PYTEST_ADDOPTS: --junitxml=test-results.xml
+      - uses: DevSecNinja/.github/actions/test-report@be4ad185104ac024876f6a1db398786a5511d435 # v6.1.0
+        if: always()
+        with:
+          paths: test-results.xml
+          title: pytest (${{ matrix.runtime }})
+      - run: mise run typecheck
+        if: matrix.runtime == 'locked'
+      - run: mise exec -- uv run --locked ruff check .
+        if: matrix.runtime == 'locked'
+      - run: mise exec -- uv run --locked ruff format --check .
+        if: matrix.runtime == 'locked'
+
+  # The bundled Lovelace cards: typecheck, lint, Vitest, the offline Playwright
+  # harness in headless Chromium, and a check that the committed bundle in
+  # custom_components/trek/www (which HACS installs) matches the sources.
+  frontend:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          # renovate: datasource=github-releases depName=jdx/mise
+          version: "2026.12.3"
+      - run: mise run frontend-install
+      - run: mise run frontend-check
+      - run: mise run frontend-test
+      - uses: DevSecNinja/.github/actions/test-report@be4ad185104ac024876f6a1db398786a5511d435 # v6.1.0
+        if: always()
+        with:
+          paths: frontend/test-results.xml
+          title: vitest
+      - run: mise exec -- npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: mise run frontend-browser
+      - uses: DevSecNinja/.github/actions/test-report@be4ad185104ac024876f6a1db398786a5511d435 # v6.1.0
+        if: always()
+        with:
+          paths: frontend/playwright-results.xml
+          title: playwright
+      - name: Confirm the committed card bundle is reproducible
+        run: git diff --exit-code -- custom_components/trek/www/trek-cards.js
+
+  hassfest:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: home-assistant/actions/hassfest@06749dd8c0b54f350bc69c8752456cee498808a3 # master 2026-10-12
+
+  hacs:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main 2026-10-12
+        with:
+          category: integration
+          comment: false

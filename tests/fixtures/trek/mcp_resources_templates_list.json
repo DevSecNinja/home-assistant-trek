@@ -1,0 +1,134 @@
+{
+  "result": {
+    "resourceTemplates": [
+      {
+        "name": "trip-budget",
+        "uriTemplate": "trek://trips/{tripId}/budget",
+        "description": "Budget and expense items for a trip",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-budget-per-person",
+        "uriTemplate": "trek://trips/{tripId}/budget/per-person",
+        "description": "Per-person budget summary for a trip (total spent per member, split breakdown)",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-budget-settlement",
+        "uriTemplate": "trek://trips/{tripId}/budget/settlement",
+        "description": "Suggested settlement transactions to balance who owes whom",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "vacay-entries",
+        "uriTemplate": "trek://vacay/entries/{year}",
+        "description": "All vacation entries for the active plan and a specific year",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "vacay-holidays",
+        "uriTemplate": "trek://vacay/holidays/{year}",
+        "description": "Public holidays the plan's holiday calendars mark in a calendar year",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-packing",
+        "uriTemplate": "trek://trips/{tripId}/packing",
+        "description": "Packing checklist for a trip",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-packing-bags",
+        "uriTemplate": "trek://trips/{tripId}/packing/bags",
+        "description": "All packing bags for a trip with their members",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-todos",
+        "uriTemplate": "trek://trips/{tripId}/todos",
+        "description": "To-do items for a trip, ordered by position",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-reservations",
+        "uriTemplate": "trek://trips/{tripId}/reservations",
+        "description": "Reservations (flights, hotels, restaurants) for a trip",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-days",
+        "uriTemplate": "trek://trips/{tripId}/days",
+        "description": "Days of a trip with their assigned places",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-places",
+        "uriTemplate": "trek://trips/{tripId}/places",
+        "description": "All places/POIs in a trip, optionally filtered by assignment status (e.g. ?assignment=unassigned)",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-accommodations",
+        "uriTemplate": "trek://trips/{tripId}/accommodations",
+        "description": "Accommodations (hotels, rentals) for a trip with check-in/out details",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "day-notes",
+        "uriTemplate": "trek://trips/{tripId}/days/{dayId}/notes",
+        "description": "Notes for a specific day in a trip",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-collab-notes",
+        "uriTemplate": "trek://trips/{tripId}/collab-notes",
+        "description": "Shared collaborative notes for a trip",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-collab-polls",
+        "uriTemplate": "trek://trips/{tripId}/collab/polls",
+        "description": "All polls for a trip with vote counts per option",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-collab-messages",
+        "uriTemplate": "trek://trips/{tripId}/collab/messages",
+        "description": "Most recent 100 chat messages for a trip",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip",
+        "uriTemplate": "trek://trips/{tripId}",
+        "description": "A single trip with metadata and member count",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "trip-members",
+        "uriTemplate": "trek://trips/{tripId}/members",
+        "description": "Owner and collaborators of a trip",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "journey-detail",
+        "uriTemplate": "trek://journeys/{journeyId}",
+        "description": "Single journey with entries, contributors, and trip links",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "journey-entries",
+        "uriTemplate": "trek://journeys/{journeyId}/entries",
+        "description": "All entries in a journey (date, text, mood, linked trip)",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "journey-contributors",
+        "uriTemplate": "trek://journeys/{journeyId}/contributors",
+        "description": "Contributors (owners and collaborators) of a journey",
+        "mimeType": "application/json"
+      }
+    ]
+  },
+  "jsonrpc": "2.0",
+  "id": 12
+}

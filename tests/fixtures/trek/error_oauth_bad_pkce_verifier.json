@@ -1,0 +1,12 @@
+{
+  "status": 400,
+  "headers": {
+    "access-control-allow-origin": "*",
+    "cache-control": "no-store",
+    "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+    "error": "invalid_grant",
+    "error_description": "Authorization grant is invalid."
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "id": 7,
+  "title": "E2E Japan spring trip",
+  "description": "Seeded trip that starts in a few weeks.",
+  "start_date": "2027-02-06",
+  "end_date": "2027-02-15",
+  "currency": "JPY",
+  "archived": false,
+  "updated_at": "2026-12-28 11:56:30",
+  "days": [
+    {
+      "date": "2027-02-06",
+      "day_number": 1,
+      "title": "Departure",
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": [
+        {
+          "type": "hotel",
+          "title": "Park Hyatt Tokyo",
+          "location": null,
+          "time": "2027-02-06",
+          "end_time": null,
+          "status": "confirmed",
+          "notes": "Seeded accommodation"
+        },
+        {
+          "type": "flight",
+          "title": "KL861 AMS to NRT",
+          "location": "AMS -> NRT",
+          "time": "2027-02-06T14:40",
+          "end_time": "2027-02-07T09:55",
+          "status": "confirmed",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "date": "2027-02-07",
+      "day_number": 2,
+      "title": "Tokyo arrival",
+      "notes": null,
+      "places": [
+        {
+          "name": "Senso-ji",
+          "address": "2-3-1 Asakusa, Taito City, Tokyo",
+          "lat": 35.7148,
+          "lng": 139.7967,
+          "time": "09:00",
+          "end_time": "10:30",
+          "duration_minutes": 90,
+          "category": null,
+          "notes": null,
+          "transport_mode": "walking"
+        },
+        {
+          "name": "Shibuya Crossing",
+          "address": "Shibuya City, Tokyo",
+          "lat": 35.6595,
+          "lng": 139.7005,
+          "time": "18:00",
+          "end_time": null,
+          "duration_minutes": 90,
+          "category": null,
+          "notes": null,
+          "transport_mode": "walking"
+        }
+      ],
+      "day_notes": [
+        {
+          "text": "Suica on the phone wallet",
+          "time": "10:30"
+        }
+      ],
+      "reservations": []
+    },
+    {
+      "date": "2027-02-08",
+      "day_number": 3,
+      "title": null,
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": []
+    },
+    {
+      "date": "2027-02-09",
+      "day_number": 4,
+      "title": null,
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": []
+    },
+    {
+      "date": "2027-02-10",
+      "day_number": 5,
+      "title": null,
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": [
+        {
+          "type": "train",
+          "title": "Shinkansen Tokyo to Kyoto",
+          "location": "Tokyo Station",
+          "time": "2027-02-10T08:00",
+          "end_time": null,
+          "status": "confirmed",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "date": "2027-02-11",
+      "day_number": 6,
+      "title": "Kyoto shrines",
+      "notes": null,
+      "places": [
+        {
+          "name": "Fushimi Inari",
+          "address": "68 Fukakusa Yabunouchicho, Kyoto",
+          "lat": 34.9671,
+          "lng": 135.7727,
+          "time": "07:30",
+          "end_time": "10:00",
+          "duration_minutes": 90,
+          "category": null,
+          "notes": null,
+          "transport_mode": "walking"
+        }
+      ],
+      "day_notes": [],
+      "reservations": []
+    },
+    {
+      "date": "2027-02-12",
+      "day_number": 7,
+      "title": null,
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": []
+    },
+    {
+      "date": "2027-02-13",
+      "day_number": 8,
+      "title": null,
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": []
+    },
+    {
+      "date": "2027-02-14",
+      "day_number": 9,
+      "title": null,
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": []
+    },
+    {
+      "date": "2027-02-15",
+      "day_number": 10,
+      "title": null,
+      "notes": null,
+      "places": [],
+      "day_notes": [],
+      "reservations": []
+    }
+  ],
+  "unplanned_places": [
+    {
+      "name": "teamLab Planets",
+      "address": "6 Chome-1-16 Toyosu, Tokyo",
+      "lat": 35.6492,
+      "lng": 139.7898,
+      "time": null,
+      "end_time": null,
+      "duration_minutes": 90,
+      "category": null,
+      "notes": null,
+      "transport_mode": "walking"
+    }
+  ],
+  "unscheduled_reservations": [],
+  "accommodations": [
+    {
+      "name": "Park Hyatt Tokyo",
+      "address": "3-7-1-2 Nishi Shinjuku, Tokyo",
+      "lat": 35.6856,
+      "lng": 139.6909,
+      "start_date": "2027-02-06",
+      "end_date": "2027-02-15",
+      "check_in": "15:00",
+      "check_out": "11:00",
+      "notes": "Seeded accommodation"
+    }
+  ],
+  "travellers": [
+    {
+      "name": "SsoUser",
+      "owner": true
+    }
+  ]
+}

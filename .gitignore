@@ -1,0 +1,28 @@
+.venv/
+.venv-minimum/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+coverage.json
+coverage-minimum.json
+htmlcov/
+dist/
+*.egg-info/
+.env*
+!.env.example
+.DS_Store
+*.log
+mise.local.toml
+.mise.local.toml
+# End-to-end environment state (secrets, HA config written at runtime)
+tests/e2e/.state.json
+tests/e2e/.artifacts/
+tests/e2e/config/*
+!tests/e2e/config/configuration.yaml
+tests/e2e/certs/
+# Card test Home Assistant (run.sh cards-up)
+tests/e2e/config-cards/
+tests/e2e/.cards-state.json

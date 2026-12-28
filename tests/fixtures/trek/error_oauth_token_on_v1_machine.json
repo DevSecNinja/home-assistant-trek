@@ -1,0 +1,10 @@
+{
+  "status": 401,
+  "headers": {
+    "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+    "error": "API token required",
+    "code": "API_TOKEN_REQUIRED"
+  }
+}

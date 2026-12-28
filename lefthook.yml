@@ -1,0 +1,14 @@
+---
+pre-commit:
+  commands:
+    python:
+      run: mise exec -- uv run --locked ruff check .
+    format:
+      run: mise exec -- uv run --locked ruff format --check .
+    types:
+      run: mise run typecheck
+    markdown:
+      run: mise exec -- dprint check
+    frontend:
+      glob: "frontend/**"
+      run: mise run frontend-check

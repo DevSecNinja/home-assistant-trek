@@ -1,0 +1,99 @@
+{
+  "sessions": [
+    {
+      "id": 20,
+      "client_id": "<dcr-client-id>",
+      "client_name": "Home Assistant (E2E)",
+      "scopes": [
+        "trips:read"
+      ],
+      "access_token_expires_at": "2026-12-28T13:00:14.000Z",
+      "refresh_token_expires_at": "2027-01-27T12:00:14.000Z",
+      "created_at": "2026-12-28 12:00:14"
+    },
+    {
+      "id": 21,
+      "client_id": "<dcr-client-id>",
+      "client_name": "Home Assistant (E2E)",
+      "scopes": [
+        "trips:read",
+        "places:read",
+        "atlas:read",
+        "packing:read",
+        "todos:read",
+        "budget:read",
+        "reservations:read",
+        "collab:read",
+        "notifications:read",
+        "vacay:read",
+        "journey:read"
+      ],
+      "access_token_expires_at": "2026-12-28T13:00:14.000Z",
+      "refresh_token_expires_at": "2027-01-27T12:00:14.000Z",
+      "created_at": "2026-12-28 12:00:14"
+    },
+    {
+      "id": 22,
+      "client_id": "<dcr-client-id>",
+      "client_name": "Home Assistant (E2E)",
+      "scopes": [
+        "trips:read",
+        "places:read",
+        "atlas:read",
+        "packing:read",
+        "todos:read",
+        "budget:read",
+        "reservations:read",
+        "collab:read",
+        "notifications:read",
+        "vacay:read",
+        "journey:read"
+      ],
+      "access_token_expires_at": "2026-12-28T13:00:14.000Z",
+      "refresh_token_expires_at": "2027-01-27T12:00:14.000Z",
+      "created_at": "2026-12-28 12:00:14"
+    },
+    {
+      "id": 3,
+      "client_id": "930811a4-18d5-431d-a403-1b40a7581144",
+      "client_name": "Home Assistant (E2E)",
+      "scopes": [
+        "trips:read",
+        "places:read",
+        "atlas:read",
+        "packing:read",
+        "todos:read",
+        "budget:read",
+        "reservations:read",
+        "collab:read",
+        "notifications:read",
+        "vacay:read",
+        "journey:read"
+      ],
+      "access_token_expires_at": "2026-12-28T12:54:10.000Z",
+      "refresh_token_expires_at": "2027-01-27T11:54:10.000Z",
+      "created_at": "2026-12-28 11:54:10"
+    },
+    {
+      "id": 4,
+      "client_id": "930811a4-18d5-431d-a403-1b40a7581144",
+      "client_name": "Home Assistant (E2E)",
+      "scopes": [
+        "trips:read",
+        "places:read",
+        "atlas:read",
+        "packing:read",
+        "todos:read",
+        "budget:read",
+        "reservations:read",
+        "collab:read",
+        "notifications:read",
+        "vacay:read",
+        "journey:read"
+      ],
+      "access_token_expires_at": "2026-12-28T12:54:10.000Z",
+      "refresh_token_expires_at": "2027-01-27T11:54:10.000Z",
+      "created_at": "2026-12-28 11:54:10"
+    }
+  ]
+}

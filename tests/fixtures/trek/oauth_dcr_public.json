@@ -1,0 +1,16 @@
+{
+  "client_id": "<dcr-client-id>",
+  "client_name": "Home Assistant (E2E)",
+  "redirect_uris": [
+    "http://127.0.0.1:18123/auth/external/callback"
+  ],
+  "scope": "trips:read trips:write trips:delete trips:share places:read places:write collections:read collections:write atlas:read atlas:write packing:read packing:write todos:read todos:write budget:read budget:write reservations:read reservations:write collab:read collab:write notifications:read notifications:write vacay:read vacay:write geo:read weather:read journey:read journey:write journey:share files:read files:write files:content settings:read settings:write",
+  "token_endpoint_auth_method": "none",
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ]
+}

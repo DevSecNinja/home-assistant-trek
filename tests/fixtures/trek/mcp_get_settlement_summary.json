@@ -1,0 +1,13 @@
+{
+  "arguments": {
+    "tripId": 6
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"summary\": {\n    \"balances\": [],\n    \"flows\": [],\n    \"settlements\": [],\n    \"finalBudgets\": [],\n    \"currency\": \"EUR\",\n    \"unconverted\": {\n      \"item_ids\": [],\n      \"settlement_ids\": [],\n      \"currencies\": []\n    }\n  }\n}"
+      }
+    ]
+  }
+}
