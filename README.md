@@ -153,6 +153,20 @@ when the credentials stop working.
 
 ## Troubleshooting
 
+- **Failed to connect to TREK**: Home Assistant itself must reach the address,
+  not just your browser. The message ends with the cause:
+  - `Name or service not known` or `Temporary failure in name resolution`:
+    the Home Assistant host cannot resolve the name, for example because the
+    record exists only on a local DNS server the host does not use. Point the
+    host at that DNS server, or enter an address it can resolve.
+  - `Connect call failed`, `Connection refused` or a timeout: a firewall,
+    VLAN or missing NAT loopback blocks the route from Home Assistant to the
+    server or reverse proxy.
+  - `certificate verify failed`: the certificate is self-signed or issued by
+    a private CA. Untick **Verify SSL certificate**.
+  - `TREK returned HTTP 502` (or another 5xx): the reverse proxy answered but
+    could not reach TREK.
+  - A rate limit: wait the time shown and try again.
 - **This address does not point to a TREK server**: check the address; it
   must be the TREK web address without a path.
 - **The credentials lack a required permission**: create a new API key with

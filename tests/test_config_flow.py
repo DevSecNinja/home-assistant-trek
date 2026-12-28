@@ -186,17 +186,26 @@ async def test_user_invalid_url(hass: HomeAssistant) -> None:
 
 
 @pytest.mark.parametrize(
-    ("error", "key"),
+    ("error", "key", "cause"),
     [
-        (TrekNotTrekError("html"), "not_trek"),
-        (TrekConnectionError("down"), "cannot_connect"),
-        (RuntimeError("bug"), "unknown"),
+        (TrekNotTrekError("html"), "not_trek", ""),
+        (TrekConnectionError("no DNS"), "cannot_connect", "no DNS"),
+        (
+            TrekRateLimitError("slow", retry_after=30),
+            "cannot_connect",
+            "slow (retry after 30 s)",
+        ),
+        (RuntimeError("bug"), "unknown", ""),
     ],
 )
 async def test_user_discovery_errors(
-    hass: HomeAssistant, mock_discover: AsyncMock, error: Exception, key: str
+    hass: HomeAssistant,
+    mock_discover: AsyncMock,
+    error: Exception,
+    key: str,
+    cause: str,
 ) -> None:
-    """Discovery errors are shown, and the user can retry."""
+    """Discovery errors are shown with their cause, and the user can retry."""
     mock_discover.side_effect = error
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
@@ -206,6 +215,7 @@ async def test_user_discovery_errors(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": key}
+    assert result["description_placeholders"]["cause"] == cause
 
     mock_discover.side_effect = None
     result = await hass.config_entries.flow.async_configure(

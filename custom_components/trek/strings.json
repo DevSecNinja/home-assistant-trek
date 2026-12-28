@@ -9,7 +9,7 @@
           "verify_ssl": "Verify SSL certificate"
         },
         "data_description": {
-          "url": "Address of your TREK server, for example {example_url}.",
+          "url": "Address of your TREK server as Home Assistant reaches it, for example {example_url}.",
           "verify_ssl": "Turn off only for servers with a self-signed certificate."
         }
       },
@@ -124,7 +124,7 @@
           "verify_ssl": "Verify SSL certificate"
         },
         "data_description": {
-          "url": "Address of your TREK server, for example {example_url}.",
+          "url": "Address of your TREK server as Home Assistant reaches it, for example {example_url}.",
           "verify_ssl": "Turn off only for servers with a self-signed certificate."
         }
       },
@@ -144,7 +144,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Failed to connect to TREK.",
+      "cannot_connect": "Failed to connect to TREK: {cause}",
       "not_trek": "This address does not point to a TREK server.",
       "invalid_url": "Enter a full address starting with http:// or https://.",
       "invalid_auth": "TREK rejected the credentials.",

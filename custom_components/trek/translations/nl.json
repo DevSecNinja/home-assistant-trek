@@ -9,7 +9,7 @@
           "verify_ssl": "SSL-certificaat controleren"
         },
         "data_description": {
-          "url": "Adres van je TREK-server, bijvoorbeeld {example_url}.",
+          "url": "Adres van je TREK-server zoals Home Assistant die bereikt, bijvoorbeeld {example_url}.",
           "verify_ssl": "Zet dit alleen uit voor servers met een zelfondertekend certificaat."
         }
       },
@@ -124,7 +124,7 @@
           "verify_ssl": "SSL-certificaat controleren"
         },
         "data_description": {
-          "url": "Adres van je TREK-server, bijvoorbeeld {example_url}.",
+          "url": "Adres van je TREK-server zoals Home Assistant die bereikt, bijvoorbeeld {example_url}.",
           "verify_ssl": "Zet dit alleen uit voor servers met een zelfondertekend certificaat."
         }
       },
@@ -144,7 +144,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Kan geen verbinding maken met TREK.",
+      "cannot_connect": "Kan geen verbinding maken met TREK: {cause}",
       "not_trek": "Dit adres verwijst niet naar een TREK-server.",
       "invalid_url": "Voer een volledig adres in dat begint met http:// of https://.",
       "invalid_auth": "TREK heeft de inloggegevens geweigerd.",

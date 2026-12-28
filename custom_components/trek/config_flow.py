@@ -159,6 +159,7 @@ def _error_key(err: Exception) -> str:
     if isinstance(err, TrekPermissionError):
         return "missing_scope"
     if isinstance(err, TrekConnectionError | TrekRateLimitError):
+        _LOGGER.debug("Cannot connect to TREK: %s", _cause(err))
         return "cannot_connect"
     if isinstance(err, TrekNotTrekError):
         return "not_trek"
@@ -170,13 +171,31 @@ def _error_key(err: Exception) -> str:
     return "unknown"
 
 
+def _cause(err: Exception | None) -> str:
+    """Describe why TREK could not be reached, for the ``cause`` placeholder."""
+    if not isinstance(err, TrekConnectionError | TrekRateLimitError):
+        return ""
+    cause = str(err) or type(err).__name__
+    if isinstance(err, TrekRateLimitError) and err.retry_after is not None:
+        cause = f"{cause} (retry after {err.retry_after:.0f} s)"
+    return cause
+
+
 def _placeholders(err: Exception | None = None, **extra: str) -> dict[str, str]:
-    """Placeholders shared by the forms; ``scope`` names missing scopes."""
+    """Placeholders shared by the forms.
+
+    ``scope`` names missing scopes and ``cause`` says why TREK was unreachable.
+    """
     if isinstance(err, TrekPermissionError) and err.missing_scopes:
         scope = ", ".join(err.missing_scopes)
     else:
         scope = ", ".join(REQUIRED_API_KEY_SCOPES)
-    return {"scope": scope, "min_version": MIN_TREK_VERSION, **extra}
+    return {
+        "scope": scope,
+        "min_version": MIN_TREK_VERSION,
+        "cause": _cause(err),
+        **extra,
+    }
 
 
 class _FixedToken:
@@ -273,6 +292,7 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
     ) -> ConfigFlowResult:
         """Ask for the TREK address and check that it is TREK."""
         errors: dict[str, str] = {}
+        placeholders = _placeholders(example_url=EXAMPLE_URL)
         if user_input is not None and (
             url := await self._async_check_url(user_input, errors)
         ):
@@ -285,6 +305,7 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
                 self._metadata = None
             except Exception as err:
                 errors["base"] = _error_key(err)
+                placeholders = _placeholders(err, example_url=EXAMPLE_URL)
             if not errors:
                 return await self.async_step_auth_method()
         return self.async_show_form(
@@ -293,7 +314,7 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
                 URL_SCHEMA, user_input or {}
             ),
             errors=errors,
-            description_placeholders=_placeholders(example_url=EXAMPLE_URL),
+            description_placeholders=placeholders,
         )
 
     async def async_step_auth_method(
