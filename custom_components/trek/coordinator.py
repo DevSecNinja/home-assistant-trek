@@ -75,8 +75,14 @@ def classify_trips(
 
 
 def _aware(value: datetime, tz: tzinfo) -> datetime:
-    """Attach the Home Assistant time zone to a naive TREK datetime."""
-    return value if value.tzinfo is not None else value.replace(tzinfo=tz)
+    """Return a TREK datetime in the Home Assistant time zone.
+
+    Naive values are taken to be local time; aware ones are converted, so
+    their ``date()`` is the local day.
+    """
+    return (
+        value.astimezone(tz) if value.tzinfo is not None else value.replace(tzinfo=tz)
+    )
 
 
 def _midnight(day: date, tz: tzinfo) -> datetime:

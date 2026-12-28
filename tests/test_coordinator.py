@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -96,6 +96,23 @@ def test_departure_and_return_from_transport() -> None:
     departure, return_ = departure_and_return(current_detail(), TZ)
     assert departure == datetime(2026, 12, 26, 7, 5, tzinfo=TZ)
     assert return_ == datetime(2026, 12, 30, 22, 0, tzinfo=TZ)
+
+
+def test_departure_and_return_converts_aware_times() -> None:
+    """Aware booking times are matched to trip days in the local time zone."""
+    trip = _trip(1, date(2027, 1, 10), date(2027, 1, 12))
+    detail = TripDetail(
+        trip=trip,
+        reservations=(
+            # 23:30 UTC is already the next day in Europe/Amsterdam.
+            _flight(datetime(2027, 1, 9, 23, 30, tzinfo=UTC)),
+            _flight(datetime(2027, 1, 11, 23, 30, tzinfo=UTC)),
+        ),
+    )
+    departure, return_ = departure_and_return(detail, TZ)
+    assert departure == datetime(2027, 1, 10, 0, 30, tzinfo=TZ)
+    assert departure.tzinfo is TZ
+    assert return_ == datetime(2027, 1, 12, 0, 30, tzinfo=TZ)
 
 
 def test_departure_and_return_fallbacks() -> None:
