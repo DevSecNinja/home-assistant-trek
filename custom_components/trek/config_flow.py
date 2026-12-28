@@ -864,6 +864,14 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
 
         if user_input is not None:
             api_key = user_input[CONF_API_KEY].strip()
+            # Like setup, but the entry may keep its own key.
+            if any(
+                other.entry_id != entry.entry_id
+                and other.data.get(CONF_URL) == self._url
+                and other.data.get(CONF_API_KEY) == api_key
+                for other in self._async_current_entries(include_ignore=False)
+            ):
+                return self.async_abort(reason="already_configured")
             try:
                 _, granted = await _async_validate(
                     TrekRestClient(self._session(), self._url, api_key)

@@ -619,6 +619,34 @@ async def test_reauth_api_key(
     assert mock_config_entry.data[CONF_API_KEY] == "trek_new"
 
 
+async def test_reauth_api_key_duplicate(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    transports: Transports,
+) -> None:
+    """The key of another entry on the same server is refused; its own is not."""
+    mock_config_entry.add_to_hass(hass)
+    MockConfigEntry(
+        domain=DOMAIN,
+        data={**mock_config_entry.data, CONF_API_KEY: "trek_other"},
+    ).add_to_hass(hass)
+    result = await mock_config_entry.start_reauth_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_API_KEY: " trek_other "}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert mock_config_entry.data[CONF_API_KEY] == API_KEY
+    assert not transports.rest_args
+
+    result = await mock_config_entry.start_reauth_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_API_KEY: API_KEY}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reauth_successful"
+
+
 @pytest.mark.parametrize("auth_kind", [AuthKind.CLIENT_CREDENTIALS])
 async def test_reauth_client_credentials(
     hass: HomeAssistant,
