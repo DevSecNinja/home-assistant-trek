@@ -8,7 +8,36 @@ class TrekError(Exception):
 
 
 class TrekConnectionError(TrekError):
-    """TREK could not be reached or returned an unexpected server error."""
+    """TREK could not be reached or returned an unexpected server error.
+
+    ``host`` is the host that was contacted and ``detail`` a short cause, for
+    example the operating system's error text; both may be empty.
+    """
+
+    def __init__(self, message: str, *, host: str = "", detail: str = "") -> None:
+        super().__init__(message)
+        self.host = host
+        self.detail = detail
+
+
+class TrekDNSError(TrekConnectionError):
+    """The host name of the TREK server could not be resolved."""
+
+
+class TrekSSLError(TrekConnectionError):
+    """The TLS handshake or certificate verification failed."""
+
+
+class TrekTimeoutError(TrekConnectionError):
+    """TREK did not answer in time."""
+
+
+class TrekServerError(TrekConnectionError):
+    """TREK, or a proxy in front of it, answered with an HTTP 5xx status."""
+
+    def __init__(self, message: str, *, status: int) -> None:
+        super().__init__(message, detail=f"HTTP {status}")
+        self.status = status
 
 
 class TrekNotTrekError(TrekError):

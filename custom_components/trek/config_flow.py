@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Awaitable, Callable, Mapping
-from typing import Any, override
+from typing import Any, Final, override
 
 import probatio as vol
 from aiohttp import ClientSession
@@ -37,11 +37,15 @@ from .api import (
     TrekAuthError,
     TrekClient,
     TrekConnectionError,
+    TrekDNSError,
     TrekError,
     TrekFeatureUnavailableError,
     TrekNotTrekError,
     TrekPermissionError,
     TrekRateLimitError,
+    TrekServerError,
+    TrekSSLError,
+    TrekTimeoutError,
     TrekUnsupportedVersionError,
 )
 from .api.mcp_client import TrekMcpClient
@@ -152,14 +156,28 @@ def _unique_id(url: str, account: TrekAccount) -> str:
     return f"{url}#{account.unique_id}"
 
 
+# Form error keys for connection problems, most specific first.
+_CONNECTION_ERROR_KEYS: Final[tuple[tuple[type[TrekConnectionError], str], ...]] = (
+    (TrekDNSError, "cannot_resolve"),
+    (TrekSSLError, "ssl_error"),
+    (TrekTimeoutError, "timeout_connect"),
+    (TrekServerError, "server_error"),
+)
+
+
 def _error_key(err: Exception) -> str:
     """Map a validation error onto a form error key."""
     if isinstance(err, TrekAuthError):
         return "invalid_auth"
     if isinstance(err, TrekPermissionError):
         return "missing_scope"
-    if isinstance(err, TrekConnectionError | TrekRateLimitError):
-        _LOGGER.debug("Cannot connect to TREK: %s", _cause(err))
+    if isinstance(err, TrekRateLimitError):
+        return "rate_limited"
+    if isinstance(err, TrekConnectionError):
+        _LOGGER.debug("Cannot connect to TREK: %s", err)
+        for error_type, key in _CONNECTION_ERROR_KEYS:
+            if isinstance(err, error_type):
+                return key
         return "cannot_connect"
     if isinstance(err, TrekNotTrekError):
         return "not_trek"
@@ -171,29 +189,25 @@ def _error_key(err: Exception) -> str:
     return "unknown"
 
 
-def _cause(err: Exception | None) -> str:
-    """Describe why TREK could not be reached, for the ``cause`` placeholder."""
-    if not isinstance(err, TrekConnectionError | TrekRateLimitError):
-        return ""
-    cause = str(err) or type(err).__name__
-    if isinstance(err, TrekRateLimitError) and err.retry_after is not None:
-        cause = f"{cause} (retry after {err.retry_after:.0f} s)"
-    return cause
-
-
 def _placeholders(err: Exception | None = None, **extra: str) -> dict[str, str]:
     """Placeholders shared by the forms.
 
-    ``scope`` names missing scopes and ``cause`` says why TREK was unreachable.
+    ``scope`` names missing scopes; ``host`` and ``cause`` say which server
+    could not be reached and why.
     """
     if isinstance(err, TrekPermissionError) and err.missing_scopes:
         scope = ", ".join(err.missing_scopes)
     else:
         scope = ", ".join(REQUIRED_API_KEY_SCOPES)
+    host = cause = ""
+    if isinstance(err, TrekConnectionError):
+        host = err.host
+        cause = err.detail or str(err) or type(err).__name__
     return {
         "scope": scope,
         "min_version": MIN_TREK_VERSION,
-        "cause": _cause(err),
+        "host": host,
+        "cause": cause,
         **extra,
     }
 

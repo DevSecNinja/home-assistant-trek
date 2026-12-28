@@ -2,17 +2,29 @@
 
 from __future__ import annotations
 
+import ssl
 from datetime import date, datetime, time
 from typing import Any
 
+import aiohttp
 import pytest
 from aiohttp import ClientSession
+from aiohttp.client_reqrep import ConnectionKey
 from multidict import CIMultiDict
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 
-from custom_components.trek.api import TrekNotTrekError, TrekResponseError, _parse
+from custom_components.trek.api import (
+    TrekConnectionError,
+    TrekDNSError,
+    TrekNotTrekError,
+    TrekResponseError,
+    TrekServerError,
+    TrekSSLError,
+    TrekTimeoutError,
+    _parse,
+)
 from custom_components.trek.api._parse import (
     RawResponse,
     as_list,
@@ -28,6 +40,7 @@ from custom_components.trek.api._parse import (
     opt_str,
     opt_time,
     parse_trip,
+    raise_for_transient,
     req_int,
     req_str,
     retry_after,
@@ -238,3 +251,77 @@ async def test_async_request_caps_response_size(
         await async_request(
             session, "GET", "https://trek.example.com/huge", request_timeout=5
         )
+
+
+_KEY = ConnectionKey("trek.lan", 443, True, True, None, None, None)
+
+
+def _cert_error() -> ssl.SSLCertVerificationError:
+    err = ssl.SSLCertVerificationError(1, "certificate verify failed")
+    err.verify_message = "self-signed certificate"
+    return err
+
+
+@pytest.mark.parametrize(
+    ("exc", "error_type", "host", "detail"),
+    [
+        (
+            aiohttp.ClientConnectorDNSError(
+                _KEY, OSError(-2, "Name or service not known")
+            ),
+            TrekDNSError,
+            "trek.lan",
+            "Name or service not known",
+        ),
+        (
+            aiohttp.ClientConnectorCertificateError(_KEY, _cert_error()),
+            TrekSSLError,
+            "trek.lan",
+            "self-signed certificate",
+        ),
+        (
+            aiohttp.ClientConnectorSSLError(_KEY, OSError(1, "wrong version number")),
+            TrekSSLError,
+            "trek.lan",
+            "wrong version number",
+        ),
+        (
+            aiohttp.ClientConnectorError(
+                _KEY, ConnectionRefusedError(111, "Connection refused")
+            ),
+            TrekConnectionError,
+            "trek.lan",
+            "Connection refused",
+        ),
+        (
+            aiohttp.ServerDisconnectedError(),
+            TrekConnectionError,
+            "trek.example.com",
+            "Server disconnected",
+        ),
+        (aiohttp.ClientError(), TrekConnectionError, "trek.example.com", "ClientError"),
+        (TimeoutError(), TrekTimeoutError, "trek.example.com", ""),
+    ],
+)
+async def test_async_request_classifies_network_errors(
+    session: ClientSession,
+    aioclient_mock: AiohttpClientMocker,
+    exc: Exception,
+    error_type: type[TrekConnectionError],
+    host: str,
+    detail: str,
+) -> None:
+    aioclient_mock.get("https://trek.example.com/x", exc=exc)
+    with pytest.raises(error_type) as info:
+        await async_request(
+            session, "GET", "https://trek.example.com/x", request_timeout=5
+        )
+    assert type(info.value) is error_type
+    assert (info.value.host, info.value.detail) == (host, detail)
+
+
+def test_server_errors_keep_the_status() -> None:
+    resp = RawResponse(502, CIMultiDict(), b"")
+    with pytest.raises(TrekServerError) as info:
+        raise_for_transient(resp)
+    assert (info.value.status, info.value.detail) == (502, "HTTP 502")
