@@ -18,6 +18,13 @@ The integration is read-only. It never changes anything in TREK.
 
 ### HACS
 
+[![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=DevSecNinja&repository=home-assistant-trek&category=integration)
+
+The button opens the repository in HACS on your own Home Assistant. Install
+**TREK** and restart Home Assistant.
+
+Or add it by hand:
+
 1. In HACS, open the menu and choose **Custom repositories**.
 2. Add `https://github.com/DevSecNinja/home-assistant-trek` with type
    **Integration**.
@@ -29,6 +36,8 @@ Copy `custom_components/trek` into the `custom_components` folder of your
 Home Assistant configuration and restart.
 
 ## Setup
+
+[![Open your Home Assistant instance and start setting up TREK.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=trek)
 
 Go to **Settings > Devices & services > Add integration > TREK**, enter the
 address of your TREK server and pick how to sign in.
