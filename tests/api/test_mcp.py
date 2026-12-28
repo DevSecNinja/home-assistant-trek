@@ -354,6 +354,29 @@ async def test_close_deletes_session(
     assert mcp_server.sessions_created == 2
 
 
+async def test_close_keeps_negotiated_version(
+    session: ClientSession, mcp_server: FakeMcpServer
+) -> None:
+    mcp_server.active.add("session-x")
+    mcp_server.queue(
+        "initialize",
+        text=lambda data: sse(
+            {
+                "jsonrpc": "2.0",
+                "id": data["id"],
+                "result": {"protocolVersion": "2025-11-25"},
+            }
+        ),
+        headers={**SSE_HEADERS, "Mcp-Session-Id": "session-x"},
+    )
+    mcp = make(session)
+    await mcp.call_tool("get_unread_notification_count")
+    await mcp.close()
+
+    assert mcp_server.deleted == ["session-x"]
+    assert mcp_server.headers[-1]["MCP-Protocol-Version"] == "2025-11-25"
+
+
 @pytest.mark.parametrize(
     "kwargs",
     [{"status": 500}, {"exc": ClientError()}, {"status": 404, "text": "gone"}],

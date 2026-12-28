@@ -98,9 +98,10 @@ class TrekMcpSession:
         """End the session on the server; errors are ignored."""
         async with self._lock:
             session_id = self._session_id
-            self._reset()
             if session_id is None:
+                self._reset()
                 return
+            # The DELETE must still carry the negotiated protocol version.
             try:
                 await async_request(
                     self._session,
@@ -111,6 +112,8 @@ class TrekMcpSession:
                 )
             except Exception:
                 _LOGGER.debug("Ignoring error while closing MCP session", exc_info=True)
+            finally:
+                self._reset()
 
     def _reset(self) -> None:
         self._initialized = False
