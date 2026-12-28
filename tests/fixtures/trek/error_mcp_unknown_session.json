@@ -1,0 +1,10 @@
+{
+  "status": 404,
+  "headers": {
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+    "error": "Session not found"
+  }
+}

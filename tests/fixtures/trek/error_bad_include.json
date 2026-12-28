@@ -1,0 +1,9 @@
+{
+  "status": 400,
+  "headers": {
+    "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+    "error": "include must be a comma-separated list of: days, places, notes, reservations, accommodations, travellers"
+  }
+}

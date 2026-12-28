@@ -1,0 +1,11 @@
+{
+  "arguments": {},
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"items\": [\n    {\n      \"id\": 2,\n      \"user_id\": 2,\n      \"name\": \"Northern lights in Tromso\",\n      \"lat\": 69.6492,\n      \"lng\": 18.9553,\n      \"country_code\": \"NO\",\n      \"notes\": \"Winter, ideally February\",\n      \"created_at\": \"2026-12-28 11:50:46\",\n      \"target_date\": \"2027-02\",\n      \"visited_at\": null,\n      \"visited_source\": null,\n      \"region_code\": null\n    },\n    {\n      \"id\": 3,\n      \"user_id\": 2,\n      \"name\": \"Hokkaido powder\",\n      \"lat\": 43.0642,\n      \"lng\": 141.3469,\n      \"country_code\": \"JP\",\n      \"notes\": \"\",\n      \"created_at\": \"2026-12-28 11:50:46\",\n      \"target_date\": null,\n      \"visited_at\": null,\n      \"visited_source\": null,\n      \"region_code\": null\n    },\n    {\n      \"id\": 4,\n      \"user_id\": 2,\n      \"name\": \"Patagonia W trek\",\n      \"lat\": -50.9423,\n      \"lng\": -73.4068,\n      \"country_code\": \"CL\",\n      \"notes\": \"Torres del Paine\",\n      \"created_at\": \"2026-12-28 11:50:46\",\n      \"target_date\": \"2028-01\",\n      \"visited_at\": null,\n      \"visited_source\": null,\n      \"region_code\": null\n    }\n  ]\n}"
+      }
+    ]
+  }
+}

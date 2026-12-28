@@ -1,0 +1,11 @@
+{
+  "status": 403,
+  "headers": {
+    "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+    "error": "This API key is not allowed to read bucket-list",
+    "code": "API_SCOPE_FORBIDDEN",
+    "required_scope": "bucket-list"
+  }
+}

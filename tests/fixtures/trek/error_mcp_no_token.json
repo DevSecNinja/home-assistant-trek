@@ -1,0 +1,11 @@
+{
+  "status": 401,
+  "headers": {
+    "access-control-allow-origin": "*",
+    "www-authenticate": "Bearer realm=\"TREK MCP\", resource_metadata=\"http://127.0.0.1:13000/.well-known/oauth-protected-resource/mcp\", error=\"invalid_token\"",
+    "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+    "error": "Access token required"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "arguments": {
+    "tripId": 6
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"accommodations\": [\n    {\n      \"id\": 6,\n      \"trip_id\": 6,\n      \"place_id\": 31,\n      \"start_day_id\": 31,\n      \"end_day_id\": 36,\n      \"check_in\": \"15:00\",\n      \"check_in_end\": null,\n      \"check_out\": \"11:00\",\n      \"confirmation\": \"HTL-0006\",\n      \"notes\": \"Seeded accommodation\",\n      \"created_at\": \"2026-12-28 11:56:30\",\n      \"place_name\": \"Hotel Avenida Palace\",\n      \"place_address\": \"R. 1 de Dezembro 123, Lisboa\",\n      \"place_image\": null,\n      \"place_lat\": 38.714,\n      \"place_lng\": -9.1413,\n      \"reservation_title\": \"Hotel Avenida Palace\"\n    }\n  ]\n}"
+      }
+    ]
+  }
+}

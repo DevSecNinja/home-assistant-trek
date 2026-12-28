@@ -1,0 +1,44 @@
+{
+  "result": {
+    "prompts": [
+      {
+        "name": "trip-summary",
+        "title": "Trip Summary",
+        "description": "Load a full summary of a trip for context before planning or modifications",
+        "arguments": [
+          {
+            "name": "tripId",
+            "description": "Trip ID to summarize",
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "budget-overview",
+        "title": "Budget Overview",
+        "description": "Get a formatted budget summary for a trip",
+        "arguments": [
+          {
+            "name": "tripId",
+            "description": "Trip ID",
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "packing-list",
+        "title": "Packing List",
+        "description": "Get a formatted packing checklist for a trip",
+        "arguments": [
+          {
+            "name": "tripId",
+            "description": "Trip ID",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "jsonrpc": "2.0",
+  "id": 13
+}

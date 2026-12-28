@@ -1,0 +1,11 @@
+{
+  "arguments": {},
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"regions\": {\n    \"PT\": [\n      {\n        \"code\": \"PT-11\",\n        \"name\": \"LISBOA\",\n        \"placeCount\": 7,\n        \"status\": \"visited\"\n      }\n    ],\n    \"JP\": [\n      {\n        \"code\": \"JP-13\",\n        \"name\": \"Tokyo\",\n        \"placeCount\": 4,\n        \"status\": \"planned\"\n      },\n      {\n        \"code\": \"JP-26\",\n        \"name\": \"Kyoto Prefecture\",\n        \"placeCount\": 1,\n        \"status\": \"planned\"\n      }\n    ],\n    \"IT\": [\n      {\n        \"code\": \"IT-CENTRO\",\n        \"name\": \"Centro\",\n        \"placeCount\": 3,\n        \"status\": \"visited\"\n      }\n    ]\n  }\n}"
+      }
+    ]
+  }
+}

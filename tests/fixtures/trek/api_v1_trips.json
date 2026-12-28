@@ -1,0 +1,34 @@
+{
+  "trips": [
+    {
+      "id": 7,
+      "title": "E2E Japan spring trip",
+      "description": "Seeded trip that starts in a few weeks.",
+      "start_date": "2027-02-06",
+      "end_date": "2027-02-15",
+      "currency": "JPY",
+      "archived": false,
+      "updated_at": "2026-12-28 11:56:30"
+    },
+    {
+      "id": 6,
+      "title": "E2E Lisbon city break",
+      "description": "Seeded trip that is in progress today.",
+      "start_date": "2026-12-26",
+      "end_date": "2026-12-31",
+      "currency": "EUR",
+      "archived": false,
+      "updated_at": "2026-12-28 11:56:29"
+    },
+    {
+      "id": 8,
+      "title": "E2E Rome long weekend",
+      "description": "Seeded trip that already happened.",
+      "start_date": "2026-10-14",
+      "end_date": "2026-10-17",
+      "currency": "EUR",
+      "archived": false,
+      "updated_at": "2026-12-28 11:56:30"
+    }
+  ]
+}

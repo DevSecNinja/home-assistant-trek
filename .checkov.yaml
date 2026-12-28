@@ -1,0 +1,10 @@
+---
+# checkov reads this file from the repository root (DevSecNinja/.github
+# scripts/lint/checkov.sh runs `checkov -d .`). skip-path entries are regexes
+# searched in paths such as ./tests/a.json; keep each one to a single file.
+skip-path:
+  # Recorded TREK OAuth discovery documents with loopback endpoint URLs and
+  # no credentials; CKV_SECRET_6 reads the URL paths as high-entropy strings.
+  - /tests/fixtures/trek/oauth_metadata\.json$
+  - /tests/fixtures/trek/oauth_metadata_under_mcp\.json$
+  - /tests/fixtures/trek/openid_configuration\.json$

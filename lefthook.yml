@@ -5,5 +5,7 @@ pre-commit:
       run: mise exec -- uv run --locked ruff check .
     format:
       run: mise exec -- uv run --locked ruff format --check .
+    types:
+      run: mise run typecheck
     markdown:
       run: mise exec -- dprint check --allow-no-files

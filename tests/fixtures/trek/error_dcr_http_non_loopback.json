@@ -1,0 +1,16 @@
+{
+  "status": 400,
+  "headers": {
+    "access-control-allow-origin": "*",
+    "ratelimit-policy": "20;w=3600",
+    "ratelimit-limit": "20",
+    "ratelimit-remaining": "10",
+    "ratelimit-reset": "3378",
+    "cache-control": "no-store",
+    "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+    "error": "invalid_client_metadata",
+    "error_description": "redirect_uris must be HTTPS, loopback HTTP, or a private custom scheme"
+  }
+}
