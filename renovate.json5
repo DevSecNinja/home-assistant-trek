@@ -13,4 +13,17 @@
     "github>DevSecNinja/.github//.renovate/packageRules.json5",
     "github>DevSecNinja/.github//.renovate/semanticCommits.json5",
   ],
+  packageRules: [
+    {
+      // The `minimum` dependency group pins the oldest supported Home
+      // Assistant harness. It moves deliberately with the supported floor,
+      // never with routine updates.
+      description: "Keep the minimum-version test harness pin fixed",
+      matchManagers: ["pep621"],
+      matchDepTypes: ["dependency-groups"],
+      matchPackageNames: ["pytest-homeassistant-custom-component"],
+      matchJsonata: ["managerData.depGroup = 'minimum'"],
+      enabled: false,
+    },
+  ],
 }
