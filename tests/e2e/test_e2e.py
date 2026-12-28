@@ -13,6 +13,7 @@ across HA restarts (SC-006), TREK outage recovery (SC-005), diagnostics.
 from __future__ import annotations
 
 import datetime as dt
+import re
 import time
 import urllib.parse
 from typing import Any
@@ -21,6 +22,7 @@ import pytest
 import seed
 from e2elib import (
     HA_TZ,
+    HERE,
     OIDC_CLIENT_SECRET,
     POCKET_ID_STATIC_API_KEY,
     TREK_ADMIN_PASSWORD,
@@ -52,7 +54,13 @@ from hae2e import (
 pytestmark = pytest.mark.e2e
 
 TZ = HA_TZ
-TREK_VERSION = "5.3.1"  # the image tag in compose.yaml
+# The TREK image tag in compose.yaml, which Renovate bumps.
+_TREK_IMAGE = re.search(
+    r"image: (?:docker\.io/)?mauriceboe/trek:v?([^@\s]+)",
+    (HERE / "compose.yaml").read_text(encoding="utf-8"),
+)
+assert _TREK_IMAGE, "no TREK image in compose.yaml"
+TREK_VERSION = _TREK_IMAGE.group(1)
 CORE_KEYS = {
     "trip_status",
     "current_trip",
