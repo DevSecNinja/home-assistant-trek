@@ -24,11 +24,15 @@ from custom_components.trek.api import (
     TrekAccount,
     TrekAuthError,
     TrekConnectionError,
+    TrekDNSError,
     TrekFeatureUnavailableError,
     TrekNotTrekError,
     TrekPermissionError,
     TrekRateLimitError,
     TrekResponseError,
+    TrekServerError,
+    TrekSSLError,
+    TrekTimeoutError,
     TrekUnsupportedVersionError,
 )
 from custom_components.trek.api.oauth import OAuthMetadata, OAuthRedirectRejectedError
@@ -186,17 +190,48 @@ async def test_user_invalid_url(hass: HomeAssistant) -> None:
 
 
 @pytest.mark.parametrize(
-    ("error", "key"),
+    ("error", "key", "host", "cause"),
     [
-        (TrekNotTrekError("html"), "not_trek"),
-        (TrekConnectionError("down"), "cannot_connect"),
-        (RuntimeError("bug"), "unknown"),
+        (TrekNotTrekError("html"), "not_trek", "", ""),
+        (
+            TrekDNSError("dns", host="trek.lan", detail="Name or service not known"),
+            "cannot_resolve",
+            "trek.lan",
+            "Name or service not known",
+        ),
+        (
+            TrekSSLError("tls", host="trek.lan", detail="self-signed certificate"),
+            "ssl_error",
+            "trek.lan",
+            "self-signed certificate",
+        ),
+        (
+            TrekTimeoutError("slow", host="trek.lan"),
+            "timeout_connect",
+            "trek.lan",
+            "slow",
+        ),
+        (TrekServerError("proxy", status=502), "server_error", "", "HTTP 502"),
+        (
+            TrekConnectionError("down", host="trek.lan", detail="Connection refused"),
+            "cannot_connect",
+            "trek.lan",
+            "Connection refused",
+        ),
+        (TrekConnectionError(""), "cannot_connect", "", "TrekConnectionError"),
+        (TrekRateLimitError("busy", retry_after=30), "rate_limited", "", ""),
+        (RuntimeError("bug"), "unknown", "", ""),
     ],
 )
 async def test_user_discovery_errors(
-    hass: HomeAssistant, mock_discover: AsyncMock, error: Exception, key: str
+    hass: HomeAssistant,
+    mock_discover: AsyncMock,
+    error: Exception,
+    key: str,
+    host: str,
+    cause: str,
 ) -> None:
-    """Discovery errors are shown, and the user can retry."""
+    """Discovery errors are shown with their cause, and the user can retry."""
     mock_discover.side_effect = error
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
@@ -206,6 +241,8 @@ async def test_user_discovery_errors(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": key}
+    assert result["description_placeholders"]["host"] == host
+    assert result["description_placeholders"]["cause"] == cause
 
     mock_discover.side_effect = None
     result = await hass.config_entries.flow.async_configure(
@@ -254,7 +291,7 @@ async def test_api_key_success(
             "missing_scope",
             "atlas:read",
         ),
-        (TrekRateLimitError("slow"), "cannot_connect", "trips"),
+        (TrekRateLimitError("slow"), "rate_limited", "trips"),
         (TrekUnsupportedVersionError("old"), "unsupported_version", "trips"),
     ],
 )

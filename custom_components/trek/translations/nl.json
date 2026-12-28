@@ -9,7 +9,7 @@
           "verify_ssl": "SSL-certificaat controleren"
         },
         "data_description": {
-          "url": "Adres van je TREK-server, bijvoorbeeld {example_url}.",
+          "url": "Adres van je TREK-server zoals Home Assistant die bereikt, bijvoorbeeld {example_url}.",
           "verify_ssl": "Zet dit alleen uit voor servers met een zelfondertekend certificaat."
         }
       },
@@ -124,7 +124,7 @@
           "verify_ssl": "SSL-certificaat controleren"
         },
         "data_description": {
-          "url": "Adres van je TREK-server, bijvoorbeeld {example_url}.",
+          "url": "Adres van je TREK-server zoals Home Assistant die bereikt, bijvoorbeeld {example_url}.",
           "verify_ssl": "Zet dit alleen uit voor servers met een zelfondertekend certificaat."
         }
       },
@@ -144,7 +144,12 @@
       }
     },
     "error": {
-      "cannot_connect": "Kan geen verbinding maken met TREK.",
+      "cannot_connect": "Kan geen verbinding maken met TREK: {cause}. Controleer of een firewall of netwerkinstelling Home Assistant niet blokkeert.",
+      "cannot_resolve": "Kan de hostnaam {host} niet opzoeken. Controleer het adres en of Home Assistant een DNS-server gebruikt die deze naam kent.",
+      "ssl_error": "Kan het TLS-certificaat van {host} niet verifiëren: {cause}. Zet bij een zelfondertekend certificaat SSL-certificaat controleren uit.",
+      "timeout_connect": "TREK reageerde niet op tijd. Controleer of Home Assistant de server kan bereiken.",
+      "server_error": "De server antwoordde met {cause}. Draait TREK achter een reverse proxy, controleer dan of de proxy TREK kan bereiken.",
+      "rate_limited": "TREK beperkt het aantal verzoeken van Home Assistant. Wacht een paar minuten en probeer het opnieuw.",
       "not_trek": "Dit adres verwijst niet naar een TREK-server.",
       "invalid_url": "Voer een volledig adres in dat begint met http:// of https://.",
       "invalid_auth": "TREK heeft de inloggegevens geweigerd.",

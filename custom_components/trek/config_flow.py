@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Awaitable, Callable, Mapping
-from typing import Any, override
+from typing import Any, Final, override
 
 import probatio as vol
 from aiohttp import ClientSession
@@ -37,11 +37,15 @@ from .api import (
     TrekAuthError,
     TrekClient,
     TrekConnectionError,
+    TrekDNSError,
     TrekError,
     TrekFeatureUnavailableError,
     TrekNotTrekError,
     TrekPermissionError,
     TrekRateLimitError,
+    TrekServerError,
+    TrekSSLError,
+    TrekTimeoutError,
     TrekUnsupportedVersionError,
 )
 from .api.mcp_client import TrekMcpClient
@@ -152,13 +156,28 @@ def _unique_id(url: str, account: TrekAccount) -> str:
     return f"{url}#{account.unique_id}"
 
 
+# Form error keys for connection problems, most specific first.
+_CONNECTION_ERROR_KEYS: Final[tuple[tuple[type[TrekConnectionError], str], ...]] = (
+    (TrekDNSError, "cannot_resolve"),
+    (TrekSSLError, "ssl_error"),
+    (TrekTimeoutError, "timeout_connect"),
+    (TrekServerError, "server_error"),
+)
+
+
 def _error_key(err: Exception) -> str:
     """Map a validation error onto a form error key."""
     if isinstance(err, TrekAuthError):
         return "invalid_auth"
     if isinstance(err, TrekPermissionError):
         return "missing_scope"
-    if isinstance(err, TrekConnectionError | TrekRateLimitError):
+    if isinstance(err, TrekRateLimitError):
+        return "rate_limited"
+    if isinstance(err, TrekConnectionError):
+        _LOGGER.debug("Cannot connect to TREK: %s", err)
+        for error_type, key in _CONNECTION_ERROR_KEYS:
+            if isinstance(err, error_type):
+                return key
         return "cannot_connect"
     if isinstance(err, TrekNotTrekError):
         return "not_trek"
@@ -171,12 +190,26 @@ def _error_key(err: Exception) -> str:
 
 
 def _placeholders(err: Exception | None = None, **extra: str) -> dict[str, str]:
-    """Placeholders shared by the forms; ``scope`` names missing scopes."""
+    """Placeholders shared by the forms.
+
+    ``scope`` names missing scopes; ``host`` and ``cause`` say which server
+    could not be reached and why.
+    """
     if isinstance(err, TrekPermissionError) and err.missing_scopes:
         scope = ", ".join(err.missing_scopes)
     else:
         scope = ", ".join(REQUIRED_API_KEY_SCOPES)
-    return {"scope": scope, "min_version": MIN_TREK_VERSION, **extra}
+    host = cause = ""
+    if isinstance(err, TrekConnectionError):
+        host = err.host
+        cause = err.detail or str(err) or type(err).__name__
+    return {
+        "scope": scope,
+        "min_version": MIN_TREK_VERSION,
+        "host": host,
+        "cause": cause,
+        **extra,
+    }
 
 
 class _FixedToken:
@@ -273,6 +306,7 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
     ) -> ConfigFlowResult:
         """Ask for the TREK address and check that it is TREK."""
         errors: dict[str, str] = {}
+        placeholders = _placeholders(example_url=EXAMPLE_URL)
         if user_input is not None and (
             url := await self._async_check_url(user_input, errors)
         ):
@@ -285,6 +319,7 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
                 self._metadata = None
             except Exception as err:
                 errors["base"] = _error_key(err)
+                placeholders = _placeholders(err, example_url=EXAMPLE_URL)
             if not errors:
                 return await self.async_step_auth_method()
         return self.async_show_form(
@@ -293,7 +328,7 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
                 URL_SCHEMA, user_input or {}
             ),
             errors=errors,
-            description_placeholders=_placeholders(example_url=EXAMPLE_URL),
+            description_placeholders=placeholders,
         )
 
     async def async_step_auth_method(

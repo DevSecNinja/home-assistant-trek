@@ -9,7 +9,7 @@
           "verify_ssl": "Verify SSL certificate"
         },
         "data_description": {
-          "url": "Address of your TREK server, for example {example_url}.",
+          "url": "Address of your TREK server as Home Assistant reaches it, for example {example_url}.",
           "verify_ssl": "Turn off only for servers with a self-signed certificate."
         }
       },
@@ -124,7 +124,7 @@
           "verify_ssl": "Verify SSL certificate"
         },
         "data_description": {
-          "url": "Address of your TREK server, for example {example_url}.",
+          "url": "Address of your TREK server as Home Assistant reaches it, for example {example_url}.",
           "verify_ssl": "Turn off only for servers with a self-signed certificate."
         }
       },
@@ -144,7 +144,12 @@
       }
     },
     "error": {
-      "cannot_connect": "Failed to connect to TREK.",
+      "cannot_connect": "Failed to connect to TREK: {cause}. Check that no firewall or network setting blocks Home Assistant from reaching the server.",
+      "cannot_resolve": "Could not resolve the host name {host}. Check the address, and that Home Assistant uses a DNS server that knows this name.",
+      "ssl_error": "Could not verify the TLS certificate of {host}: {cause}. For a self-signed certificate, untick Verify SSL certificate.",
+      "timeout_connect": "TREK did not answer in time. Check that Home Assistant can reach the server.",
+      "server_error": "The server answered with {cause}. If TREK runs behind a reverse proxy, check that the proxy can reach TREK.",
+      "rate_limited": "TREK is limiting requests from Home Assistant. Wait a few minutes and try again.",
       "not_trek": "This address does not point to a TREK server.",
       "invalid_url": "Enter a full address starting with http:// or https://.",
       "invalid_auth": "TREK rejected the credentials.",

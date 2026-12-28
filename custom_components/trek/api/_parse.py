@@ -14,12 +14,17 @@ from datetime import date, datetime, time
 from typing import Any
 
 import aiohttp
+from yarl import URL
 
 from .errors import (
     TrekConnectionError,
+    TrekDNSError,
     TrekNotTrekError,
     TrekRateLimitError,
     TrekResponseError,
+    TrekServerError,
+    TrekSSLError,
+    TrekTimeoutError,
 )
 from .models import BucketItem, Trip
 
@@ -107,9 +112,42 @@ async def async_request(
                 chunks.append(chunk)
             return RawResponse(resp.status, resp.headers, b"".join(chunks))
     except TimeoutError as err:
-        raise TrekConnectionError(f"Timeout talking to {url}") from err
+        raise TrekTimeoutError(
+            f"Timeout talking to {url}", host=URL(url).host or ""
+        ) from err
+    except aiohttp.ClientConnectorDNSError as err:
+        raise TrekDNSError(
+            f"Cannot resolve {err.host}", host=err.host, detail=_os_detail(err)
+        ) from err
+    except aiohttp.ClientConnectorCertificateError as err:
+        cert_err = err.certificate_error
+        detail = getattr(cert_err, "verify_message", None) or str(cert_err)
+        raise TrekSSLError(
+            f"Certificate of {err.host} not trusted: {detail}",
+            host=err.host,
+            detail=detail,
+        ) from err
+    except aiohttp.ClientSSLError as err:
+        raise TrekSSLError(
+            f"TLS error talking to {url}: {err}",
+            host=err.host,
+            detail=_os_detail(err),
+        ) from err
+    except aiohttp.ClientConnectorError as err:
+        raise TrekConnectionError(
+            f"Error talking to {url}: {err}", host=err.host, detail=_os_detail(err)
+        ) from err
     except aiohttp.ClientError as err:
-        raise TrekConnectionError(f"Error talking to {url}: {err}") from err
+        raise TrekConnectionError(
+            f"Error talking to {url}: {err}",
+            host=URL(url).host or "",
+            detail=str(err) or type(err).__name__,
+        ) from err
+
+
+def _os_detail(err: aiohttp.ClientConnectorError) -> str:
+    """Return the operating system's text for a failed connection."""
+    return err.os_error.strerror or str(err.os_error) or type(err).__name__
 
 
 def raise_for_transient(resp: RawResponse) -> None:
@@ -120,7 +158,7 @@ def raise_for_transient(resp: RawResponse) -> None:
             retry_after=retry_after(resp.headers),
         )
     if resp.status >= 500:
-        raise TrekConnectionError(f"TREK returned HTTP {resp.status}")
+        raise TrekServerError(f"TREK returned HTTP {resp.status}", status=resp.status)
 
 
 def retry_after(headers: Mapping[str, str]) -> float | None:
