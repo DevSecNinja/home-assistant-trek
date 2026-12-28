@@ -80,7 +80,14 @@ class HomeAssistant:
             ).ok
         ):
             return cls(cached)
-        steps = requests.get(f"{HA_URL}/api/onboarding", timeout=TIMEOUT).json()
+        resp = requests.get(f"{HA_URL}/api/onboarding", timeout=TIMEOUT)
+        if resp.status_code == 404:
+            # Once onboarded, HA stops registering the onboarding views on
+            # its next start.
+            steps = []
+        else:
+            resp.raise_for_status()
+            steps = resp.json()
         user_done = next((s["done"] for s in steps if s["step"] == "user"), True)
         if not user_done:
             resp = requests.post(
