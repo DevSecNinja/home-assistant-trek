@@ -100,6 +100,8 @@ CONF_TOKEN = "token"  # noqa: S105
 _PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 _URL = TextSelector(TextSelectorConfig(type=TextSelectorType.URL))
 
+# Shown in the URL field's help text; hassfest wants URLs as placeholders.
+EXAMPLE_URL = "https://trek.example.com"
 URL_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_URL): _URL,
@@ -291,7 +293,7 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
                 URL_SCHEMA, user_input or {}
             ),
             errors=errors,
-            description_placeholders=_placeholders(),
+            description_placeholders=_placeholders(example_url=EXAMPLE_URL),
         )
 
     async def async_step_auth_method(
@@ -581,6 +583,8 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
             )
         if isinstance(err, TrekFeatureUnavailableError):
             return self.async_abort(reason="oauth_unavailable")
+        if isinstance(err, TrekRateLimitError):
+            return self.async_abort(reason="registration_rate_limited")
         _LOGGER.debug("Client registration failed: %s", err)
         return self.async_abort(reason="oauth_error", translation_domain=DOMAIN)
 
@@ -944,7 +948,7 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
         """Change the TREK address or TLS verification."""
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
-        placeholders = _placeholders()
+        placeholders = _placeholders(example_url=EXAMPLE_URL)
         if user_input is not None and (
             url := await self._async_check_url(user_input, errors)
         ):
@@ -952,7 +956,7 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
                 account = await self._async_validate_existing(entry, url)
             except Exception as err:
                 errors["base"] = _error_key(err)
-                placeholders = _placeholders(err)
+                placeholders = _placeholders(err, example_url=EXAMPLE_URL)
             else:
                 return await self._async_finish_reconfigure(entry, url, account)
         return self.async_show_form(

@@ -9,7 +9,7 @@
           "verify_ssl": "SSL-certificaat controleren"
         },
         "data_description": {
-          "url": "Adres van je TREK-server, bijvoorbeeld https://trek.example.com.",
+          "url": "Adres van je TREK-server, bijvoorbeeld {example_url}.",
           "verify_ssl": "Zet dit alleen uit voor servers met een zelfondertekend certificaat."
         }
       },
@@ -124,7 +124,7 @@
           "verify_ssl": "SSL-certificaat controleren"
         },
         "data_description": {
-          "url": "Adres van je TREK-server, bijvoorbeeld https://trek.example.com.",
+          "url": "Adres van je TREK-server, bijvoorbeeld {example_url}.",
           "verify_ssl": "Zet dit alleen uit voor servers met een zelfondertekend certificaat."
         }
       },
@@ -157,6 +157,7 @@
     "abort": {
       "already_configured": "Dit TREK-account is al geconfigureerd.",
       "oauth_unavailable": "Deze TREK-server biedt geen registratie van OAuth-clients. Gebruik een API-sleutel of een machineclient.",
+      "registration_rate_limited": "TREK beperkt hoe vaak Home Assistant een nieuwe aanmelding kan registreren (20 per uur). Wacht maximaal een uur en probeer het dan opnieuw.",
       "redirect_uri_rejected": "TREK heeft het terugstuuradres {redirect_uri} geweigerd. TREK accepteert alleen HTTPS- of loopbackadressen: open Home Assistant via HTTPS, zet My Home Assistant aan of kies een andere inlogmethode.",
       "oauth_error": "TREK kon het inloggen niet afronden. Probeer het opnieuw of kies een andere inlogmethode.",
       "mcp_unavailable": "De MCP-add-on van TREK staat uit. Een beheerder kan deze in TREK aanzetten.",

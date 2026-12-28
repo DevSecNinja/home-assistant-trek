@@ -33,7 +33,7 @@ from custom_components.trek.api import (
 )
 from custom_components.trek.api.oauth import OAuthMetadata, OAuthRedirectRejectedError
 from custom_components.trek.api.rest import API_KEY_SCOPES
-from custom_components.trek.config_flow import normalize_url
+from custom_components.trek.config_flow import EXAMPLE_URL, normalize_url
 from custom_components.trek.const import (
     CONF_AUTH_KIND,
     CONF_OAUTH_CLIENT_ID,
@@ -145,6 +145,7 @@ async def _start(hass: HomeAssistant, url: str = URL) -> dict[str, Any]:
     )
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
+    assert result["description_placeholders"]["example_url"] == EXAMPLE_URL
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_URL: url + "/", CONF_VERIFY_SSL: True}
     )
@@ -551,6 +552,7 @@ async def test_oauth_already_configured(
     [
         (OAuthRedirectRejectedError("http"), "redirect_uri_rejected"),
         (TrekFeatureUnavailableError("no dcr"), "oauth_unavailable"),
+        (TrekRateLimitError("too_many_requests"), "registration_rate_limited"),
         (TrekResponseError("odd"), "oauth_error"),
     ],
 )
@@ -759,6 +761,7 @@ async def test_reconfigure_api_key(
     result = await _reconfigure(hass, mock_config_entry, "reconfigure_url")
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "reconfigure_url"
+    assert result["description_placeholders"]["example_url"] == EXAMPLE_URL
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_URL: "not a url", CONF_VERIFY_SSL: True}
@@ -770,6 +773,7 @@ async def test_reconfigure_api_key(
         result["flow_id"], {CONF_URL: NEW_URL, CONF_VERIFY_SSL: False}
     )
     assert result["errors"] == {"base": "not_trek"}
+    assert result["description_placeholders"]["example_url"] == EXAMPLE_URL
 
     transports.rest.errors.clear()
     result = await hass.config_entries.flow.async_configure(

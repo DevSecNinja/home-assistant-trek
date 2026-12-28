@@ -8,3 +8,6 @@ skip-path:
   - /tests/fixtures/trek/oauth_metadata\.json$
   - /tests/fixtures/trek/oauth_metadata_under_mcp\.json$
   - /tests/fixtures/trek/openid_configuration\.json$
+  # Dutch UI labels ("API-sleutel", "Clientgeheim") next to the api_key and
+  # client_secret field names; JSON cannot carry an inline skip comment.
+  - /custom_components/trek/translations/nl\.json$

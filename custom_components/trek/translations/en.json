@@ -9,7 +9,7 @@
           "verify_ssl": "Verify SSL certificate"
         },
         "data_description": {
-          "url": "Address of your TREK server, for example https://trek.example.com.",
+          "url": "Address of your TREK server, for example {example_url}.",
           "verify_ssl": "Turn off only for servers with a self-signed certificate."
         }
       },
@@ -124,7 +124,7 @@
           "verify_ssl": "Verify SSL certificate"
         },
         "data_description": {
-          "url": "Address of your TREK server, for example https://trek.example.com.",
+          "url": "Address of your TREK server, for example {example_url}.",
           "verify_ssl": "Turn off only for servers with a self-signed certificate."
         }
       },
@@ -157,6 +157,7 @@
     "abort": {
       "already_configured": "This TREK account is already configured.",
       "oauth_unavailable": "This TREK server does not offer OAuth client registration. Use an API key or a machine client instead.",
+      "registration_rate_limited": "TREK limits how often Home Assistant can register a new sign-in (20 per hour). Wait up to an hour, then try again.",
       "redirect_uri_rejected": "TREK rejected the redirect address {redirect_uri}. TREK only accepts HTTPS or loopback addresses: open Home Assistant over HTTPS, enable My Home Assistant, or use another sign-in method.",
       "oauth_error": "TREK could not complete the sign-in. Try again, or use another sign-in method.",
       "mcp_unavailable": "The TREK MCP add-on is disabled. An administrator can enable it in TREK.",
