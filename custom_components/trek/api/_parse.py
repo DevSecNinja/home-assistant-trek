@@ -24,6 +24,8 @@ from .errors import (
 from .models import BucketItem, Trip
 
 USER_AGENT = "HomeAssistant-TREK"
+# Generous for any TREK payload; keeps a hostile server from exhausting memory.
+MAX_RESPONSE_BYTES = 10 * 1024 * 1024
 
 type JsonObject = dict[str, Any]
 
@@ -94,8 +96,16 @@ async def async_request(
             data=form,
             timeout=aiohttp.ClientTimeout(total=request_timeout),
         ) as resp:
-            body = await resp.read()
-            return RawResponse(resp.status, resp.headers, body)
+            chunks: list[bytes] = []
+            size = 0
+            async for chunk in resp.content.iter_chunked(64 * 1024):
+                size += len(chunk)
+                if size > MAX_RESPONSE_BYTES:
+                    raise TrekResponseError(
+                        f"Response from {url} exceeds {MAX_RESPONSE_BYTES} bytes"
+                    )
+                chunks.append(chunk)
+            return RawResponse(resp.status, resp.headers, b"".join(chunks))
     except TimeoutError as err:
         raise TrekConnectionError(f"Timeout talking to {url}") from err
     except aiohttp.ClientError as err:

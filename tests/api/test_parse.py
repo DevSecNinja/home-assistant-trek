@@ -6,13 +6,18 @@ from datetime import date, datetime, time
 from typing import Any
 
 import pytest
+from aiohttp import ClientSession
 from multidict import CIMultiDict
+from pytest_homeassistant_custom_component.test_util.aiohttp import (
+    AiohttpClientMocker,
+)
 
-from custom_components.trek.api import TrekNotTrekError, TrekResponseError
+from custom_components.trek.api import TrekNotTrekError, TrekResponseError, _parse
 from custom_components.trek.api._parse import (
     RawResponse,
     as_list,
     as_object,
+    async_request,
     count,
     flag,
     num,
@@ -214,3 +219,22 @@ def test_raw_response() -> None:
         400, CIMultiDict({"Content-Type": "application/json"}), b'{"error": 5}'
     )
     assert error.error_field() is None
+
+
+async def test_async_request_caps_response_size(
+    session: ClientSession,
+    aioclient_mock: AiohttpClientMocker,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(_parse, "MAX_RESPONSE_BYTES", 8)
+    aioclient_mock.get("https://trek.example.com/fits", text="12345678")
+    aioclient_mock.get("https://trek.example.com/huge", text="123456789")
+
+    resp = await async_request(
+        session, "GET", "https://trek.example.com/fits", request_timeout=5
+    )
+    assert resp.body == b"12345678"
+    with pytest.raises(TrekResponseError, match="exceeds 8 bytes"):
+        await async_request(
+            session, "GET", "https://trek.example.com/huge", request_timeout=5
+        )
