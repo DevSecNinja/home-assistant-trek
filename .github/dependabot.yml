@@ -1,0 +1,19 @@
+---
+# Renovate handles version and security updates for this repository. This file
+# only narrows Dependabot security updates for the Python lockfile.
+#
+# The integration ships no Python requirements (manifest.json has
+# `requirements: []`). Everything in uv.lock is a test or lint dependency, and
+# most of it is pinned exactly by Home Assistant's test harness, so Dependabot
+# can't move it. Restricting `uv` to production dependencies stops security
+# update jobs from trying.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    # Zero disables version updates; Renovate owns those.
+    open-pull-requests-limit: 0
+    allow:
+      - dependency-type: production
