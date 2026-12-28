@@ -32,6 +32,7 @@ FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures" / "trek"
 TREK_URL = "http://127.0.0.1:13000"
 POCKET_ID_URL = "https://localhost:11411"
 CA_FILE = HERE / "certs" / "ca.pem"
+# The card tests run a second Home Assistant on another port (run.sh cards-up).
 HA_URL = os.environ.get("HATREK_E2E_HA_URL", "http://127.0.0.1:18123")
 # Home Assistant's time zone, from config/configuration.yaml (test_ha_ready
 # checks it). The integration counts trip days by HA's local date, so seeded

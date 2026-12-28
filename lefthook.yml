@@ -9,3 +9,6 @@ pre-commit:
       run: mise run typecheck
     markdown:
       run: mise exec -- dprint check
+    frontend:
+      glob: "frontend/**"
+      run: mise run frontend-check

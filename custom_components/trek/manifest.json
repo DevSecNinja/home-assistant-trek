@@ -1,6 +1,7 @@
 {
   "domain": "trek",
   "name": "TREK",
+  "after_dependencies": ["frontend"],
   "codeowners": ["@DevSecNinja"],
   "config_flow": true,
   "dependencies": ["auth", "http"],

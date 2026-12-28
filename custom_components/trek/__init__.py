@@ -11,6 +11,7 @@ from homeassistant.exceptions import (
 )
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.typing import ConfigType
 
 from .api import (
     TrekAuthError,
@@ -23,6 +24,7 @@ from .client import async_create_client
 from .const import DOMAIN, MIN_TREK_VERSION
 from .coordinator import TrekCoordinator
 from .data import TrekConfigEntry, TrekRuntimeData
+from .frontend import async_register_frontend
 from .issues import missing_scopes_issue_id
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -33,6 +35,12 @@ PLATFORMS: list[Platform] = [
     Platform.SENSOR,
     Platform.TODO,
 ]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Serve the bundled dashboard cards once per Home Assistant run."""
+    await async_register_frontend(hass)
+    return True
 
 
 def _issue_id(entry: TrekConfigEntry) -> str:

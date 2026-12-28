@@ -1,0 +1,39 @@
+{
+  "name": "trek-cards",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.0.0"
+  },
+  "scripts": {
+    "build": "vite build && node scripts/check-package.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests *.ts scripts/*.mjs",
+    "format": "prettier --write src tests *.ts package.json tsconfig.json scripts",
+    "format:check": "prettier --check src tests *.ts package.json tsconfig.json scripts",
+    "check": "npm run typecheck && npm run lint && npm run format:check",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:browser": "npm run build && playwright test",
+    "test:ha": "playwright test --config playwright.ha.config.ts",
+    "harness": "vite --host 127.0.0.1 --port 4174 --strictPort"
+  },
+  "dependencies": {
+    "lit": "3.3.3"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "happy-dom": "21.0.4",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}
