@@ -37,7 +37,7 @@ to-dos, then verifies:
 5. Calendar and to-do services return the seeded events and items.
 6. Diagnostics contain none of the secrets in `tests/e2e/.state.json`.
 
-Details and teardown: `tests/e2e/README.md`.
+Details and teardown: [`tests/e2e/README.md`](../../tests/e2e/README.md).
 
 ## Manual smoke test
 

@@ -166,10 +166,12 @@ Tools are managed with [mise](https://mise.jdx.dev/).
 mise install
 mise run install       # create .venv from uv.lock
 mise run check         # tests (current and minimum HA), lint, mypy
+mise run e2e           # TREK + Pocket ID + Home Assistant in Docker
 ```
 
 The design is specified with [Spec Kit](https://github.com/github/spec-kit) in
-[`specs/001-trek-integration`](specs/001-trek-integration/spec.md).
+[`specs/001-trek-integration`](specs/001-trek-integration/spec.md). The
+end-to-end suite is described in [`tests/e2e/README.md`](tests/e2e/README.md).
 
 ## Disclaimer
 
