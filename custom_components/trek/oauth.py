@@ -10,7 +10,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import replace
 from typing import Any, cast, override
 
-from aiohttp import ClientError, ClientResponseError, ClientSession
+from aiohttp import ClientError, ClientResponseError, ClientSession, ContentTypeError
 from homeassistant.const import CONF_URL, CONF_VERIFY_SSL
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import (
@@ -152,6 +152,10 @@ class TrekOAuth2Implementation(
                 )
             resp.raise_for_status()
             return cast(dict[str, Any], await resp.json())
+        except ContentTypeError as err:
+            # A success response that is not JSON, such as a proxy's login
+            # page, says nothing about the credentials.
+            raise OAuth2TokenRequestConnectionError(domain=self.domain) from err
         except ClientResponseError as err:
             kwargs: dict[str, Any] = {
                 "request_info": err.request_info,

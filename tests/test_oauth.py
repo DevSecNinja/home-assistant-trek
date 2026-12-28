@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import time
 from http import HTTPStatus
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
-from aiohttp import ClientError
+from aiohttp import ClientError, ContentTypeError
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import (
@@ -20,6 +20,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
+    AiohttpClientMockResponse,
 )
 
 from custom_components.trek.api import (
@@ -131,6 +132,23 @@ async def test_token_request_invalid_json(
     """A success response that is not JSON is a connection error."""
     aioclient_mock.post(TOKEN_URL, text="<html>")
     with pytest.raises(OAuth2TokenRequestConnectionError):
+        await implementation.async_refresh_token(token_data())
+
+
+async def test_token_request_wrong_content_type(
+    implementation: TrekOAuth2Implementation,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """A success response with a non-JSON content type does not start reauth."""
+    aioclient_mock.post(TOKEN_URL, text="<html>")
+    with (
+        patch.object(
+            AiohttpClientMockResponse,
+            "json",
+            side_effect=ContentTypeError(Mock(), (), message="text/html"),
+        ),
+        pytest.raises(OAuth2TokenRequestConnectionError),
+    ):
         await implementation.async_refresh_token(token_data())
 
 
