@@ -20,6 +20,7 @@ from .api import (
     TrekRateLimitError,
     TrekUnsupportedVersionError,
 )
+from .blueprint_installer import async_install_blueprints
 from .client import async_create_client
 from .const import DOMAIN, MIN_TREK_VERSION
 from .coordinator import TrekCoordinator
@@ -38,8 +39,9 @@ PLATFORMS: list[Platform] = [
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Serve the bundled dashboard cards once per Home Assistant run."""
+    """Serve the bundled cards and add the blueprints once per run."""
     await async_register_frontend(hass)
+    async_install_blueprints(hass)
     return True
 
 

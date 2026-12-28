@@ -1,0 +1,111 @@
+---
+blueprint:
+  name: TREK flight departure reminder
+  description: >-
+    Notifies a phone a set time before each flight departs, for example to leave for the airport.
+    Every flight in the TREK calendar counts, connecting and return flights
+    included; cancelled flights are skipped. Title and message can use
+    {{ flight }} (the booking title), {{ route }}, {{ departure }}
+    (time), {{ departure_date }} and {{ hours_left }}.
+  domain: automation
+  author: DevSecNinja
+  homeassistant:
+    min_version: 2026.10.0
+  source_url: https://github.com/DevSecNinja/home-assistant-trek/blob/main/custom_components/trek/blueprints/flight_departure_reminder.yaml
+  input:
+    calendar:
+      name: TREK calendar
+      selector:
+        entity:
+          filter:
+            - integration: trek
+              domain: calendar
+    notify_device:
+      name: Phone
+      description: The device to notify, with the Home Assistant Companion app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    offset:
+      name: Time before departure
+      description: >-
+        Pick a time, or type one as -hours:minutes:seconds (before departure).
+      default: "-03:00:00"
+      selector:
+        select:
+          custom_value: true
+          options:
+            - label: 1 hour
+              value: "-01:00:00"
+            - label: 2 hours
+              value: "-02:00:00"
+            - label: 3 hours
+              value: "-03:00:00"
+            - label: 4 hours
+              value: "-04:00:00"
+            - label: 6 hours
+              value: "-06:00:00"
+    title:
+      name: Title
+      default: "Flight in {{ hours_left }} hours"
+      selector:
+        text:
+    message:
+      name: Message
+      default: "{{ flight }} departs at {{ departure }}. Time to leave for the airport."
+      selector:
+        text:
+          multiline: true
+    link:
+      name: Link (optional)
+      description: >-
+        A page to open when the notification is tapped, for example the
+        airline's flight status page.
+      default: ""
+      selector:
+        text:
+          type: url
+    extra_actions:
+      name: Extra actions (optional)
+      description: Run after the notification is sent.
+      default: []
+      selector:
+        action:
+
+mode: queued
+max: 10
+
+triggers:
+  - trigger: calendar
+    entity_id: !input calendar
+    event: start
+    offset: !input offset
+
+conditions:
+  - condition: template
+    value_template: >-
+      {% set lines = (trigger.calendar_event.description or '').splitlines() %}
+      {{ 'Type: flight' in lines and 'Status: cancelled' not in lines }}
+
+variables:
+  link: !input link
+  flight: "{{ trigger.calendar_event.summary }}"
+  route: "{{ trigger.calendar_event.location or '' }}"
+  departure: >-
+    {{ as_timestamp(trigger.calendar_event.start) | timestamp_custom('%H:%M') }}
+  departure_date: >-
+    {{ as_timestamp(trigger.calendar_event.start) | timestamp_custom('%a %-d %b') }}
+  hours_left: >-
+    {{ ((as_timestamp(trigger.calendar_event.start) - as_timestamp(now())) / 3600)
+    | round(0) | int }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: !input title
+    message: !input message
+    data: "{{ {'url': link, 'clickAction': link} if link else {} }}"
+  - alias: Extra actions
+    sequence: !input extra_actions
