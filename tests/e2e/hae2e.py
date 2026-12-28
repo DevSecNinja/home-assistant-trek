@@ -12,7 +12,9 @@ import contextlib
 import functools
 import json
 import os
+import queue
 import subprocess
+import threading
 import time
 import urllib.parse
 from collections.abc import Callable, Iterable
@@ -350,6 +352,91 @@ class HomeAssistant:
             return resp.status_code, resp.json()
         except ValueError:
             return resp.status_code, resp.text
+
+
+class PushChannel:
+    """A Companion app's local push channel, as the app keeps it open.
+
+    Subscribes to ``mobile_app/push_notification_channel`` for one webhook ID
+    on a background thread and collects the notifications Home Assistant
+    sends while the ``with`` block runs.
+    """
+
+    def __init__(self, ha: HomeAssistant, webhook_id: str) -> None:
+        self._token = ha.token
+        self._webhook_id = webhook_id
+        self._received: queue.Queue[dict[str, Any]] = queue.Queue()
+        self._ready = threading.Event()
+        self._stop = asyncio.Event()
+        self._loop = asyncio.new_event_loop()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._error: BaseException | None = None
+
+    def __enter__(self) -> PushChannel:
+        self._thread.start()
+        if not self._ready.wait(TIMEOUT):
+            raise AssertionError("the push channel did not open")
+        self._raise()
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        if self._thread.is_alive():
+            self._loop.call_soon_threadsafe(self._stop.set)
+            self._thread.join(TIMEOUT)
+
+    def next(self, timeout: float) -> dict[str, Any] | None:
+        """The next notification, or None if none arrives in time."""
+        try:
+            return self._received.get(timeout=timeout)
+        except queue.Empty:
+            self._raise()
+            return None
+
+    def _raise(self) -> None:
+        if self._error is not None:
+            raise AssertionError(f"push channel failed: {self._error!r}")
+
+    def _run(self) -> None:
+        try:
+            self._loop.run_until_complete(self._listen())
+        except BaseException as err:  # reported by next()
+            self._error = err
+        finally:
+            self._ready.set()
+            self._loop.close()
+
+    async def _listen(self) -> None:
+        async with (
+            aiohttp.ClientSession() as session,
+            session.ws_connect(f"{HA_URL}/api/websocket") as ws,
+        ):
+            assert (await ws.receive_json())["type"] == "auth_required"
+            await ws.send_json({"type": "auth", "access_token": self._token})
+            assert (await ws.receive_json())["type"] == "auth_ok"
+            await ws.send_json(
+                {
+                    "id": 1,
+                    "type": "mobile_app/push_notification_channel",
+                    "webhook_id": self._webhook_id,
+                    "support_confirm": False,
+                }
+            )
+            result = await asyncio.wait_for(ws.receive_json(), TIMEOUT)
+            assert result.get("success"), result
+            self._ready.set()
+            stop = asyncio.ensure_future(self._stop.wait())
+            while True:
+                receive = asyncio.ensure_future(ws.receive())
+                await asyncio.wait({receive, stop}, return_when=asyncio.FIRST_COMPLETED)
+                if stop.done():
+                    receive.cancel()
+                    return
+                msg = receive.result()
+                if msg.type is not aiohttp.WSMsgType.TEXT:
+                    raise AssertionError(f"Home Assistant closed the channel: {msg}")
+                data = msg.json()
+                if data.get("id") == 1 and data.get("type") == "event":
+                    self._received.put(data["event"])
 
 
 def stored_entry(entry_id: str) -> dict[str, Any] | None:

@@ -33,6 +33,12 @@ websocket_api:
 # For browsing the instance (`run.sh demo`); neither pulls in `my`.
 frontend:
 history:
+# For the flight reminder blueprints: the integration installs them once
+# `automation` is loaded, the automation editor API writes automations.yaml
+# (run.sh creates it, an !include of a missing file fails the whole config)
+# and the tests register a fake Companion app with `mobile_app`.
+automation: !include automations.yaml
+mobile_app:
 
 logger:
   default: warning

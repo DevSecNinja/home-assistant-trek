@@ -137,9 +137,10 @@ skipped.
 | **Seat selection reminder for status members** | 72 hours before departure, for frequent flyers whose status opens seat selection or check-in early | [![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDevSecNinja%2Fhome-assistant-trek%2Fblob%2Fmain%2Fcustom_components%2Ftrek%2Fblueprints%2Fflight_seat_selection_reminder.yaml) |
 
 When the automation integration is loaded, TREK copies these blueprints to
-`blueprints/automation/trek/` at startup. It only adds missing files, so your
-edits are kept, and a blueprint you delete comes back on the next start. The
-import buttons add the same blueprint from GitHub instead.
+`blueprints/automation/trek/` when you add the integration and at every start.
+It only adds missing files, so your edits are kept, and a blueprint you delete
+comes back on the next start. The import buttons add the same blueprint from
+GitHub instead.
 
 To use one, go to **Settings > Automations & scenes > Blueprints**, pick the
 blueprint and choose:

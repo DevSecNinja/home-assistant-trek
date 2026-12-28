@@ -2,7 +2,7 @@
 
 A throwaway local stack for checking how TREK actually behaves, and for
 running the integration in a real Home Assistant against it
-([`test_e2e.py`](test_e2e.py)).
+([`test_e2e.py`](test_e2e.py), [`test_blueprints_e2e.py`](test_blueprints_e2e.py)).
 
 | Service        | Container                  | URL (host and containers) | Image                                             |
 | -------------- | -------------------------- | ------------------------- | ------------------------------------------------- |
@@ -208,6 +208,33 @@ tests run in file order and share state:
 10. Diagnostics of every entry contain data, report `client.server_version`
     `5.3.1`, and include none of the secrets from `.state.json`, Home Assistant
     or the stored tokens.
+
+[`test_blueprints_e2e.py`](test_blueprints_e2e.py) runs first (pytest takes
+files in alphabetical order) and covers the flight reminder blueprints in
+about a minute. It adds its own API key entry and removes it again.
+
+1. The integration copies the three blueprints to
+   `config/blueprints/automation/trek/` (byte for byte) and Home Assistant
+   lists them with `blueprint/list`, next to its own examples. A deleted
+   blueprint is back after a restart of Home Assistant.
+2. It registers a fake Companion app through
+   `POST /api/mobile_app/registrations` with
+   `app_data: {"push_websocket_channel": true}` and opens its local push
+   channel (`mobile_app/push_notification_channel`), as the app does. In TREK
+   it books a confirmed flight, a cancelled flight and a train on the current
+   trip, all departing in about four minutes, and refreshes the calendar.
+3. It creates an automation from each blueprint through the automation editor
+   API (`/api/config/automation/config/<id>`), with an offset that fires about
+   40 seconds later and a link for the departure reminder. It expects exactly
+   one notification per blueprint, for the confirmed flight, with the default
+   title and message and `data` holding `url` and `clickAction` only when a
+   link is set. The automation traces show that the other two bookings were
+   stopped by the condition. The automations, the phone and the bookings are
+   removed afterwards.
+
+For this, `config/configuration.yaml` loads `automation` (with
+`automations.yaml`, which `run.sh` creates because Home Assistant refuses to
+load a config that includes a missing file) and `mobile_app`.
 
 The pytest command in `run.sh` overrides the offline suite's settings:
 `-o addopts=` drops `-m 'not e2e'`, `--disable-socket` and coverage;
