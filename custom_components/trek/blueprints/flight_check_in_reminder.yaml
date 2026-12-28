@@ -51,7 +51,9 @@ blueprint:
         text:
     message:
       name: Message
-      default: "Online check-in is open. Departure {{ departure_date }} at {{ departure }}. Check in and change your seat if you like."
+      default: >-
+        Online check-in is open. Departure {{ departure_date }} at {{ departure }}.
+        Check in and change your seat if you like.
       selector:
         text:
           multiline: true
