@@ -1,0 +1,130 @@
+# serializer version: 1
+# name: test_events
+  list([
+    dict({
+      'description': 'Past trip',
+      'end': '2026-06-11',
+      'start': '2026-06-01',
+      'summary': 'Iceland Ring Road',
+    }),
+    dict({
+      'description': 'City trip',
+      'end': '2026-12-31',
+      'start': '2026-12-26',
+      'summary': 'Lisbon Winter Break',
+    }),
+    dict({
+      'description': '''
+        Type: flight
+        Status: confirmed
+      ''',
+      'end': '2026-12-26T09:00:00+01:00',
+      'location': 'Schiphol',
+      'start': '2026-12-26T07:05:00+01:00',
+      'summary': 'KL1691 AMS-LIS',
+    }),
+    dict({
+      'end': '2026-12-26T15:30:00+01:00',
+      'location': 'Av. da Liberdade 1',
+      'start': '2026-12-26T15:00:00+01:00',
+      'summary': 'Check-in: Hotel Avenida',
+    }),
+    dict({
+      'description': '''
+        Type: restaurant
+        Status: pending
+      ''',
+      'end': '2026-12-28T20:30:00+01:00',
+      'location': 'Av. Almirante Reis 1',
+      'start': '2026-12-28T19:30:00+01:00',
+      'summary': 'Dinner at Ramiro',
+    }),
+    dict({
+      'end': '2026-12-30T11:30:00+01:00',
+      'location': 'Av. da Liberdade 1',
+      'start': '2026-12-30T11:00:00+01:00',
+      'summary': 'Check-out: Hotel Avenida',
+    }),
+    dict({
+      'description': '''
+        Type: flight
+        Status: confirmed
+      ''',
+      'end': '2026-12-30T22:00:00+01:00',
+      'location': 'Lisbon Airport',
+      'start': '2026-12-30T18:15:00+01:00',
+      'summary': 'TP662 LIS-AMS',
+    }),
+    dict({
+      'end': '2027-03-31',
+      'start': '2027-03-20',
+      'summary': 'Tokyo Spring',
+    }),
+    dict({
+      'description': '''
+        Type: flight
+        Status: confirmed
+      ''',
+      'end': '2027-03-21T09:00:00+01:00',
+      'location': 'Schiphol',
+      'start': '2027-03-20T14:30:00+01:00',
+      'summary': 'KL861 AMS-HND',
+    }),
+  ])
+# ---
+# name: test_snapshot[calendar.trek_sso_user_trips-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'calendar',
+    'entity_category': None,
+    'entity_id': 'calendar.trek_sso_user_trips',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Trips',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Trips',
+    'platform': 'trek',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'trips',
+    'unique_id': '01JTREKTESTENTRY0000000000_trips',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_snapshot[calendar.trek_sso_user_trips-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: True,
+      <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: 'City trip',
+      <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2026-12-31 00:00:00',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'TREK sso-user Trips',
+      <CalendarEntityStateAttribute.LOCATION: 'location'>: '',
+      <CalendarEntityStateAttribute.MESSAGE: 'message'>: 'Lisbon Winter Break',
+      <CalendarEntityStateAttribute.START_TIME: 'start_time'>: '2026-12-26 00:00:00',
+    }),
+    'context': <ANY>,
+    'entity_id': 'calendar.trek_sso_user_trips',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
