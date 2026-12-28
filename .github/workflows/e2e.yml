@@ -44,6 +44,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Pull the images in the background while the toolchains install and the
+      # main suite runs; `compose up` and `run` wait for a pull in progress.
+      - name: Pull the images in the background
+        working-directory: tests/e2e
+        run: |
+          (docker compose pull --quiet
+            docker compose -f compose.cards.yaml --profile tools pull --quiet) \
+            >"${RUNNER_TEMP}/e2e-pull.log" 2>&1 &
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           # renovate: datasource=github-releases depName=jdx/mise
