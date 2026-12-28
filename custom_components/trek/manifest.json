@@ -1,0 +1,13 @@
+{
+  "domain": "trek",
+  "name": "TREK",
+  "codeowners": ["@DevSecNinja"],
+  "config_flow": true,
+  "dependencies": ["auth", "http"],
+  "documentation": "https://github.com/DevSecNinja/home-assistant-trek",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/DevSecNinja/home-assistant-trek/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

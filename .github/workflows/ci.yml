@@ -1,5 +1,5 @@
 ---
-# Backend tests and typing.
+# Backend tests, typing, hassfest and HACS validation.
 # The shared lint workflow runs separately from lint.yml.
 name: CI
 
@@ -56,3 +56,24 @@ jobs:
         if: matrix.runtime == 'locked'
       - run: mise exec -- uv run --locked ruff format --check .
         if: matrix.runtime == 'locked'
+
+  hassfest:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: home-assistant/actions/hassfest@06749dd8c0b54f350bc69c8752456cee498808a3 # master 2026-10-12
+
+  hacs:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main 2026-10-12
+        with:
+          category: integration
+          comment: false
+          # The brand assets land in a later PR of this stack, which drops
+          # this ignore again.
+          ignore: brands

@@ -1,0 +1,402 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Verbinden met TREK",
+        "description": "Voer het adres van je TREK-server in. TREK {min_version} of nieuwer is vereist.",
+        "data": {
+          "url": "URL",
+          "verify_ssl": "SSL-certificaat controleren"
+        },
+        "data_description": {
+          "url": "Adres van je TREK-server, bijvoorbeeld {example_url}.",
+          "verify_ssl": "Zet dit alleen uit voor servers met een zelfondertekend certificaat."
+        }
+      },
+      "auth_method": {
+        "title": "Kies hoe je inlogt",
+        "description": "OAuth logt in via TREK, ook met single sign-on zoals Pocket ID, en leest daarnaast budget, paklijsten en taken.",
+        "menu_options": {
+          "oauth": "Inloggen met TREK (OAuth, aanbevolen)",
+          "api_key": "API-sleutel",
+          "client_credentials": "OAuth-machineclient"
+        }
+      },
+      "api_key": {
+        "title": "API-sleutel",
+        "description": "De sleutel heeft minimaal deze rechten nodig: {scope}.\n\nMet een API-sleutel zijn budget, paklijsten, taken en meldingen niet te lezen, dus die entiteiten worden niet aangemaakt. Log in met TREK (OAuth) om ze wel te krijgen.\n\nLaat het veld leeg en verstuur om een andere inlogmethode te kiezen.",
+        "data": {
+          "api_key": "API-sleutel"
+        },
+        "data_description": {
+          "api_key": "Een API-sleutel uit TREK onder Instellingen > Integraties > API-sleutels."
+        }
+      },
+      "client_credentials": {
+        "title": "OAuth-machineclient",
+        "description": "Maak in TREK een OAuth-client met leesrechten en voer de gegevens in. De MCP-add-on van TREK moet aan staan.\n\nLaat beide velden leeg en verstuur om een andere inlogmethode te kiezen.",
+        "data": {
+          "client_id": "Client-ID",
+          "client_secret": "Clientgeheim"
+        },
+        "data_description": {
+          "client_id": "Client-ID van een OAuth-client die in TREK is aangemaakt.",
+          "client_secret": "Clientgeheim van die OAuth-client."
+        }
+      },
+      "missing_scopes_oauth": {
+        "title": "Niet alle rechten zijn verleend",
+        "description": "TREK heeft deze rechten niet verleend: {scopes}.\n\nWaar elk recht voor dient:\n- reservations:read: sensoren voor de volgende boeking, boekingen in de agenda, exacte vertrek- en terugkeertijden\n- budget:read: sensor voor het reisbudget\n- packing:read: sensor voor de inpakvoortgang en de paklijst\n- todos:read: sensor voor openstaande taken en de lijst met reistaken\n- atlas:read: sensoren met reisstatistieken en de bucketlist-sensor\n- notifications:read: sensor voor ongelezen meldingen\n- places:read: nog door geen enkele entiteit gebruikt\n\nRechten die hier niet staan, zijn voor functies van latere versies.\n\nGa verder met beperkte functies, of log opnieuw in en sta alle rechten toe.",
+        "menu_options": {
+          "scopes_continue": "Doorgaan met beperkte functies",
+          "scopes_sign_in": "Opnieuw inloggen"
+        }
+      },
+      "missing_scopes_api_key": {
+        "title": "Niet alle rechten zijn verleend",
+        "description": "De API-sleutel mist deze rechten: {scopes}.\n\nWaar elk optioneel recht voor dient:\n- reservations: sensoren voor de volgende boeking, boekingen in de agenda, exacte vertrek- en terugkeertijden\n- accommodations: hotelverblijven in de agenda\n- bucket-list: bucketlist-sensor\n\nGa verder met beperkte functies, of vul een sleutel in die deze rechten wel heeft.",
+        "menu_options": {
+          "scopes_continue": "Doorgaan met beperkte functies",
+          "scopes_change_credentials": "Andere inloggegevens invoeren"
+        }
+      },
+      "missing_scopes_client_credentials": {
+        "title": "Niet alle rechten zijn verleend",
+        "description": "De machineclient mag deze rechten niet gebruiken: {scopes}.\n\nWaar elk recht voor dient:\n- reservations:read: sensoren voor de volgende boeking, boekingen in de agenda, exacte vertrek- en terugkeertijden\n- budget:read: sensor voor het reisbudget\n- packing:read: sensor voor de inpakvoortgang en de paklijst\n- todos:read: sensor voor openstaande taken en de lijst met reistaken\n- atlas:read: sensoren met reisstatistieken en de bucketlist-sensor\n- notifications:read: sensor voor ongelezen meldingen\n- places:read: nog door geen enkele entiteit gebruikt\n\nRechten die hier niet staan, zijn voor functies van latere versies.\n\nGa verder met beperkte functies, of vul een client in die deze rechten wel mag gebruiken.",
+        "menu_options": {
+          "scopes_continue": "Doorgaan met beperkte functies",
+          "scopes_change_credentials": "Andere inloggegevens invoeren"
+        }
+      },
+      "reauth_confirm": {
+        "title": "TREK opnieuw verifiëren",
+        "description": "TREK heeft de inloggegevens van {title} geweigerd. Geef nieuwe gegevens op, of log opnieuw in bij OAuth.",
+        "data": {
+          "api_key": "API-sleutel",
+          "client_id": "Client-ID",
+          "client_secret": "Clientgeheim"
+        },
+        "data_description": {
+          "api_key": "Een API-sleutel uit TREK onder Instellingen > Integraties > API-sleutels.",
+          "client_id": "Client-ID van een OAuth-client die in TREK is aangemaakt.",
+          "client_secret": "Clientgeheim van die OAuth-client."
+        }
+      },
+      "reauth_scopes_oauth": {
+        "title": "Ontbrekende rechten verlenen",
+        "description": "{title} mist deze rechten: {scopes}.\n\nWaar elk recht voor dient:\n- reservations:read: sensoren voor de volgende boeking, boekingen in de agenda, exacte vertrek- en terugkeertijden\n- budget:read: sensor voor het reisbudget\n- packing:read: sensor voor de inpakvoortgang en de paklijst\n- todos:read: sensor voor openstaande taken en de lijst met reistaken\n- atlas:read: sensoren met reisstatistieken en de bucketlist-sensor\n- notifications:read: sensor voor ongelezen meldingen\n- places:read: nog door geen enkele entiteit gebruikt\n\nRechten die hier niet staan, zijn voor functies van latere versies.\n\nVerstuur dit formulier om opnieuw in te loggen bij TREK en sta alle gevraagde rechten toe."
+      },
+      "reauth_scopes_api_key": {
+        "title": "Ontbrekende rechten verlenen",
+        "description": "De API-sleutel van {title} mist deze rechten: {scopes}.\n\nWaar elk optioneel recht voor dient:\n- reservations: sensoren voor de volgende boeking, boekingen in de agenda, exacte vertrek- en terugkeertijden\n- accommodations: hotelverblijven in de agenda\n- bucket-list: bucketlist-sensor\n\nVul een API-sleutel in die deze rechten wel heeft. Je maakt er een aan in TREK onder Instellingen > Integraties > API-sleutels.",
+        "data": {
+          "api_key": "API-sleutel"
+        },
+        "data_description": {
+          "api_key": "Een API-sleutel uit TREK onder Instellingen > Integraties > API-sleutels."
+        }
+      },
+      "reauth_scopes_client_credentials": {
+        "title": "Ontbrekende rechten verlenen",
+        "description": "De machineclient van {title} mag deze rechten niet gebruiken: {scopes}.\n\nWaar elk recht voor dient:\n- reservations:read: sensoren voor de volgende boeking, boekingen in de agenda, exacte vertrek- en terugkeertijden\n- budget:read: sensor voor het reisbudget\n- packing:read: sensor voor de inpakvoortgang en de paklijst\n- todos:read: sensor voor openstaande taken en de lijst met reistaken\n- atlas:read: sensoren met reisstatistieken en de bucketlist-sensor\n- notifications:read: sensor voor ongelezen meldingen\n- places:read: nog door geen enkele entiteit gebruikt\n\nRechten die hier niet staan, zijn voor functies van latere versies.\n\nGeef de client deze rechten in TREK, of maak een client aan die ze wel heeft, en vul de clientgegevens in.",
+        "data": {
+          "client_id": "Client-ID",
+          "client_secret": "Clientgeheim"
+        },
+        "data_description": {
+          "client_id": "Client-ID van een OAuth-client die in TREK is aangemaakt.",
+          "client_secret": "Clientgeheim van die OAuth-client."
+        }
+      },
+      "reconfigure": {
+        "title": "TREK opnieuw configureren",
+        "description": "Wijzig het serveradres, of log opnieuw in, bijvoorbeeld om rechten te verlenen die een nieuwe versie van de integratie nodig heeft.",
+        "menu_options": {
+          "reconfigure_url": "Serveradres wijzigen",
+          "reconfigure_sign_in": "Opnieuw inloggen"
+        }
+      },
+      "reconfigure_url": {
+        "title": "Serveradres wijzigen",
+        "description": "Wijzig het adres van je TREK-server. De huidige inloggegevens worden op het nieuwe adres gecontroleerd.",
+        "data": {
+          "url": "URL",
+          "verify_ssl": "SSL-certificaat controleren"
+        },
+        "data_description": {
+          "url": "Adres van je TREK-server, bijvoorbeeld {example_url}.",
+          "verify_ssl": "Zet dit alleen uit voor servers met een zelfondertekend certificaat."
+        }
+      },
+      "reconfigure_sign_in": {
+        "title": "Opnieuw inloggen",
+        "description": "Vul nieuwe inloggegevens in voor {title}. Ze moeten bij hetzelfde TREK-account horen.",
+        "data": {
+          "api_key": "API-sleutel",
+          "client_id": "Client-ID",
+          "client_secret": "Clientgeheim"
+        },
+        "data_description": {
+          "api_key": "Een API-sleutel uit TREK onder Instellingen > Integraties > API-sleutels.",
+          "client_id": "Client-ID van een OAuth-client die in TREK is aangemaakt.",
+          "client_secret": "Clientgeheim van die OAuth-client."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken met TREK.",
+      "not_trek": "Dit adres verwijst niet naar een TREK-server.",
+      "invalid_url": "Voer een volledig adres in dat begint met http:// of https://.",
+      "invalid_auth": "TREK heeft de inloggegevens geweigerd.",
+      "missing_scope": "De inloggegevens missen een vereist recht: {scope}.",
+      "unsupported_version": "Deze TREK-versie wordt niet ondersteund. Upgrade naar TREK {min_version} of nieuwer.",
+      "mcp_unavailable": "De MCP-add-on van TREK staat uit. Een beheerder kan deze in TREK aanzetten.",
+      "unknown": "Onverwachte fout.",
+      "credentials_incomplete": "Vul zowel de client-ID als het clientgeheim in, of laat beide leeg om een andere inlogmethode te kiezen."
+    },
+    "abort": {
+      "already_configured": "Dit TREK-account is al geconfigureerd.",
+      "oauth_unavailable": "Deze TREK-server biedt geen registratie van OAuth-clients. Gebruik een API-sleutel of een machineclient.",
+      "registration_rate_limited": "TREK beperkt hoe vaak Home Assistant een nieuwe aanmelding kan registreren (20 per uur). Wacht maximaal een uur en probeer het dan opnieuw.",
+      "redirect_uri_rejected": "TREK heeft het terugstuuradres {redirect_uri} geweigerd. TREK accepteert alleen HTTPS- of loopbackadressen: open Home Assistant via HTTPS, zet My Home Assistant aan of kies een andere inlogmethode.",
+      "oauth_error": "TREK kon het inloggen niet afronden. Probeer het opnieuw of kies een andere inlogmethode.",
+      "mcp_unavailable": "De MCP-add-on van TREK staat uit. Een beheerder kan deze in TREK aanzetten.",
+      "missing_scope": "De inloggegevens missen een vereist recht: {scope}.",
+      "reauth_successful": "Opnieuw verifiëren is gelukt.",
+      "reconfigure_successful": "Opnieuw configureren is gelukt.",
+      "wrong_account": "Deze inloggegevens horen bij een ander TREK-account.",
+      "unsupported_version": "Deze TREK-versie wordt niet ondersteund. Upgrade naar TREK {min_version} of nieuwer."
+    },
+    "create_entry": {
+      "default": "Verbonden met TREK."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TREK-opties",
+        "data": {
+          "scan_interval": "Update-interval",
+          "include_archived": "Gearchiveerde reizen meenemen"
+        },
+        "data_description": {
+          "scan_interval": "Minuten tussen updates (5 tot 120).",
+          "include_archived": "Neem gearchiveerde reizen ook mee voor de kalender en de huidige en volgende reis."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "travelling": {
+        "name": "Op reis"
+      }
+    },
+    "calendar": {
+      "trips": {
+        "name": "Reizen"
+      }
+    },
+    "sensor": {
+      "trip_status": {
+        "name": "Reisstatus",
+        "state": {
+          "travelling": "Op reis",
+          "upcoming": "Gepland",
+          "none": "Geen reis"
+        }
+      },
+      "current_trip": {
+        "name": "Huidige reis",
+        "state_attributes": {
+          "trip_id": {
+            "name": "Reis-ID"
+          },
+          "start_date": {
+            "name": "Startdatum"
+          },
+          "end_date": {
+            "name": "Einddatum"
+          },
+          "currency": {
+            "name": "Valuta"
+          }
+        }
+      },
+      "current_trip_day": {
+        "name": "Huidige reisdag",
+        "state_attributes": {
+          "days_total": {
+            "name": "Totaal aantal dagen"
+          }
+        }
+      },
+      "next_trip": {
+        "name": "Volgende reis",
+        "state_attributes": {
+          "trip_id": {
+            "name": "Reis-ID"
+          },
+          "start_date": {
+            "name": "Startdatum"
+          },
+          "end_date": {
+            "name": "Einddatum"
+          },
+          "currency": {
+            "name": "Valuta"
+          }
+        }
+      },
+      "days_until_next_trip": {
+        "name": "Dagen tot volgende reis"
+      },
+      "trip_departure": {
+        "name": "Vertrek",
+        "state_attributes": {
+          "trip_id": {
+            "name": "Reis-ID"
+          }
+        }
+      },
+      "trip_return": {
+        "name": "Terugkeer",
+        "state_attributes": {
+          "trip_id": {
+            "name": "Reis-ID"
+          }
+        }
+      },
+      "next_reservation": {
+        "name": "Volgende boeking",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "start": {
+            "name": "Begin"
+          },
+          "end": {
+            "name": "Einde"
+          },
+          "location": {
+            "name": "Locatie"
+          },
+          "status": {
+            "name": "Status"
+          },
+          "trip": {
+            "name": "Reis"
+          }
+        }
+      },
+      "next_reservation_start": {
+        "name": "Begin volgende boeking"
+      },
+      "total_trips": {
+        "name": "Reizen"
+      },
+      "countries_visited": {
+        "name": "Bezochte landen"
+      },
+      "cities_visited": {
+        "name": "Bezochte steden"
+      },
+      "places_visited": {
+        "name": "Bezochte plaatsen"
+      },
+      "days_travelled": {
+        "name": "Reisdagen"
+      },
+      "distance_travelled": {
+        "name": "Afgelegde afstand"
+      },
+      "bucket_list": {
+        "name": "Bucketlist",
+        "state_attributes": {
+          "items": {
+            "name": "Items"
+          }
+        }
+      },
+      "trip_budget": {
+        "name": "Reisbudget",
+        "state_attributes": {
+          "by_category": {
+            "name": "Per categorie"
+          },
+          "unconverted_items": {
+            "name": "Niet omgerekende posten"
+          }
+        }
+      },
+      "packing_progress": {
+        "name": "Inpakvoortgang",
+        "state_attributes": {
+          "packed": {
+            "name": "Ingepakt"
+          },
+          "total": {
+            "name": "Totaal"
+          }
+        }
+      },
+      "open_todos": {
+        "name": "Openstaande taken"
+      },
+      "unread_notifications": {
+        "name": "Ongelezen meldingen"
+      }
+    },
+    "todo": {
+      "packing": {
+        "name": "Paklijst"
+      },
+      "todos": {
+        "name": "Reistaken"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "TREK heeft de inloggegevens geweigerd. Verifieer de integratie opnieuw."
+    },
+    "cannot_connect": {
+      "message": "Kan geen verbinding maken met TREK."
+    },
+    "rate_limited": {
+      "message": "TREK beperkt het aantal verzoeken. Nieuwe poging over {minutes} minuten."
+    },
+    "update_failed": {
+      "message": "Bijwerken van TREK-gegevens mislukt: {error}."
+    },
+    "unsupported_version": {
+      "message": "TREK {version} wordt niet ondersteund. Upgrade naar TREK {min_version} of nieuwer en herlaad daarna {title}."
+    }
+  },
+  "issues": {
+    "unsupported_version": {
+      "title": "Niet-ondersteunde TREK-versie",
+      "description": "De TREK-server van {title} draait versie {version}, ouder dan de minimaal ondersteunde versie {min_version}. Upgrade TREK en herlaad daarna de integratie."
+    },
+    "missing_scopes": {
+      "title": "TREK-rechten ontbreken voor {title}",
+      "fix_flow": {
+        "step": {
+          "oauth": {
+            "title": "Ontbrekende rechten verlenen",
+            "description": "TREK heeft {title} deze rechten niet verleend: {scopes}.\n\nWaar elk recht voor dient:\n- reservations:read: sensoren voor de volgende boeking, boekingen in de agenda, exacte vertrek- en terugkeertijden\n- budget:read: sensor voor het reisbudget\n- packing:read: sensor voor de inpakvoortgang en de paklijst\n- todos:read: sensor voor openstaande taken en de lijst met reistaken\n- atlas:read: sensoren met reisstatistieken en de bucketlist-sensor\n- notifications:read: sensor voor ongelezen meldingen\n- places:read: nog door geen enkele entiteit gebruikt\n\nRechten die hier niet staan, zijn voor functies van latere versies.\n\nVerstuur om opnieuw verifiëren te starten. Open daarna Instellingen > Apparaten & diensten, kies Opnieuw verifiëren bij TREK, log in en sta alle gevraagde rechten toe."
+          },
+          "api_key": {
+            "title": "Ontbrekende rechten verlenen",
+            "description": "De API-sleutel van {title} mist deze rechten: {scopes}.\n\nWaar elk optioneel recht voor dient:\n- reservations: sensoren voor de volgende boeking, boekingen in de agenda, exacte vertrek- en terugkeertijden\n- accommodations: hotelverblijven in de agenda\n- bucket-list: bucketlist-sensor\n\nMaak in TREK onder Instellingen > Integraties > API-sleutels een sleutel met deze rechten aan. Verstuur daarna, open Instellingen > Apparaten & diensten, kies Opnieuw verifiëren bij TREK en vul de nieuwe sleutel in."
+          },
+          "client_credentials": {
+            "title": "Ontbrekende rechten verlenen",
+            "description": "De OAuth-machineclient van {title} mag deze rechten niet gebruiken: {scopes}.\n\nWaar elk recht voor dient:\n- reservations:read: sensoren voor de volgende boeking, boekingen in de agenda, exacte vertrek- en terugkeertijden\n- budget:read: sensor voor het reisbudget\n- packing:read: sensor voor de inpakvoortgang en de paklijst\n- todos:read: sensor voor openstaande taken en de lijst met reistaken\n- atlas:read: sensoren met reisstatistieken en de bucketlist-sensor\n- notifications:read: sensor voor ongelezen meldingen\n- places:read: nog door geen enkele entiteit gebruikt\n\nRechten die hier niet staan, zijn voor functies van latere versies.\n\nGeef de client deze rechten in TREK, of maak een client aan die ze wel heeft. Verstuur daarna, open Instellingen > Apparaten & diensten, kies Opnieuw verifiëren bij TREK en vul de clientgegevens in."
+          }
+        }
+      }
+    }
+  }
+}

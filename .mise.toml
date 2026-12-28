@@ -38,7 +38,7 @@ run = [
 run = [
   "uv run --locked ruff check .",
   "uv run --locked ruff format --check .",
-  "dprint check --allow-no-files",
+  "dprint check",
   "yamllint .",
   "actionlint",
   "zizmor --offline .github/workflows",

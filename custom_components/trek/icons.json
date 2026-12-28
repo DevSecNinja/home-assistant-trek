@@ -1,0 +1,92 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "travelling": {
+        "default": "mdi:airplane-off",
+        "state": {
+          "on": "mdi:airplane"
+        }
+      }
+    },
+    "calendar": {
+      "trips": {
+        "default": "mdi:calendar-month"
+      }
+    },
+    "sensor": {
+      "trip_status": {
+        "default": "mdi:map-marker-question",
+        "state": {
+          "travelling": "mdi:airplane",
+          "upcoming": "mdi:airplane-clock",
+          "none": "mdi:home"
+        }
+      },
+      "current_trip": {
+        "default": "mdi:map-marker-path"
+      },
+      "current_trip_day": {
+        "default": "mdi:calendar-today"
+      },
+      "next_trip": {
+        "default": "mdi:map-marker-right"
+      },
+      "days_until_next_trip": {
+        "default": "mdi:calendar-clock"
+      },
+      "trip_departure": {
+        "default": "mdi:airplane-takeoff"
+      },
+      "trip_return": {
+        "default": "mdi:airplane-landing"
+      },
+      "next_reservation": {
+        "default": "mdi:ticket-confirmation"
+      },
+      "next_reservation_start": {
+        "default": "mdi:clock-start"
+      },
+      "total_trips": {
+        "default": "mdi:bag-suitcase"
+      },
+      "countries_visited": {
+        "default": "mdi:earth"
+      },
+      "cities_visited": {
+        "default": "mdi:city"
+      },
+      "places_visited": {
+        "default": "mdi:map-marker-multiple"
+      },
+      "days_travelled": {
+        "default": "mdi:calendar-range"
+      },
+      "distance_travelled": {
+        "default": "mdi:map-marker-distance"
+      },
+      "bucket_list": {
+        "default": "mdi:format-list-checks"
+      },
+      "trip_budget": {
+        "default": "mdi:cash-multiple"
+      },
+      "packing_progress": {
+        "default": "mdi:bag-checked"
+      },
+      "open_todos": {
+        "default": "mdi:clipboard-check-outline"
+      },
+      "unread_notifications": {
+        "default": "mdi:bell-badge"
+      }
+    },
+    "todo": {
+      "packing": {
+        "default": "mdi:bag-suitcase-outline"
+      },
+      "todos": {
+        "default": "mdi:clipboard-list-outline"
+      }
+    }
+  }
+}
