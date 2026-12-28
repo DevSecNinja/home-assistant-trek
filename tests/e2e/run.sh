@@ -10,6 +10,12 @@
 #                 and print logins for trying it in a browser (see README.md)
 #   run.sh probe  re-record the TREK API fixtures (tests/fixtures/trek)
 #   run.sh down   stop everything and delete volumes, HA state and secrets
+#   run.sh cards-up    start a second Home Assistant (port 18124, own config)
+#                 next to a running, seeded stack and add TREK entries and
+#                 card dashboards to it; the main Home Assistant is untouched
+#   run.sh cards-test  run the Playwright card tests against it (screenshots
+#                 land in specs/002-trek-cards/evidence)
+#   run.sh cards-down  remove only the card Home Assistant and its state
 #
 # Extra arguments after `up` or `test` go to pytest (e.g. `-k oauth -x`).
 set -euo pipefail
@@ -60,6 +66,15 @@ teardown() {
     rm -rf .state.json .artifacts
 }
 
+cards_compose() {
+    docker compose -f compose.cards.yaml "$@"
+}
+
+cards_teardown() {
+    cards_compose --profile tools down -v --remove-orphans
+    rm -rf config-cards .cards-state.json
+}
+
 command="${1:-up}"
 [[ $# -gt 0 ]] && shift
 
@@ -100,10 +115,23 @@ probe)
     python3 probe.py "$@"
     ;;
 down)
+    cards_teardown
     teardown
     ;;
+cards-up)
+    mkdir -p config-cards
+    sed 's/18123/18124/g' config/configuration.yaml >config-cards/configuration.yaml
+    cards_compose up -d --wait homeassistant-cards
+    cards_compose run --rm setup
+    ;;
+cards-test)
+    cards_compose run --rm playwright "$@"
+    ;;
+cards-down)
+    cards_teardown
+    ;;
 *)
-    echo "usage: ${0} [up|test|reset-ha|demo|probe|down] [args]" >&2
+    echo "usage: ${0} [up|test|reset-ha|demo|probe|down|cards-up|cards-test|cards-down] [args]" >&2
     exit 2
     ;;
 esac

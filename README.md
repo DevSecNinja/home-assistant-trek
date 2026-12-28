@@ -3,7 +3,8 @@
 A Home Assistant custom integration for [TREK](https://github.com/liketrek/trek),
 the self-hosted travel planner. It shows your current and next trip, bookings,
 travel statistics, a trips calendar and, when you sign in with OAuth, the trip
-budget, packing list and to-dos.
+budget, packing list and to-dos. Its own dashboard cards and a ready-made TREK
+dashboard come with it.
 
 The integration is read-only. It never changes anything in TREK.
 
@@ -88,8 +89,7 @@ trip you are on, otherwise the next one.
 TREK stores booking times without a time zone. They are interpreted in the
 Home Assistant time zone.
 
-For a dashboard built from Home Assistant's own cards, see
-[docs/dashboard.md](docs/dashboard.md).
+For dashboards, see [Cards and dashboard](#cards-and-dashboard).
 
 ### Automation example
 
@@ -107,6 +107,25 @@ automation:
         data:
           preset_mode: eco
 ```
+
+## Cards and dashboard
+
+The integration brings its own dashboard cards. They load automatically, with
+no resource to add and no second HACS download.
+
+- **Ready-made dashboard**: **Settings > Dashboards > Add dashboard > TREK**
+  gives one view per TREK account with the trip, bookings, packing and to-dos,
+  statistics and calendar.
+- **Cards**: **Edit > Add card**, search for "TREK": trip, upcoming bookings,
+  travel statistics, and packing and to-dos. Each has a visual editor; with
+  several TREK accounts you pick one there.
+
+The cards are read-only, follow your theme (light and dark) and language
+(English and Dutch), and find their entities through the TREK device. Options,
+YAML and a dashboard built only from Home Assistant's own cards are in
+[docs/dashboard.md](docs/dashboard.md).
+
+![TREK dashboard](specs/002-trek-cards/evidence/ha-strategy-light.png)
 
 ## Options
 
@@ -146,6 +165,9 @@ when the credentials stop working.
   Admin > Add-ons. OAuth sign-in needs it.
 - **TREK rejected the redirect address**: see
   [OAuth and single sign-on](#oauth-and-single-sign-on-pocket-id).
+- **TREK cards or the TREK dashboard are missing**: restart Home Assistant
+  after installing or updating, then reload the browser. The browser console
+  shows a `TREK-CARDS` line with the version when the cards are loaded.
 - Download diagnostics from the integration page when reporting a problem.
   Tokens, keys, e-mail addresses and notes are removed.
 
@@ -154,7 +176,8 @@ when the credentials stop working.
 1. Go to **Settings > Devices & services > TREK**, open the menu of each
    entry and choose **Delete**.
 2. Remove the integration in HACS (or delete `custom_components/trek`) and
-   restart Home Assistant.
+   restart Home Assistant. Dashboards that use TREK cards or the TREK
+   dashboard then show an error; delete them or their TREK cards.
 3. Optionally revoke access in TREK: delete the API key or OAuth machine
    client, or revoke the Home Assistant OAuth session in TREK's settings.
 
@@ -167,10 +190,18 @@ mise install
 mise run install       # create .venv from uv.lock
 mise run check         # tests (current and minimum HA), lint, mypy
 mise run e2e           # TREK + Pocket ID + Home Assistant in Docker
+mise run frontend-install && mise run frontend-build   # the cards (frontend/)
 ```
 
+The cards live in [`frontend/`](frontend) (Lit, TypeScript, Vite). The build
+writes `custom_components/trek/www/trek-cards.js`, which is committed because
+HACS installs the repository as is; CI fails when it does not match the
+sources. Card tasks: `frontend-check`, `frontend-test` and `frontend-browser`
+(Playwright, headless Chromium).
+
 The design is specified with [Spec Kit](https://github.com/github/spec-kit) in
-[`specs/001-trek-integration`](specs/001-trek-integration/spec.md). The
+[`specs/001-trek-integration`](specs/001-trek-integration/spec.md) and the
+cards in [`specs/002-trek-cards`](specs/002-trek-cards/spec.md). The
 end-to-end suite is described in [`tests/e2e/README.md`](tests/e2e/README.md).
 
 ## Disclaimer

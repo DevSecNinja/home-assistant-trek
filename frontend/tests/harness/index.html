@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TREK cards harness</title>
+    <style>
+      :root {
+        font-family: Roboto, "Noto Sans", system-ui, sans-serif;
+        --primary-color: #03a9f4;
+        --rgb-primary-color: 3, 169, 244;
+        --primary-text-color: #212121;
+        --secondary-text-color: #616161;
+        --divider-color: rgba(0, 0, 0, 0.12);
+        --warning-color: #b45309;
+        --card-background-color: #ffffff;
+        --primary-background-color: #fafafa;
+        --secondary-background-color: #f0f0f0;
+      }
+      :root.dark {
+        color-scheme: dark;
+        --primary-color: #4fc3f7;
+        --rgb-primary-color: 79, 195, 247;
+        --primary-text-color: #e1e1e1;
+        --secondary-text-color: #a8a8a8;
+        --divider-color: rgba(225, 225, 225, 0.12);
+        --warning-color: #ffa600;
+        --card-background-color: #1c1c1c;
+        --primary-background-color: #111111;
+        --secondary-background-color: #282828;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        background: var(--primary-background-color);
+        color: var(--primary-text-color);
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      h1 {
+        font-size: 1rem;
+        margin: 0 0 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>TREK cards harness</h1>
+    <main id="cards"></main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

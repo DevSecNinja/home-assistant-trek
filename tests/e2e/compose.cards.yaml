@@ -1,0 +1,76 @@
+---
+# Extra Home Assistant for the Lovelace card tests (`run.sh cards-up`).
+#
+# It runs next to the main stack of compose.yaml (which must be up and seeded)
+# and never touches that stack's Home Assistant or its config: it has its own
+# project, container and config directory (./config-cards, gitignored) and
+# listens on 18124 in TREK's network namespace. Rootless Docker cannot publish
+# a port of a container that borrows another container's namespace, so the
+# setup script and Playwright run in containers in that namespace too and use
+# http://127.0.0.1:18124 directly. The `tools` profile keeps those one-shot
+# services out of `up`.
+name: hatrek-e2e-cards
+
+services:
+  homeassistant-cards:
+    image: ghcr.io/home-assistant/home-assistant:2026.12.3@sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae
+    container_name: hatrek-e2e-cards-homeassistant
+    network_mode: container:hatrek-e2e-trek
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: Europe/Amsterdam
+      SETUP_PORT: "18124"
+    volumes:
+      - ./config-cards:/config
+      - ../../custom_components/trek:/config/custom_components/trek:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -so /dev/null http://127.0.0.1:18124/ || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+
+  # Onboards the card Home Assistant and adds the TREK entries and dashboards
+  # (cards.py). The Home Assistant image already has requests and aiohttp.
+  setup:
+    profiles:
+      - tools
+    image: ghcr.io/home-assistant/home-assistant:2026.12.3@sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae
+    network_mode: container:hatrek-e2e-trek
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HATREK_E2E_HA_URL: http://127.0.0.1:18124
+      HATREK_E2E_HA_CONFIG: /e2e/config-cards
+    working_dir: /e2e
+    entrypoint:
+      - python3
+      - cards.py
+    volumes:
+      - ./:/e2e
+
+  # Runs frontend/tests/ha against the card Home Assistant with the
+  # dependencies installed in frontend/node_modules (`mise run frontend-install`).
+  playwright:
+    profiles:
+      - tools
+    image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+    network_mode: container:hatrek-e2e-trek
+    ipc: host
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TREK_CARDS_E2E_STATE: /repo/tests/e2e/.cards-state.json
+      TREK_CARDS_E2E_EVIDENCE: /repo/specs/002-trek-cards/evidence
+    working_dir: /repo/frontend
+    entrypoint:
+      - npx
+      - playwright
+      - test
+      - --config
+      - playwright.ha.config.ts
+    volumes:
+      - ../..:/repo

@@ -44,6 +44,31 @@ run = [
   "zizmor --offline .github/workflows",
 ]
 
+[tasks.frontend-install]
+description = "Install the pinned card toolchain from frontend/package-lock.json"
+dir = "frontend"
+run = "npm ci --no-audit --no-fund"
+
+[tasks.frontend-check]
+description = "Typecheck, lint and format-check the Lovelace cards"
+dir = "frontend"
+run = "npm run check"
+
+[tasks.frontend-test]
+description = "Unit and component tests of the Lovelace cards (Vitest)"
+dir = "frontend"
+run = "npm run test:coverage"
+
+[tasks.frontend-build]
+description = "Bundle the cards into custom_components/trek/www/trek-cards.js"
+dir = "frontend"
+run = "npm run build"
+
+[tasks.frontend-browser]
+description = "Build, then run the offline Playwright harness (headless Chromium)"
+dir = "frontend"
+run = "npm run test:browser"
+
 [tasks.typecheck]
 run = "uv run --locked mypy custom_components"
 
@@ -55,4 +80,4 @@ run = "bash tests/e2e/run.sh"
 run = "uvx --from specify-cli==1.5.1 specify"
 
 [tasks.check]
-depends = ["test", "test-minimum", "lint", "typecheck"]
+depends = ["test", "test-minimum", "lint", "typecheck", "frontend-check", "frontend-test"]

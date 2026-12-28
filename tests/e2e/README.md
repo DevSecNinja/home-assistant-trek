@@ -46,6 +46,7 @@ need the repository's `.venv` (`mise run install`).
 ./run.sh demo       # reset-ha, then set Home Assistant up for a browser demo
 ./run.sh probe      # re-record ../fixtures/trek/*.json
 ./run.sh down       # remove containers, volumes, HA state and .state.json
+./run.sh cards-up   # second Home Assistant for the card tests (see below)
 ```
 
 `run.sh up` runs `gen-certs.sh` (once; writes `./certs`, gitignored),
@@ -203,6 +204,42 @@ The pytest command in `run.sh` overrides the offline suite's settings:
 Assistant test harness and `tests/conftest.py` out; `--force-enable-socket`
 allows network access. Calendar responses and diagnostics are saved to
 `.artifacts/ha/`, and the Home Assistant log is `config/home-assistant.log`.
+
+### Card tests
+
+The Lovelace cards are tested against a second Home Assistant so the main one
+(and whatever you are doing in it) is left alone.
+[`compose.cards.yaml`](compose.cards.yaml) (project `hatrek-e2e-cards`) runs
+the same pinned image on port 18124 in TREK's network namespace with its own
+config in `config-cards/` (gitignored), and the integration mounted read-only.
+
+```sh
+./run.sh cards-up     # needs a running, seeded stack (./run.sh up)
+./run.sh cards-test   # Playwright; extra arguments go to `playwright test`
+./run.sh cards-down   # remove only the card Home Assistant and its state
+```
+
+`cards-up` writes `config-cards/configuration.yaml` from
+`config/configuration.yaml`, starts the container, then runs
+[`cards.py`](cards.py) in a `setup` container (the Home Assistant image's
+Python). It onboards the instance with the helpers from `hae2e.py`
+(`HATREK_E2E_HA_URL` and `HATREK_E2E_HA_CONFIG` point them at the second
+instance), adds an API-key entry with `api_keys.full` and a client credentials
+entry with `oauth_admin_machine_client` from `.state.json` (read only), and
+creates two dashboards: `trek-cards` with every card set explicitly and
+`trek-strategy` with `strategy: {type: custom:trek}`. Its own state, including
+the Home Assistant token, goes to `.cards-state.json` (gitignored).
+
+`cards-test` runs [`frontend/tests/ha`](../../frontend/tests/ha) in the pinned
+Playwright image in the same namespace, with the repository mounted and the
+dependencies from `frontend/node_modules` (`mise run frontend-install`). It
+checks the card values against the entity states, the strategy views, the
+card editor, the card and dashboard pickers, Dutch strings and the absence of
+console errors, and stores light and dark screenshots in
+[`specs/002-trek-cards/evidence`](../../specs/002-trek-cards/evidence).
+Rootless Docker cannot publish a port of a container that shares another
+container's network namespace, so the card instance is not reachable from the
+host; `./run.sh down` removes it as well.
 
 ## Findings (TREK 5.3.1)
 
