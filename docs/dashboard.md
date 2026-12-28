@@ -38,8 +38,14 @@ their entities through the device, so renaming entities does not break them.
 | `custom:trek-stats-card`    | Countries, cities, places, days, distance, trips and bucket list; tap for details                     | `device`, `title`                               |
 | `custom:trek-packing-card`  | Packing and to-do progress with the open items; OAuth entries only                                    | `device`, `title`, `max_items` (5)              |
 
-`title: ""` hides a card's header. Entries that use an API key have no packing
-list or to-dos; the packing card then explains that these need OAuth.
+`title: ""` hides a card's header; in the visual editor, delete the title text.
+Entries that use an API key have no packing list or to-dos; the packing card
+then explains that these need OAuth. Disabled TREK entities are left out, so
+disabling the trips calendar removes the bookings card from the TREK
+dashboard. Bookings are listed in time order in your time zone. When a refresh
+of the bookings fails, the card keeps the last bookings it loaded and shows a
+warning above them. Numbers follow the number format of your Home Assistant
+profile.
 
 ```yaml
 type: custom:trek-bookings-card

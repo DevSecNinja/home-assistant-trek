@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   accountsFromDisplay,
+  registryChanged,
   selectAccount,
   stubDevice,
   trekAccounts,
@@ -42,6 +43,43 @@ describe("trekAccounts", () => {
     expect(accounts).toHaveLength(1);
     expect(accounts[0]!.entryId).toBe(OAUTH.entry);
     expect(accounts[0]!.entities.packing).toBe("todo.trek_admin_packing");
+  });
+
+  it("skips disabled entities", async () => {
+    const hass = createHass();
+    const registry = (await hass.callWS({
+      type: "config/entity_registry/list",
+    })) as { unique_id: string; disabled_by?: string | null }[];
+    for (const entry of registry) {
+      if (entry.unique_id.endsWith("_trips")) entry.disabled_by = "user";
+    }
+    const [account] = await trekAccounts(hass);
+    expect(account!.entities.trips).toBeUndefined();
+    expect(account!.entities.trip_status).toBe("sensor.trek_admin_trip_status");
+  });
+
+  it("renames accounts when the device registry changes, without listing again", async () => {
+    const hass = createHass();
+    // Devices that have not loaded yet leave the entry ID as the name.
+    const early = { ...hass, devices: {} };
+    expect((await trekAccounts(early))[0]!.name).toBe(OAUTH.entry);
+    const renamed = {
+      ...hass,
+      devices: {
+        [OAUTH.device]: { ...hass.devices![OAUTH.device]!, name_by_user: "Me" },
+      },
+    };
+    expect(registryChanged(early, renamed)).toBe(true);
+    expect((await trekAccounts(renamed))[0]!.name).toBe("Me");
+    expect(
+      hass.calls.ws.filter((m) => m.type === "config/entity_registry/list"),
+    ).toHaveLength(1);
+    expect(registryChanged(renamed, { ...renamed, states: {} })).toBe(false);
+    expect(registryChanged(undefined, renamed)).toBe(true);
+    // Without the display registries the hass object itself keys the cache.
+    const bare = { ...hass, entities: undefined, devices: undefined };
+    expect(trekAccounts(bare)).toBe(trekAccounts(bare));
+    expect((await trekAccounts(bare))[0]!.name).toBe(OAUTH.entry);
   });
 
   it("uses the device ID when a device has no config entries in the display fallback", () => {

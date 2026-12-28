@@ -6,8 +6,6 @@ import { TrekCardEditor } from "./editor";
 import { strings } from "./localize";
 import { TrekDashboardStrategy } from "./strategy";
 
-declare const __TREK_CARDS_VERSION__: string;
-
 interface CustomCardEntry {
   type: string;
   name: string;
@@ -31,7 +29,18 @@ declare global {
   }
 }
 
-export const VERSION = __TREK_CARDS_VERSION__;
+/**
+ * The integration version, from the `?v=<version>-<digest>` query Home
+ * Assistant loads the bundle with. Reading it at runtime keeps the version out
+ * of the committed bundle, so a version bump alone does not change it.
+ */
+export function versionFromUrl(url: string): string {
+  const value = new URL(url).searchParams.get("v");
+  if (!value) return "unknown";
+  return /^(.+)-[0-9a-f]{12}$/.exec(value)?.[1] ?? value;
+}
+
+export const VERSION = versionFromUrl(import.meta.url);
 const DOCS =
   "https://github.com/DevSecNinja/home-assistant-trek/blob/main/docs/dashboard.md";
 

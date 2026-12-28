@@ -129,7 +129,7 @@ export class TrekBookingsCard extends TrekCard {
         `calendars/${calendar}?${query}`,
       );
       if (request !== this.request) return;
-      this.bookings = bookingEvents(events);
+      this.bookings = bookingEvents(events, hass);
       this.failed = false;
     } catch {
       if (request !== this.request) return;
@@ -153,14 +153,23 @@ export class TrekBookingsCard extends TrekCard {
       return this.message(s.bookingsError, "mdi:alert-circle-outline", true);
     }
     if (!this.bookings) return this.message(s.loading, "mdi:timer-sand");
+    // A failed refresh keeps the last bookings, marked as possibly outdated.
+    const stale = this.failed
+      ? this.message(s.bookingsStale, "mdi:alert-circle-outline", true)
+      : nothing;
     if (!this.bookings.length) {
-      return this.message(
+      return html`${stale}${this.message(
         s.noBookings(this.days),
         "mdi:calendar-blank-outline",
-      );
+      )}`;
     }
-    const shown = this.bookings.slice(0, this.maxItems);
-    const hidden = this.bookings.length - shown.length;
+    return html`${stale}${this.renderBookings(hass, this.bookings)}`;
+  }
+
+  private renderBookings(hass: HomeAssistant, bookings: Booking[]) {
+    const s = this.strings;
+    const shown = bookings.slice(0, this.maxItems);
+    const hidden = bookings.length - shown.length;
     const groups = groupByDay(shown, (value) => dayKey(hass, value));
     return html`
       ${groups.map(

@@ -55,6 +55,7 @@ interface RegistryEntry {
   platform: string;
   config_entry_id?: string | null;
   device_id?: string | null;
+  disabled_by?: string | null;
 }
 
 export const DOMAIN = "trek";
@@ -83,7 +84,7 @@ export function accountsFromRegistry(
   const accounts = new Map<string, TrekAccount>();
   for (const entry of entries) {
     const entryId = entry.config_entry_id;
-    if (entry.platform !== DOMAIN || !entryId) continue;
+    if (entry.platform !== DOMAIN || !entryId || entry.disabled_by) continue;
     const prefix = `${entryId}_`;
     if (!entry.unique_id.startsWith(prefix)) continue;
     const key = entry.unique_id.slice(prefix.length);
@@ -133,24 +134,49 @@ export function accountsFromDisplay(
   return sorted(accounts);
 }
 
-// Keyed by the display registry object, which the frontend replaces whenever
-// the entity registry changes, so new or removed TREK entities are picked up.
-const cache = new WeakMap<object, Promise<TrekAccount[]>>();
+// The frontend replaces `hass.entities` and `hass.devices` whenever the entity
+// or device registry changes. The registry listing is cached per entity
+// registry, the accounts (whose names come from the devices) per pair, so new
+// or removed TREK entities and renamed devices are picked up.
+const listings = new WeakMap<object, Promise<RegistryEntry[] | null>>();
+const cache = new WeakMap<object, WeakMap<object, Promise<TrekAccount[]>>>();
 
 /** All TREK accounts, discovered through the entity registry. */
 export function trekAccounts(hass: HomeAssistant): Promise<TrekAccount[]> {
-  const key = hass.entities ?? hass;
-  let pending = cache.get(key);
+  const entities = hass.entities ?? hass;
+  const devices = hass.devices ?? hass;
+  let byDevices = cache.get(entities);
+  if (!byDevices) {
+    byDevices = new WeakMap();
+    cache.set(entities, byDevices);
+  }
+  let pending = byDevices.get(devices);
   if (!pending) {
-    pending = hass
-      .callWS<RegistryEntry[]>({ type: "config/entity_registry/list" })
-      .then(
-        (entries) => accountsFromRegistry(entries, hass),
-        () => accountsFromDisplay(hass),
-      );
-    cache.set(key, pending);
+    let listing = listings.get(entities);
+    if (!listing) {
+      listing = hass
+        .callWS<RegistryEntry[]>({ type: "config/entity_registry/list" })
+        .catch(() => null);
+      listings.set(entities, listing);
+    }
+    pending = listing.then((entries) =>
+      entries ? accountsFromRegistry(entries, hass) : accountsFromDisplay(hass),
+    );
+    byDevices.set(devices, pending);
   }
   return pending;
+}
+
+/** Whether the registries that account discovery reads have changed. */
+export function registryChanged(
+  previous: HomeAssistant | undefined,
+  hass: HomeAssistant,
+): boolean {
+  return (
+    !previous ||
+    previous.entities !== hass.entities ||
+    previous.devices !== hass.devices
+  );
 }
 
 /** Pick the configured account, or the only one. */

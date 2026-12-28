@@ -107,6 +107,43 @@ describe("trek-card-editor", () => {
     expect(root.textContent).toContain("TREK account");
   });
 
+  it("keeps an empty title, which hides the header", async () => {
+    const { root, changes, element } = await editor({
+      type: "custom:trek-stats-card",
+      title: "Stats",
+    });
+    const title = root.querySelector<HTMLInputElement>('input[type="text"]')!;
+    change(title, "");
+    expect(changes.at(-1)).toEqual({
+      type: "custom:trek-stats-card",
+      title: "",
+    });
+    await settle(element);
+    // No default title as placeholder: the header is hidden, not defaulted.
+    expect(title.placeholder).toBe("");
+  });
+
+  it("refreshes account names when the device registry changes", async () => {
+    const hass = createHass();
+    const { root, element } = await editor({ type: "custom:trek-trip-card" }, {
+      ...hass,
+      devices: {},
+    } as ReturnType<typeof createHass>);
+    const names = () =>
+      [...root.querySelectorAll("option")].map((o) => o.textContent!.trim());
+    expect(names()).toContain(OAUTH.entry);
+    // A registry update that is overtaken by the next one is ignored.
+    element.hass = { ...hass, devices: {} } as ReturnType<typeof createHass>;
+    element.hass = {
+      ...hass,
+      devices: {
+        [OAUTH.device]: { ...hass.devices![OAUTH.device]!, name_by_user: "Me" },
+      },
+    } as ReturnType<typeof createHass>;
+    await settle(element);
+    expect(names()).toContain("Me");
+  });
+
   it("renders nothing before it has a config", async () => {
     const element = document.createElement("trek-card-editor") as Editor;
     document.body.append(element);

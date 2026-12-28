@@ -1,3 +1,4 @@
+import { localKey, parseDate } from "./format";
 import type { EntityKey, TrekAccount } from "./registry";
 import type {
   CalendarEvent,
@@ -293,8 +294,13 @@ function eventTime(value: CalendarEvent["start"]): string | undefined {
  * Bookings from the trips calendar. Trip events (`trip-<id>`) are the trips
  * themselves and stay out; check-in and check-out events become their own
  * types. The booking type is in the description, as `Type: <type>`.
+ * Bookings are in chronological order in the display time zone, with a day's
+ * all-day bookings first.
  */
-export function bookingEvents(events: CalendarEvent[]): Booking[] {
+export function bookingEvents(
+  events: CalendarEvent[],
+  hass: Parameters<typeof localKey>[0],
+): Booking[] {
   const bookings: Booking[] = [];
   for (const event of events) {
     const uid = event.uid ?? "";
@@ -321,13 +327,21 @@ export function bookingEvents(events: CalendarEvent[]): Booking[] {
       status,
     });
   }
-  return bookings.sort((a, b) =>
-    sortKey(a.start).localeCompare(sortKey(b.start)),
+  const keys = new Map(
+    bookings.map((booking) => [
+      booking,
+      [
+        localKey(hass, booking.start),
+        parseDate(booking.start)?.date.getTime() ?? 0,
+      ] as const,
+    ]),
   );
-}
-
-function sortKey(value: string): string {
-  return value.length === 10 ? value : new Date(value).toISOString();
+  // The instant breaks ties between repeated wall-clock times around DST.
+  return bookings.sort((a, b) => {
+    const [keyA, timeA] = keys.get(a)!;
+    const [keyB, timeB] = keys.get(b)!;
+    return keyA.localeCompare(keyB) || timeA - timeB;
+  });
 }
 
 export interface BookingGroup {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { APIKEY, createHass } from "../fixtures/hass";
+import { APIKEY, createHass, OAUTH } from "../fixtures/hass";
 import { mount, settle, text } from "./helpers";
 
 beforeEach(() => {
@@ -101,6 +101,20 @@ describe("trek-trip-card", () => {
     const demo = await mount("trek-trip-card", { device: APIKEY.device }, both);
     expect(text(demo)).toContain("City break Vienna");
     expect(text(demo)).toContain("In 15 days");
+  });
+
+  it("finds its account again when the device registry changes", async () => {
+    // Without registry access the entry ID comes from the device registry.
+    const hass = createHass({ registryDenied: true });
+    const card = await mount(
+      "trek-trip-card",
+      { entry: OAUTH.entry },
+      { ...hass, devices: {} },
+    );
+    expect(text(card)).toContain("no longer exists");
+    card.hass = hass;
+    await settle(card);
+    expect(text(card)).toContain("Summer in Portugal");
   });
 
   it("re-renders only when its own entities change and ticks every minute", async () => {
@@ -272,6 +286,30 @@ describe("trek-bookings-card", () => {
     rejects[0]!(new Error("old"));
     await settle(card);
     expect(text(card)).toContain("Loading");
+  });
+
+  it("keeps the last bookings with a warning when a refresh fails", async () => {
+    const hass = createHass();
+    const card = await mount("trek-bookings-card", {}, hass);
+    expect(text(card)).toContain("Lisbon to Porto");
+    expect(text(card)).not.toContain("Could not refresh");
+    hass.callApi = async () => {
+      throw new Error("boom");
+    };
+    await (card as unknown as { load(): Promise<void> }).load();
+    await settle(card);
+    expect(text(card)).toContain("Could not refresh bookings");
+    expect(text(card)).toContain("Lisbon to Porto");
+
+    const empty = createHass({ accounts: ["apikey"] });
+    const quiet = await mount("trek-bookings-card", {}, empty);
+    empty.callApi = async () => {
+      throw new Error("boom");
+    };
+    await (quiet as unknown as { load(): Promise<void> }).load();
+    await settle(quiet);
+    expect(text(quiet)).toContain("Could not refresh bookings");
+    expect(text(quiet)).toContain("No bookings");
   });
 
   it("validates days and max_items", () => {

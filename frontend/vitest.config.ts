@@ -1,7 +1,6 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  define: { __TREK_CARDS_VERSION__: JSON.stringify("test") },
   test: {
     environment: "happy-dom",
     include: ["tests/{unit,components}/**/*.test.ts"],

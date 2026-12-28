@@ -28,6 +28,8 @@ const en = {
   bookingsTitle: "Upcoming bookings",
   noBookings: (days: number) => `No bookings in the next ${days} days.`,
   bookingsError: "Could not load bookings from the TREK calendar.",
+  bookingsStale:
+    "Could not refresh bookings from the TREK calendar. Showing the last loaded bookings.",
   allDay: "All day",
   noCalendar: "This TREK account has no trips calendar.",
   // Stats card
@@ -82,7 +84,7 @@ const en = {
   days: "Days ahead",
   maxItems: "Maximum items",
   editorHelp:
-    "The card finds its entities through the TREK device. The cards are read-only.",
+    "The card finds its entities through the TREK device. Deleting the title text hides the header. The cards are read-only.",
   // Strategy
   dashboardTitle: "Travel",
   statistics: "Statistics",
@@ -120,6 +122,8 @@ const nl: Strings = {
   bookingsTitle: "Komende boekingen",
   noBookings: (days: number) => `Geen boekingen in de komende ${days} dagen.`,
   bookingsError: "Boekingen uit de TREK-agenda konden niet worden geladen.",
+  bookingsStale:
+    "Boekingen uit de TREK-agenda konden niet worden vernieuwd. De laatst geladen boekingen worden getoond.",
   allDay: "Hele dag",
   noCalendar: "Dit TREK-account heeft geen reisagenda.",
   statsTitle: "Reisstatistieken",
@@ -170,7 +174,7 @@ const nl: Strings = {
   days: "Dagen vooruit",
   maxItems: "Maximum aantal items",
   editorHelp:
-    "De kaart vindt haar entiteiten via het TREK-apparaat. De kaarten zijn alleen-lezen.",
+    "De kaart vindt haar entiteiten via het TREK-apparaat. Als je de titeltekst wist, wordt de kop verborgen. De kaarten zijn alleen-lezen.",
   dashboardTitle: "Reizen",
   statistics: "Statistieken",
   calendar: "Agenda",

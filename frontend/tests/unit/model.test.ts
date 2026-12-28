@@ -138,9 +138,11 @@ describe("stats and packing", () => {
   });
 });
 
+const AMSTERDAM = { config: { time_zone: "Europe/Amsterdam" } };
+
 describe("bookings", () => {
   it("parses calendar events into typed bookings without the trip itself", () => {
-    const bookings = bookingEvents(CALENDAR_EVENTS);
+    const bookings = bookingEvents(CALENDAR_EVENTS, AMSTERDAM);
     expect(bookings.map((b) => [b.title, b.type])).toEqual([
       ["Lisbon to Porto", "train"],
       ["Casa do Rio", "check_in"],
@@ -153,28 +155,31 @@ describe("bookings", () => {
   });
 
   it("handles check-outs, unknown types, string times and missing starts", () => {
-    const bookings = bookingEvents([
-      {
-        summary: "Check-out: Hotel",
-        start: "2026-07-03T10:00:00Z",
-        end: "",
-        uid: "stay-1-0-out",
-      },
-      {
-        summary: "Mystery",
-        start: { dateTime: "2026-07-02T10:00:00Z" },
-        end: {},
-        description: "Type: Balloon",
-      },
-      { summary: "No start", start: {}, end: {} },
-      {
-        summary: "Untyped",
-        start: { date: "2026-07-01" },
-        end: { date: "2026-07-02" },
-        uid: null,
-        description: null,
-      },
-    ]);
+    const bookings = bookingEvents(
+      [
+        {
+          summary: "Check-out: Hotel",
+          start: "2026-07-03T10:00:00Z",
+          end: "",
+          uid: "stay-1-0-out",
+        },
+        {
+          summary: "Mystery",
+          start: { dateTime: "2026-07-02T10:00:00Z" },
+          end: {},
+          description: "Type: Balloon",
+        },
+        { summary: "No start", start: {}, end: {} },
+        {
+          summary: "Untyped",
+          start: { date: "2026-07-01" },
+          end: { date: "2026-07-02" },
+          uid: null,
+          description: null,
+        },
+      ],
+      AMSTERDAM,
+    );
     expect(bookings.map((b) => [b.title, b.type])).toEqual([
       ["Untyped", "other"],
       ["Mystery", "other"],
@@ -185,8 +190,44 @@ describe("bookings", () => {
     expect(typeIcon("nope")).toBe("mdi:bookmark");
   });
 
+  it("orders all-day and timed bookings in the display time zone", () => {
+    const events = [
+      { summary: "Museum day", start: { date: "2026-07-07" }, end: {} },
+      {
+        summary: "Late flight",
+        start: { dateTime: "2026-07-07T09:00:00Z" },
+        end: {},
+      },
+      {
+        summary: "Second fall-back hour",
+        start: { dateTime: "2026-11-01T06:30:00Z" },
+        end: {},
+      },
+      {
+        summary: "First fall-back hour",
+        start: { dateTime: "2026-11-01T05:30:00Z" },
+        end: {},
+      },
+    ];
+    const honolulu = { config: { time_zone: "Pacific/Honolulu" } };
+    // 23:00 on 6 July in Honolulu comes before the all-day booking of 7 July.
+    expect(
+      bookingEvents(events.slice(0, 2), honolulu).map((b) => b.title),
+    ).toEqual(["Late flight", "Museum day"]);
+    // In Amsterdam the flight is at 11:00 on 7 July, after the all-day booking.
+    expect(
+      bookingEvents(events.slice(0, 2), AMSTERDAM).map((b) => b.title),
+    ).toEqual(["Museum day", "Late flight"]);
+    // Both are 01:30 in New York on 1 November; the instant breaks the tie.
+    expect(
+      bookingEvents(events.slice(2), {
+        config: { time_zone: "America/New_York" },
+      }).map((b) => b.title),
+    ).toEqual(["First fall-back hour", "Second fall-back hour"]);
+  });
+
   it("groups bookings by day in day order", () => {
-    const bookings = bookingEvents(CALENDAR_EVENTS);
+    const bookings = bookingEvents(CALENDAR_EVENTS, AMSTERDAM);
     const groups = groupByDay(bookings, (value) => value.slice(0, 10));
     expect(groups.map((g) => [g.day, g.bookings.length])).toEqual([
       ["2026-07-06", 2],

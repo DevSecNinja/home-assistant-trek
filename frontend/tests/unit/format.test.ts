@@ -5,9 +5,11 @@ import {
   formatDateRange,
   formatDay,
   formatMoney,
+  formatNumber,
   formatRelative,
   formatTime,
   isThisYear,
+  localKey,
   parseDate,
   timeZone,
 } from "../../src/format";
@@ -90,6 +92,48 @@ describe("format", () => {
     expect(formatDate({ config: { time_zone: "UTC" } }, "2026-07-01")).toBe(
       "Jul 1, 2026",
     );
+  });
+});
+
+describe("number format", () => {
+  const withFormat = (number_format: string) => ({
+    ...hass,
+    locale: { ...hass.locale, language: "en", number_format },
+  });
+
+  it("follows the number format of the user profile", () => {
+    expect(formatNumber(withFormat("language"), 48210)).toBe("48,210");
+    expect(formatNumber(withFormat("comma_decimal"), 48210.5)).toBe("48,210.5");
+    expect(formatNumber(withFormat("decimal_comma"), 48210.5)).toBe("48.210,5");
+    expect(formatNumber(withFormat("space_comma"), 48210.5)).toMatch(
+      /^48\s210,5$/,
+    );
+    expect(formatNumber(withFormat("quote_decimal"), 48210.5)).toMatch(
+      /^48.210\.5$/,
+    );
+    expect(formatNumber(withFormat("none"), 48210.5)).toBe("48210.5");
+    expect(formatNumber(withFormat("system"), 48210)).toBe(
+      new Intl.NumberFormat().format(48210),
+    );
+  });
+
+  it("applies the preference to money too", () => {
+    expect(formatMoney(withFormat("decimal_comma"), 2450, "points")).toBe(
+      "2.450 points",
+    );
+    expect(formatMoney(withFormat("none"), 2450, undefined)).toBe("2450");
+  });
+});
+
+describe("localKey", () => {
+  it("orders date-only and timed values by wall-clock time in the display zone", () => {
+    const honolulu = { ...hass, config: { time_zone: "Pacific/Honolulu" } };
+    // 23:00 on 6 July in Honolulu is already 7 July in UTC.
+    expect(localKey(honolulu, "2026-07-07T09:00:00Z")).toBe(
+      "2026-07-06T23:00:00",
+    );
+    expect(localKey(honolulu, "2026-07-07")).toBe("2026-07-07");
+    expect(localKey(honolulu, "nope")).toBe("");
   });
 });
 

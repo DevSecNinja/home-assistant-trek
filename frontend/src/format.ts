@@ -144,12 +144,63 @@ export function formatRelative(hass: Hass, value: unknown, now: Date): string {
   return format.format(0, "minute");
 }
 
+/** Sortable wall-clock key in the display time zone: `YYYY-MM-DD` for a
+ * date-only value, `YYYY-MM-DDTHH:mm:ss` for a timestamp. A day's date-only
+ * key sorts before its timestamps. */
+export function localKey(hass: Hass, value: unknown): string {
+  const parsed = parseDate(value);
+  if (!parsed) return "";
+  if (parsed.allDay) return (value as string).slice(0, 10);
+  const parts: Record<string, string> = {};
+  for (const part of new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+    timeZone: timeZone(hass),
+  }).formatToParts(parsed.date)) {
+    parts[part.type] = part.value;
+  }
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}`;
+}
+
+/**
+ * Locales for Home Assistant's number format preference, as its own frontend
+ * maps them; `undefined` follows the browser.
+ */
+function numberLocale(hass: Hass): string | string[] | undefined {
+  switch (hass.locale?.number_format) {
+    case "comma_decimal":
+      return ["en-US", "en"];
+    case "decimal_comma":
+      return ["de", "es", "it"];
+    case "space_comma":
+      return ["fr", "sv", "cs"];
+    case "quote_decimal":
+      return ["de-CH"];
+    case "none":
+      return "en-US";
+    case "system":
+      return undefined;
+    default:
+      return locale(hass);
+  }
+}
+
 export function formatNumber(
   hass: Hass,
   value: number,
   options: Intl.NumberFormatOptions = {},
 ): string {
-  return new Intl.NumberFormat(locale(hass), options).format(value);
+  const grouping =
+    hass.locale?.number_format === "none" ? { useGrouping: false } : {};
+  return new Intl.NumberFormat(numberLocale(hass), {
+    ...options,
+    ...grouping,
+  }).format(value);
 }
 
 /** Budget amounts with an ISO currency code, or a plain number otherwise. */

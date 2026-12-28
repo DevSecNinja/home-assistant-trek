@@ -29,6 +29,7 @@ export interface HomeAssistant {
   language?: string;
   locale?: {
     language?: string;
+    number_format?: string;
     time_format?: string;
     time_zone?: string;
   };

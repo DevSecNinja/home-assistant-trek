@@ -29,7 +29,6 @@ export class TrekStatsCard extends TrekCard {
         padding: 12px;
         border-radius: var(--ha-card-border-radius, 12px);
         background: rgba(var(--trek-accent-rgb), 0.08);
-        min-width: 0;
       }
       .tile ha-icon {
         color: var(--trek-accent);

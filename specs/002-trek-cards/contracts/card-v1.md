@@ -17,7 +17,9 @@ breaking change for the cards and needs a v2 of this contract.
 | Format     | one ES module, Lit bundled in, no external imports, under 60 KiB gzip     |
 
 The module defines the elements below only once (safe to load twice) and logs
-one `console.info` banner with its version.
+one `console.info` banner with its version. It reads the version from the `v`
+query of its own URL (`import.meta.url`), so the committed bundle does not
+contain the manifest version and a release bump does not change it.
 
 | Element                      | Purpose                                   |
 | ---------------------------- | ----------------------------------------- |
@@ -36,13 +38,16 @@ documentation URL); `window.customStrategies` gets
 
 1. `config/entity_registry/list` (websocket). Entries with `platform: trek`
    and `unique_id` `<config_entry_id>_<key>` for a known key form one account
-   per config entry; its device is the entries' `device_id`.
+   per config entry; its device is the entries' `device_id`. Entries with
+   `disabled_by` set are skipped.
 2. When that call fails (for example a user without access), the display
    registry `hass.entities` is used: `platform: trek`, `translation_key` as
    the key, grouped by device.
 3. The account name is the device's `name_by_user`, else `name`. Accounts are
-   sorted by name. The result is cached per `hass.entities` object, which the
-   frontend replaces when the registry changes.
+   sorted by name. The registry listing is cached per `hass.entities` object
+   and the accounts per `hass.entities` and `hass.devices` pair; the frontend
+   replaces these objects when the entity or device registry changes, and
+   cards and the editor then refresh their accounts.
 
 Entity IDs never matter, so renamed entities keep working.
 

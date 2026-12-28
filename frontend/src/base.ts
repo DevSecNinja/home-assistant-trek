@@ -8,6 +8,7 @@ import {
 import { strings, type Strings } from "./localize";
 import { accountUnavailable } from "./model";
 import {
+  registryChanged,
   selectAccount,
   stubDevice,
   trekAccounts,
@@ -66,7 +67,7 @@ export abstract class TrekCard extends LitElement {
   protected config?: TrekCardConfig;
   protected accounts?: TrekAccount[];
   private _hass?: HomeAssistant;
-  private registryKey?: object;
+  private pendingAccounts?: Promise<TrekAccount[]>;
 
   static getConfigElement(): HTMLElement {
     return document.createElement("trek-card-editor");
@@ -95,11 +96,11 @@ export abstract class TrekCard extends LitElement {
   set hass(hass: HomeAssistant) {
     const previous = this._hass;
     this._hass = hass;
-    const key = hass.entities ?? hass;
-    if (key !== this.registryKey) {
-      this.registryKey = key;
-      void trekAccounts(hass).then((accounts) => {
-        if (this.registryKey !== key) return;
+    if (registryChanged(previous, hass)) {
+      const pending = trekAccounts(hass);
+      this.pendingAccounts = pending;
+      void pending.then((accounts) => {
+        if (this.pendingAccounts !== pending) return;
         this.accounts = accounts;
         this.configChanged();
         this.requestUpdate();

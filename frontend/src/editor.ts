@@ -3,7 +3,7 @@ import { fireEvent, type TrekCardConfig } from "./base";
 import { DEFAULT_BOOKINGS, DEFAULT_DAYS } from "./cards/bookings";
 import { DEFAULT_OPEN_ITEMS } from "./cards/packing";
 import { strings } from "./localize";
-import { trekAccounts, type TrekAccount } from "./registry";
+import { registryChanged, trekAccounts, type TrekAccount } from "./registry";
 import type { HomeAssistant } from "./types";
 
 type NumberField = "days" | "max_items";
@@ -78,15 +78,17 @@ export class TrekCardEditor extends LitElement {
   private config?: TrekCardConfig;
   private accounts: TrekAccount[] = [];
   private _hass?: HomeAssistant;
-  private registryKey?: object;
+  private pendingAccounts?: Promise<TrekAccount[]>;
 
   set hass(hass: HomeAssistant) {
-    const languageChanged = this._hass?.locale !== hass.locale;
+    const previous = this._hass;
+    const languageChanged = previous?.locale !== hass.locale;
     this._hass = hass;
-    const key = hass.entities ?? hass;
-    if (key !== this.registryKey) {
-      this.registryKey = key;
-      void trekAccounts(hass).then((accounts) => {
+    if (registryChanged(previous, hass)) {
+      const pending = trekAccounts(hass);
+      this.pendingAccounts = pending;
+      void pending.then((accounts) => {
+        if (this.pendingAccounts !== pending) return;
         this.accounts = accounts;
         this.requestUpdate();
       });
@@ -105,8 +107,11 @@ export class TrekCardEditor extends LitElement {
 
   private update_(changes: Partial<TrekCardConfig>) {
     const config: TrekCardConfig = { ...this.config!, ...changes };
+    // An empty title hides the header, so only other fields drop when empty.
     for (const [key, value] of Object.entries(changes)) {
-      if (value === undefined || value === "") delete config[key];
+      if (value === undefined || (value === "" && key !== "title")) {
+        delete config[key];
+      }
     }
     this.config = config;
     fireEvent(this, "config-changed", { config });
@@ -167,7 +172,7 @@ export class TrekCardEditor extends LitElement {
         <input
           type="text"
           .value=${this.config.title ?? ""}
-          placeholder=${placeholder ? s[placeholder] : ""}
+          placeholder=${placeholder && this.config.title === undefined ? s[placeholder] : ""}
           @change=${(e: Event) =>
             this.update_({ title: (e.target as HTMLInputElement).value })}
         />
