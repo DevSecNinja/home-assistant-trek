@@ -107,6 +107,3 @@ jobs:
         with:
           category: integration
           comment: false
-          # The brand assets land in a later PR of this stack, which drops
-          # this ignore again.
-          ignore: brands

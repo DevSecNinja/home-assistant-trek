@@ -208,3 +208,8 @@ end-to-end suite is described in [`tests/e2e/README.md`](tests/e2e/README.md).
 
 This project is not affiliated with or endorsed by the TREK project. TREK is
 a trademark of its respective owners.
+
+The brand images in [`custom_components/trek/brand`](custom_components/trek/brand)
+are rendered from the official SVGs in [liketrek/trek](https://github.com/liketrek/trek)
+v5.3.1 (AGPL-3.0); the TREK name and logo belong to the TREK project and are
+used only to identify the integration.
