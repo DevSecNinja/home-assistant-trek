@@ -1,9 +1,15 @@
 # Tool versions for this repository, pinned and Renovate-managed (mise manager).
-# These are the lint tools run by the shared lint workflow
-# (DevSecNinja/.github .github/workflows/lint.yml). The workflow installs from
-# this config and fails with guidance if a tool it needs is not pinned here.
-# Remove any tools your repo does not need (and disable the matching lint job).
+# The lint tools are run by the shared lint workflow
+# (DevSecNinja/.github .github/workflows/lint.yml), which installs from this
+# config and fails with guidance if a tool it needs is not pinned here.
+# renovate: datasource=github-releases depName=jdx/mise
+min_version = "2026.11.14"
+
 [tools]
+python = "3.14.11"
+node = "24.24.0"
+uv = "0.14.0"
+lefthook = "2.3.3"
 dprint = "0.66.1"
 yamlfmt = "0.21.0"
 actionlint = "1.7.12"
@@ -14,3 +20,35 @@ trivy = "0.77.0"
 zizmor = "1.33.1"
 "pipx:yamllint" = "1.38.0"
 "pipx:checkov" = "3.4.14"
+
+[tasks.install]
+run = "uv sync --locked"
+
+[tasks.test]
+run = "uv run --locked pytest"
+
+[tasks.test-minimum]
+env = { UV_PROJECT_ENVIRONMENT = ".venv-minimum", COVERAGE_FILE = ".coverage-minimum" }
+run = [
+  "uv sync --locked --only-group minimum",
+  "uv run --locked --only-group minimum pytest --cov-report=json:coverage-minimum.json",
+]
+
+[tasks.lint]
+run = [
+  "uv run --locked ruff check .",
+  "uv run --locked ruff format --check .",
+  "dprint check --allow-no-files",
+  "yamllint .",
+  "actionlint",
+  "zizmor --offline .github/workflows",
+]
+
+[tasks.typecheck]
+run = "uv run --locked mypy custom_components"
+
+[tasks.specify]
+run = "uvx --from specify-cli==1.5.1 specify"
+
+[tasks.check]
+depends = ["test", "test-minimum", "lint", "typecheck"]
