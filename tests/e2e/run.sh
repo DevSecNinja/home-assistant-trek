@@ -51,39 +51,46 @@ command="${1:-up}"
 [[ $# -gt 0 ]] && shift
 
 case "${command}" in
-    up)
-        ./gen-certs.sh
-        docker compose up -d --wait
-        python3 seed.py
-        status=0
-        run_tests "$@" || status=$?
-        if [[ "${E2E_TEARDOWN:-0}" == "1" ]]; then
-            teardown
-        fi
-        exit "${status}"
-        ;;
-    test)
-        run_tests "$@"
-        ;;
-    reset-ha)
-        docker compose stop homeassistant
-        clear_ha_config
-        docker compose up -d --wait homeassistant
-        ;;
-    demo)
-        docker compose stop homeassistant
-        clear_ha_config
-        docker compose up -d --wait homeassistant
-        "${repo_root}/.venv/bin/python" demo.py "$@"
-        ;;
-    probe)
-        python3 probe.py "$@"
-        ;;
-    down)
+up)
+    ./gen-certs.sh
+    docker compose up -d --wait
+    python3 seed.py
+    status=0
+    run_tests "$@" || status=$?
+    if [[ "${E2E_TEARDOWN:-0}" == "1" ]]; then
         teardown
-        ;;
-    *)
-        echo "usage: ${0} [up|test|reset-ha|demo|probe|down] [args]" >&2
-        exit 2
-        ;;
+    fi
+    exit "${status}"
+    ;;
+test)
+    # Each run registers several OAuth clients and TREK allows 20 client
+    # registrations per hour per IP, kept in memory: restarting TREK
+    # resets that limit so repeated runs don't fail on it. Pocket ID and
+    # Home Assistant share TREK's network namespace, so they restart too.
+    docker compose restart trek
+    docker compose restart pocket-id homeassistant
+    docker compose up -d --wait
+    run_tests "$@"
+    ;;
+reset-ha)
+    docker compose stop homeassistant
+    clear_ha_config
+    docker compose up -d --wait homeassistant
+    ;;
+demo)
+    docker compose stop homeassistant
+    clear_ha_config
+    docker compose up -d --wait homeassistant
+    "${repo_root}/.venv/bin/python" demo.py "$@"
+    ;;
+probe)
+    python3 probe.py "$@"
+    ;;
+down)
+    teardown
+    ;;
+*)
+    echo "usage: ${0} [up|test|reset-ha|demo|probe|down] [args]" >&2
+    exit 2
+    ;;
 esac

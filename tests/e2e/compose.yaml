@@ -44,11 +44,13 @@ services:
       COOKIE_SECURE: "false"
       ENCRYPTION_KEY: hatrek-e2e-test-only-trek-encryption-key
       ADMIN_EMAIL: admin@hatrek.test
+      # checkov:skip=CKV_SECRET_6: fixed test-only value for the local E2E stack
       ADMIN_PASSWORD: HaTrek-E2E-admin-pw-1
       # SSO via Pocket ID. seed.py creates the Pocket ID client with exactly
       # this id and secret; TREK fetches the discovery document lazily at login.
       OIDC_ISSUER: https://localhost:11411
       OIDC_CLIENT_ID: hatrek-e2e-trek
+      # checkov:skip=CKV_SECRET_6: fixed test-only value for the local E2E stack
       OIDC_CLIENT_SECRET: hatrek-e2e-test-only-oidc-client-secret
       OIDC_DISPLAY_NAME: Pocket ID
       NODE_EXTRA_CA_CERTS: /certs/ca.pem
@@ -86,6 +88,7 @@ services:
       TLS_CERT_FILE: /certs/localhost.pem
       TLS_KEY_FILE: /certs/localhost-key.pem
       ENCRYPTION_KEY: hatrek-e2e-test-only-pocket-id-encryption-key
+      # checkov:skip=CKV_SECRET_6: fixed test-only value for the local E2E stack
       STATIC_API_KEY: hatrek-e2e-test-only-pocket-id-static-api-key
       # TREK's OIDC callback is plain HTTP on loopback.
       ALLOW_INSECURE_CALLBACK_URLS: "true"

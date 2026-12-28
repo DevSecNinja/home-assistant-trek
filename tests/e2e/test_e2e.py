@@ -695,6 +695,16 @@ def test_oauth_unticked_scope(
         timeout=60,
         what="booking sensors back and the issue gone",
     )
+    # Home Assistant saves entries with a delay; later tests read the file.
+    wait_for(
+        lambda: (
+            (data := stored_entry(entry_id)["data"])["oauth_client_id"]
+            != after["oauth_client_id"]
+            and "reservations:read" in data["token"]["scope"].split()
+        ),
+        timeout=30,
+        what="HA to persist the new client and token",
+    )
 
 
 def test_oauth_revocation_starts_reauth(

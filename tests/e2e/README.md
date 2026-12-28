@@ -253,7 +253,10 @@ allows network access. Calendar responses and diagnostics are saved to
   35 scopes such as `trips:read` and `budget:read`; see
   `oauth_metadata.json`.
 - **DCR is open and anonymous**: `POST /oauth/register` returns 201 and is
-  limited to 20 per hour per IP (with `ratelimit-*` headers).
+  limited to 20 per hour per IP (with `ratelimit-*` headers). The limit is the
+  MCP SDK's default and lives in memory, so `run.sh test` restarts the stack first:
+  every "Sign in again" registers a new client, and a few runs in a row would
+  otherwise hit it.
   - Without `token_endpoint_auth_method`, it creates a confidential client
     (`trekcs_` secret that never expires). With `none`, it creates a public
     client.
