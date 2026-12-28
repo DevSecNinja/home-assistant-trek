@@ -1,0 +1,105 @@
+---
+blueprint:
+  name: TREK hotel check-out reminder
+  description: >-
+    Notifies a phone a set time before you check out of a hotel or other stay
+    in the TREK calendar. Only stays with a check-out time count; a check-out
+    without a time is an all-day event and is skipped. Title and message can
+    use {{ hotel }} (the stay name), {{ address }}, {{ check_out }} (time)
+    and {{ check_out_date }}.
+  domain: automation
+  author: DevSecNinja
+  homeassistant:
+    min_version: 2026.10.0
+  source_url: https://github.com/DevSecNinja/home-assistant-trek/blob/main/custom_components/trek/blueprints/hotel_check_out_reminder.yaml
+  input:
+    calendar:
+      name: TREK calendar
+      selector:
+        entity:
+          filter:
+            - integration: trek
+              domain: calendar
+    notify_device:
+      name: Phone
+      description: The device to notify, with the Home Assistant Companion app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    offset:
+      name: Notify before check-out
+      description: >-
+        Pick a time, or type one as -hours:minutes:seconds (before check-out).
+      default: "-01:00:00"
+      selector:
+        select:
+          custom_value: true
+          options:
+            - label: 30 minutes
+              value: "-00:30:00"
+            - label: 1 hour
+              value: "-01:00:00"
+            - label: 2 hours
+              value: "-02:00:00"
+    title:
+      name: Title
+      default: "Check-out at {{ check_out }}"
+      selector:
+        text:
+    message:
+      name: Message
+      default: "Check out of {{ hotel }} at {{ check_out }}. Pack your bags and check the room for anything left behind."
+      selector:
+        text:
+          multiline: true
+    link:
+      name: Link (optional)
+      description: >-
+        A page to open when the notification is tapped, for example the
+        booking.
+      default: ""
+      selector:
+        text:
+          type: url
+    extra_actions:
+      name: Extra actions (optional)
+      description: Run after the notification is sent.
+      default: []
+      selector:
+        action:
+
+mode: queued
+max: 10
+
+triggers:
+  - trigger: calendar
+    entity_id: !input calendar
+    event: start
+    offset: !input offset
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.calendar_event.summary.startswith('Check-out: ')
+      and not trigger.calendar_event.description
+      and not trigger.calendar_event.all_day }}
+
+variables:
+  link: !input link
+  hotel: "{{ trigger.calendar_event.summary[11:] }}"
+  address: "{{ trigger.calendar_event.location or '' }}"
+  check_out: >-
+    {{ as_timestamp(trigger.calendar_event.start) | timestamp_custom('%H:%M') }}
+  check_out_date: >-
+    {{ as_timestamp(trigger.calendar_event.start) | timestamp_custom('%a %-d %b') }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: !input title
+    message: !input message
+    data: "{{ {'url': link, 'clickAction': link} if link else {} }}"
+  - alias: Extra actions
+    sequence: !input extra_actions
