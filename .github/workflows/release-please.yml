@@ -1,0 +1,25 @@
+---
+# Opens the release PR from Conventional Commits on main through the central
+# reusable workflow, which also creates the GitHub release that HACS installs.
+name: Release Please
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    uses: DevSecNinja/.github/.github/workflows/release-please.yml@be4ad185104ac024876f6a1db398786a5511d435 # v6.1.0
+    permissions:
+      contents: write
+      pull-requests: write
+    secrets:
+      AUTOMATION_APP_PRIVATE_KEY: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
