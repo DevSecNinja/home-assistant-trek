@@ -183,6 +183,8 @@ async def test_extras_values(
     budget = _state(hass, entry, "trip_budget")
     assert budget.state == "1234.5"
     assert budget.attributes[ATTR_UNIT_OF_MEASUREMENT] == "EUR"
+    # The currency changes with the focus trip, so no statistics are kept.
+    assert ATTR_STATE_CLASS not in budget.attributes
     assert budget.attributes["by_category"] == {
         "Transport": 400.0,
         "Accommodation": 834.5,

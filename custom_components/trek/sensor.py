@@ -296,7 +296,8 @@ SENSORS: tuple[TrekSensorEntityDescription, ...] = (
         key="trip_budget",
         translation_key="trip_budget",
         device_class=SensorDeviceClass.MONETARY,
-        state_class=SensorStateClass.TOTAL,
+        # No state class: the unit follows the focus trip's currency, and
+        # statistics cannot combine different currencies.
         value_fn=_budget_total,
         unit_fn=_budget_unit,
         attr_fn=_budget_attrs,
