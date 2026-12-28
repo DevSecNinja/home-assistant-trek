@@ -14,6 +14,12 @@ All images are pinned by digest in [`compose.yaml`](compose.yaml). Ports are
 published on `127.0.0.1` only, the volumes (`hatrek-e2e-*`) are disposable and
 every credential is a test-only value.
 
+The [E2E workflow](../../.github/workflows/e2e.yml) runs `run.sh up` and the
+card tests on every pull request that touches the integration, the cards, these
+tests or the Python dependencies, so Renovate's image bumps are tested before
+they automerge. `test_e2e.py` reads the expected TREK version from the image tag
+in `compose.yaml`.
+
 ## Networking
 
 Pocket ID and Home Assistant use `network_mode: service:trek`, so all three
