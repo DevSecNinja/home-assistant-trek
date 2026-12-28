@@ -65,6 +65,9 @@ Home Assistant mounts [`config/`](config) as `/config` and
 land in `config/` and are gitignored. After changing the integration, restart
 Home Assistant alone with `docker compose restart homeassistant`, or use
 `./run.sh reset-ha` to also wipe its state (the tests onboard it again).
+Home Assistant runs as root, so with rootful Docker those files are root-owned:
+`run.sh` deletes them, and the token rotation test edits them, from a throwaway
+container of the same image rather than from the host.
 
 `probe.py` takes about two minutes because it waits out the 30 second refresh
 grace window. `--no-wait` skips that check. It ends by sending requests until

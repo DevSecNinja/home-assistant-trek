@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import functools
 import json
 import os
 import subprocess
@@ -336,18 +337,53 @@ def stored_entry(entry_id: str) -> dict[str, Any] | None:
     return next((e for e in entries if e["entry_id"] == entry_id), None)
 
 
+_EXPIRE_TOKEN = """
+import json, sys, time
+path = "/config/.storage/core.config_entries"
+with open(path) as f:
+    raw = json.load(f)
+entry = next(e for e in raw["data"]["entries"] if e["entry_id"] == sys.argv[1])
+token = entry["data"]["token"]
+token["expires_at"] = time.time() - 3600
+with open(path, "w") as f:
+    f.write(json.dumps(raw, indent=2) + "\\n")
+print(token["refresh_token"])
+"""
+
+
+@functools.cache
+def ha_image() -> str:
+    """The pinned Home Assistant image from compose.yaml."""
+    config = json.loads(run("docker", "compose", "config", "--format", "json"))
+    return config["services"]["homeassistant"]["image"]
+
+
+def in_ha_config(entrypoint: str, *args: str) -> str:
+    """Run a command as root in a throwaway container with HA's config dir.
+
+    HA runs as root, so with rootful Docker the files it writes there are
+    root-owned and the host user cannot change them. Same approach as
+    ``clear_ha_config`` in run.sh.
+    """
+    return run(
+        "docker",
+        "run",
+        "--rm",
+        "--network=none",
+        "--security-opt=no-new-privileges:true",
+        f"--volume={HA_STORAGE.parent.resolve()}:/config",
+        f"--entrypoint={entrypoint}",
+        ha_image(),
+        *args,
+    )
+
+
 def expire_stored_token(entry_id: str) -> str:
     """Mark an OAuth entry's access token expired; HA must be stopped.
 
     Returns the stored refresh token so callers can check it was rotated.
     """
-    path = HA_STORAGE / "core.config_entries"
-    raw = json.loads(path.read_text())
-    entry = next(e for e in raw["data"]["entries"] if e["entry_id"] == entry_id)
-    token = entry["data"]["token"]
-    token["expires_at"] = time.time() - 3600
-    path.write_text(json.dumps(raw, indent=2) + "\n")
-    return token["refresh_token"]
+    return in_ha_config("python3", "-c", _EXPIRE_TOKEN, entry_id).strip()
 
 
 def run(*cmd: str) -> str:

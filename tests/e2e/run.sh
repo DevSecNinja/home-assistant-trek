@@ -37,8 +37,21 @@ run_tests() {
         -v "$@")
 }
 
+ha_image() {
+    docker compose config --format json |
+        python3 -c 'import json, sys; print(json.load(sys.stdin)["services"]["homeassistant"]["image"])'
+}
+
+# Home Assistant runs as root, so with rootful Docker what it writes in config/
+# (and the custom_components mount point) is root-owned and the host user
+# cannot delete it. Delete it as root from a throwaway container instead.
 clear_ha_config() {
-    find config -mindepth 1 -maxdepth 1 ! -name configuration.yaml -exec rm -rf {} +
+    local leftover
+    leftover="$(find config -mindepth 1 -maxdepth 1 ! -name configuration.yaml -print -quit)"
+    [[ -z "${leftover}" ]] && return 0
+    docker run --rm --network=none --security-opt=no-new-privileges:true \
+        --volume="${here}/config:/config" --entrypoint=find "$(ha_image)" \
+        /config -mindepth 1 -maxdepth 1 ! -name configuration.yaml -exec rm -rf {} +
 }
 
 teardown() {
