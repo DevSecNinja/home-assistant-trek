@@ -68,23 +68,29 @@ revokes the grant. Add the integration separately on each instance instead.
 All entities belong to one device per TREK account. "Focus trip" means the
 trip you are on, otherwise the next one.
 
-| Entity                                                                                       | Description                                                                                                                                     |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trip status                                                                                  | `travelling`, `upcoming` or `none`                                                                                                              |
-| Travelling (binary sensor)                                                                   | On while a trip is in progress                                                                                                                  |
-| Current trip / Next trip                                                                     | Trip title, dates and currency as attributes                                                                                                    |
-| Current trip day                                                                             | Day number of the trip in progress                                                                                                              |
-| Days until next trip                                                                         | Whole days until the next trip starts                                                                                                           |
-| Departure / Return                                                                           | Start of the first and end of the last transport booking of the focus trip, otherwise midnight of the start date and the day after the end date |
-| Next booking / Next booking start                                                            | The next flight, train, restaurant or other booking                                                                                             |
-| Trips, Countries visited, Cities visited, Places visited, Days travelled, Distance travelled | Lifetime statistics from TREK                                                                                                                   |
-| Bucket list                                                                                  | Number of bucket-list wishes                                                                                                                    |
-| Trips (calendar)                                                                             | Every trip as an all-day event, plus bookings and hotel check-in/check-out of the current and next trip                                         |
-| Trip budget (OAuth)                                                                          | Budget total of the focus trip in the trip currency                                                                                             |
-| Packing progress (OAuth)                                                                     | Percentage of packed items                                                                                                                      |
-| Open to-dos (OAuth)                                                                          | Unchecked to-dos of the focus trip                                                                                                              |
-| Unread notifications (OAuth)                                                                 | TREK in-app notifications                                                                                                                       |
-| Packing list, Trip to-dos (OAuth, to-do lists)                                               | Read-only lists of the focus trip                                                                                                               |
+| Entity                                                                                           | Description                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trip status                                                                                      | `travelling`, `upcoming` or `none`                                                                                                              |
+| Travelling (binary sensor)                                                                       | On while a trip is in progress                                                                                                                  |
+| Current trip / Next trip                                                                         | Trip title, dates and currency as attributes                                                                                                    |
+| Current trip day                                                                                 | Day number of the trip in progress                                                                                                              |
+| Days until next trip                                                                             | Whole days until the next trip starts                                                                                                           |
+| Departure / Return                                                                               | Start of the first and end of the last transport booking of the focus trip, otherwise midnight of the start date and the day after the end date |
+| Next booking / Next booking start                                                                | The next flight, train, restaurant or other booking                                                                                             |
+| Trips, Countries visited, Cities visited\*, Places visited\*, Days travelled, Distance travelled | Lifetime statistics from TREK                                                                                                                   |
+| Bucket list                                                                                      | Number of bucket-list wishes                                                                                                                    |
+| Trips (calendar)                                                                                 | Every trip as an all-day event, plus bookings and hotel check-in/check-out of the current and next trip                                         |
+| Trip budget (OAuth)                                                                              | Budget total of the focus trip in the trip currency                                                                                             |
+| Packing progress (OAuth)                                                                         | Percentage of packed items                                                                                                                      |
+| Open to-dos (OAuth)                                                                              | Unchecked to-dos of the focus trip                                                                                                              |
+| Unread notifications\* (OAuth)                                                                   | TREK in-app notifications                                                                                                                       |
+| Packing list, Trip to-dos (OAuth, to-do lists)                                                   | Read-only lists of the focus trip                                                                                                               |
+
+\* Disabled by default, because few people need them. To enable one, open the
+TREK device under **Settings > Devices & services > TREK**, select
+**entities not shown**, pick the entity, open its settings and turn on
+**Enabled**. Home Assistant reloads the integration about 30 seconds later.
+From then on the entity has a state and the TREK cards and dashboard show it.
 
 TREK stores booking times without a time zone. They are interpreted in the
 Home Assistant time zone.

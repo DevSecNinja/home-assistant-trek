@@ -93,6 +93,26 @@ describe("stats and packing", () => {
     expect(tiles[3]!.unit).toBeUndefined();
   });
 
+  it("leaves out the stats the integration disables by default", async () => {
+    const hass = createHass();
+    const registry = (await hass.callWS({
+      type: "config/entity_registry/list",
+    })) as { unique_id: string; disabled_by?: string | null }[];
+    for (const entry of registry) {
+      if (/_(cities|places)_visited$/.test(entry.unique_id)) {
+        entry.disabled_by = "integration";
+      }
+    }
+    const [account] = await trekAccounts(hass);
+    expect(statsView(hass, account!).map((t) => t.key)).toEqual([
+      "countries_visited",
+      "days_travelled",
+      "distance_travelled",
+      "total_trips",
+      "bucket_list",
+    ]);
+  });
+
   it("marks API-key accounts as unsupported for packing", async () => {
     const hass = createHass({ accounts: ["apikey"] });
     const [account] = await trekAccounts(hass);

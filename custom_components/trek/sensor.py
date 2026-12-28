@@ -252,6 +252,7 @@ SENSORS: tuple[TrekSensorEntityDescription, ...] = (
     TrekSensorEntityDescription(
         key="cities_visited",
         translation_key="cities_visited",
+        entity_registry_enabled_default=False,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: data.stats.cities if data.stats else None,
         exists_fn=_stats_exists,
@@ -259,6 +260,7 @@ SENSORS: tuple[TrekSensorEntityDescription, ...] = (
     TrekSensorEntityDescription(
         key="places_visited",
         translation_key="places_visited",
+        entity_registry_enabled_default=False,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: data.stats.places if data.stats else None,
         exists_fn=_stats_exists,
@@ -323,6 +325,7 @@ SENSORS: tuple[TrekSensorEntityDescription, ...] = (
     TrekSensorEntityDescription(
         key="unread_notifications",
         translation_key="unread_notifications",
+        entity_registry_enabled_default=False,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: data.unread_notifications,
         exists_fn=lambda client, data: (

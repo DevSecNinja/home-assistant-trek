@@ -161,16 +161,21 @@ tests run in file order and share state:
 1. Home Assistant is ready: time zone, no `my`, the `trek` flow handler exists.
 2. API key entry: `invalid_auth` for a bogus key, `missing_scope` for the
    stats-only key, then the entry. Checks the core sensors, binary sensor and
-   calendar events against the seed and `/api/v1`, no OAuth-only entities, and
-   `already_configured` for a duplicate.
+   calendar events against the seed and `/api/v1`, no OAuth-only entities,
+   that Cities visited and Places visited are registered but disabled by
+   default, and `already_configured` for a duplicate.
 3. Client credentials entry: `invalid_auth` for a wrong secret, then the core
    entities. The entry is removed again because it shares its unique ID
    (`<url>#<user id>`) with the OAuth entry.
 4. OAuth entry: follows the external step to TREK, signs in through Pocket ID
    SSO, approves the consent screen and calls Home Assistant's
-   `/auth/external/callback`. Checks the core and OAuth-only entities: budget
-   against MCP `list_budget_items`, packing progress, open to-dos, unread
-   notifications and both to-do lists via `todo.get_items`.
+   `/auth/external/callback`. Checks that Cities visited, Places visited and
+   Unread notifications start disabled, enables them through the entity
+   registry and waits for Home Assistant to reload the entry (about 30 s).
+   Then checks the core and OAuth-only entities: budget against MCP
+   `list_budget_items`, packing progress, open to-dos, unread notifications
+   and both to-do lists via `todo.get_items`. Later tests keep checking the
+   enabled sensors of this entry.
 5. A client credentials entry for the admin's machine client loads next to the
    OAuth entry (different unique ID) and stays configured from here on.
 6. Unticked scope: reconfigures the OAuth entry with "Sign in again", expects
@@ -233,7 +238,8 @@ the Home Assistant token, goes to `.cards-state.json` (gitignored).
 `cards-test` runs [`frontend/tests/ha`](../../frontend/tests/ha) in the pinned
 Playwright image in the same namespace, with the repository mounted and the
 dependencies from `frontend/node_modules` (`mise run frontend-install`). It
-checks the card values against the entity states, the strategy views, the
+checks the card values against the entity states, that the stats card leaves
+out the statistics that are disabled by default, the strategy views, the
 card editor, the card and dashboard pickers, Dutch strings and the absence of
 console errors, and stores light and dark screenshots in
 [`specs/002-trek-cards/evidence`](../../specs/002-trek-cards/evidence).

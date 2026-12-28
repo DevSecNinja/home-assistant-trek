@@ -266,15 +266,39 @@ class HomeAssistant:
 
     # --- entities and services
 
-    def entities(self, entry_id: str) -> dict[str, str]:
-        """Map entity key (unique ID suffix) to entity_id for one entry."""
+    def registry(self, entry_id: str) -> dict[str, dict[str, Any]]:
+        """Map entity key (unique ID suffix) to registry entry for one entry."""
         registry = self.ws({"type": "config/entity_registry/list"})
         prefix = f"{entry_id}_"
         return {
-            e["unique_id"].removeprefix(prefix): e["entity_id"]
+            e["unique_id"].removeprefix(prefix): e
             for e in registry
             if e["config_entry_id"] == entry_id and e["unique_id"].startswith(prefix)
         }
+
+    def entities(self, entry_id: str) -> dict[str, str]:
+        """Map entity key to entity_id for the enabled entities of one entry.
+
+        Disabled entities have no state, so they are left out, as the cards do.
+        """
+        return {
+            key: e["entity_id"]
+            for key, e in self.registry(entry_id).items()
+            if not e.get("disabled_by")
+        }
+
+    def enable_entities(self, entity_ids: list[str]) -> Any:
+        """Enable entities; Home Assistant reloads their entry 30 s later."""
+        return self.ws(
+            *(
+                {
+                    "type": "config/entity_registry/update",
+                    "entity_id": entity_id,
+                    "disabled_by": None,
+                }
+                for entity_id in entity_ids
+            )
+        )
 
     def state(self, entity_id: str) -> dict[str, Any] | None:
         resp = self.get(f"/api/states/{entity_id}")

@@ -9,30 +9,37 @@ key below, and unique ID `<entry_id>_<key>`. Data comes from
 "Extras" entities exist only when `client.supports_extras` (OAuth) **and**
 the data is not `None` at first refresh; otherwise they are not created.
 
+Entities marked "disabled by default" have
+`entity_registry_enabled_default=False` on their description. They are
+registered with `disabled_by` set to `integration` and have no state until the
+user enables them in the entity settings. Home Assistant then reloads the
+entry. The flag only applies when an entity is first registered, so existing
+installs keep their current setting.
+
 ## Sensors
 
-| Key                            | English name         | State                                  | Device class / unit / state class | Attributes (recorder-excluded unless noted)          |
-| ------------------------------ | -------------------- | -------------------------------------- | --------------------------------- | ---------------------------------------------------- |
-| `trip_status`                  | Trip status          | `travelling` / `upcoming` / `none`     | ENUM                              | none                                                 |
-| `current_trip`                 | Current trip         | trip title, `None` if no current trip  | none                              | `trip_id`, `start_date`, `end_date`, `currency`      |
-| `current_trip_day`             | Current trip day     | day number (1-based), `None` if none   | none, unit none, MEASUREMENT      | `days_total`                                         |
-| `next_trip`                    | Next trip            | title of the upcoming trip             | none                              | `trip_id`, `start_date`, `end_date`, `currency`      |
-| `days_until_next_trip`         | Days until next trip | whole days from today                  | DURATION, `d`                     | none                                                 |
-| `trip_departure`               | Departure            | aware datetime of focus trip departure | TIMESTAMP                         | `trip_id`                                            |
-| `trip_return`                  | Return               | aware datetime of focus trip return    | TIMESTAMP                         | `trip_id`                                            |
-| `next_reservation`             | Next booking         | title                                  | none                              | `type`, `start`, `end`, `location`, `status`, `trip` |
-| `next_reservation_start`       | Next booking start   | aware datetime                         | TIMESTAMP                         | none                                                 |
-| `total_trips`                  | Trips                | int                                    | MEASUREMENT                       | none                                                 |
-| `countries_visited`            | Countries visited    | int                                    | MEASUREMENT                       | none                                                 |
-| `cities_visited`               | Cities visited       | int                                    | MEASUREMENT                       | none                                                 |
-| `places_visited`               | Places visited       | int                                    | MEASUREMENT                       | none                                                 |
-| `days_travelled`               | Days travelled       | int                                    | DURATION, `d`, TOTAL              | none                                                 |
-| `distance_travelled`           | Distance travelled   | float                                  | DISTANCE, `km`, TOTAL             | none                                                 |
-| `bucket_list`                  | Bucket list          | count                                  | MEASUREMENT                       | `items` (names, max 50, recorder-excluded)           |
-| `trip_budget` (extra)          | Trip budget          | focus trip total                       | MONETARY, unit = trip currency    | `by_category`, `unconverted_items`                   |
-| `packing_progress` (extra)     | Packing progress     | % checked, 0 decimals                  | unit `%`, MEASUREMENT             | `packed`, `total`                                    |
-| `open_todos` (extra)           | Open to-dos          | count unchecked                        | MEASUREMENT                       | none                                                 |
-| `unread_notifications` (extra) | Unread notifications | count                                  | MEASUREMENT                       | none                                                 |
+| Key                                                 | English name         | State                                  | Device class / unit / state class | Attributes (recorder-excluded unless noted)          |
+| --------------------------------------------------- | -------------------- | -------------------------------------- | --------------------------------- | ---------------------------------------------------- |
+| `trip_status`                                       | Trip status          | `travelling` / `upcoming` / `none`     | ENUM                              | none                                                 |
+| `current_trip`                                      | Current trip         | trip title, `None` if no current trip  | none                              | `trip_id`, `start_date`, `end_date`, `currency`      |
+| `current_trip_day`                                  | Current trip day     | day number (1-based), `None` if none   | none, unit none, MEASUREMENT      | `days_total`                                         |
+| `next_trip`                                         | Next trip            | title of the upcoming trip             | none                              | `trip_id`, `start_date`, `end_date`, `currency`      |
+| `days_until_next_trip`                              | Days until next trip | whole days from today                  | DURATION, `d`                     | none                                                 |
+| `trip_departure`                                    | Departure            | aware datetime of focus trip departure | TIMESTAMP                         | `trip_id`                                            |
+| `trip_return`                                       | Return               | aware datetime of focus trip return    | TIMESTAMP                         | `trip_id`                                            |
+| `next_reservation`                                  | Next booking         | title                                  | none                              | `type`, `start`, `end`, `location`, `status`, `trip` |
+| `next_reservation_start`                            | Next booking start   | aware datetime                         | TIMESTAMP                         | none                                                 |
+| `total_trips`                                       | Trips                | int                                    | MEASUREMENT                       | none                                                 |
+| `countries_visited`                                 | Countries visited    | int                                    | MEASUREMENT                       | none                                                 |
+| `cities_visited` (disabled by default)              | Cities visited       | int                                    | MEASUREMENT                       | none                                                 |
+| `places_visited` (disabled by default)              | Places visited       | int                                    | MEASUREMENT                       | none                                                 |
+| `days_travelled`                                    | Days travelled       | int                                    | DURATION, `d`, TOTAL              | none                                                 |
+| `distance_travelled`                                | Distance travelled   | float                                  | DISTANCE, `km`, TOTAL             | none                                                 |
+| `bucket_list`                                       | Bucket list          | count                                  | MEASUREMENT                       | `items` (names, max 50, recorder-excluded)           |
+| `trip_budget` (extra)                               | Trip budget          | focus trip total                       | MONETARY, unit = trip currency    | `by_category`, `unconverted_items`                   |
+| `packing_progress` (extra)                          | Packing progress     | % checked, 0 decimals                  | unit `%`, MEASUREMENT             | `packed`, `total`                                    |
+| `open_todos` (extra)                                | Open to-dos          | count unchecked                        | MEASUREMENT                       | none                                                 |
+| `unread_notifications` (extra, disabled by default) | Unread notifications | count                                  | MEASUREMENT                       | none                                                 |
 
 Stats and bucket-list sensors are created only when the respective data was
 available at first refresh (an API key without the scope does not create them).

@@ -20,7 +20,9 @@ rules:
   docs-removal-instructions: done
   entity-event-setup:
     status: exempt
-    comment: Entities do not subscribe to events; all data comes from the coordinator.
+    comment: >-
+      Entities subscribe to no events. They only listen to the coordinator
+      through CoordinatorEntity, which handles that subscription itself.
   entity-unique-id: done
   has-entity-name: done
   runtime-data: done
@@ -31,7 +33,11 @@ rules:
   # Silver
   action-exceptions:
     status: exempt
-    comment: The integration does not register service actions and the to-do lists are read-only.
+    comment: >-
+      The integration registers no actions and every platform is read-only.
+      The calendar and to-do list entities support no create, update or delete
+      features and serve their data from the coordinator, so no entity action
+      calls TREK.
   config-entry-unloading: done
   docs-configuration-parameters: done
   docs-installation-parameters: done
@@ -47,10 +53,14 @@ rules:
   diagnostics: done
   discovery-update-info:
     status: exempt
-    comment: TREK servers cannot be discovered on the network.
+    comment: >-
+      TREK is a self-hosted web service that announces itself through no
+      discovery protocol (zeroconf, SSDP, DHCP), so it cannot be discovered.
   discovery:
     status: exempt
-    comment: TREK servers cannot be discovered on the network.
+    comment: >-
+      TREK is a self-hosted web service that announces itself through no
+      discovery protocol (zeroconf, SSDP, DHCP), so it cannot be discovered.
   docs-data-update: done
   docs-examples: done
   docs-known-limitations: done
@@ -62,12 +72,17 @@ rules:
   docs-use-cases: done
   dynamic-devices:
     status: exempt
-    comment: Each config entry creates one service device for the TREK account.
+    comment: >-
+      Each config entry has a single, fixed service device for its TREK
+      account, created and removed with the entry.
   entity-category:
     status: exempt
-    comment: All entities describe trip data; none are configuration or diagnostic entities.
+    comment: >-
+      Every entity is a primary entity reporting the user's trips. None
+      changes configuration or describes the TREK service itself, so no
+      category applies.
   entity-device-class: done
-  entity-disabled-by-default: todo
+  entity-disabled-by-default: done
   entity-translations: done
   exception-translations: done
   icon-translations: done
@@ -75,7 +90,9 @@ rules:
   repair-issues: done
   stale-devices:
     status: exempt
-    comment: Each config entry creates one service device that is removed with the entry.
+    comment: >-
+      Each config entry has a single, fixed service device for its TREK
+      account, created and removed with the entry.
 
   # Platinum
   async-dependency: done
