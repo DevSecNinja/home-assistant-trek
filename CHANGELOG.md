@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/DevSecNinja/home-assistant-trek/compare/v0.1.0...v0.2.0) (2026-12-28)
+
+
+### Features
+
+* **trek:** close the last Gold quality-scale rule (entity-disabled-by-default) ([#22](https://github.com/DevSecNinja/home-assistant-trek/issues/22)) ([173c40c](https://github.com/DevSecNinja/home-assistant-trek/commit/173c40cee52f45a3ca61cf2d3c1c435f058dc975))
+
+
+### Bug Fixes
+
+* **trek:** show a specific setup error for each connection failure ([#30](https://github.com/DevSecNinja/home-assistant-trek/issues/30)) ([ff6f381](https://github.com/DevSecNinja/home-assistant-trek/commit/ff6f381195509700462a6644783d043cc41dd98e))
+
 ## [0.1.0](https://github.com/DevSecNinja/home-assistant-trek/commits/v0.1.0) (2026-12-28)
 
 The first release of the TREK integration for Home Assistant.
