@@ -9,6 +9,7 @@ HTTPS with the throwaway CA from ``gen-certs.sh``.
 from __future__ import annotations
 
 import base64
+import datetime as dt
 import hashlib
 import http.cookies
 import json
@@ -21,6 +22,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
@@ -31,6 +33,10 @@ TREK_URL = "http://127.0.0.1:13000"
 POCKET_ID_URL = "https://localhost:11411"
 CA_FILE = HERE / "certs" / "ca.pem"
 HA_URL = os.environ.get("HATREK_E2E_HA_URL", "http://127.0.0.1:18123")
+# Home Assistant's time zone, from config/configuration.yaml (test_ha_ready
+# checks it). The integration counts trip days by HA's local date, so seeded
+# trip dates and expected values use that date too, not the host's.
+HA_TZ = ZoneInfo("Europe/Amsterdam")
 
 # Throwaway credentials, mirrored from compose.yaml.
 TREK_ADMIN_EMAIL = "admin@hatrek.test"
@@ -40,6 +46,11 @@ OIDC_CLIENT_ID = "hatrek-e2e-trek"
 OIDC_CLIENT_SECRET = "hatrek-e2e-test-only-oidc-client-secret"
 SSO_USERNAME = "ssouser"
 SSO_EMAIL = "sso.user@hatrek.test"
+
+
+def ha_today() -> dt.date:
+    """Today's date in Home Assistant's time zone."""
+    return dt.datetime.now(HA_TZ).date()
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):

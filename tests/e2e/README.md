@@ -102,7 +102,9 @@ certificate warning for `https://localhost:11411`.
 - creates Pocket ID user `ssouser` and OIDC client `hatrek-e2e-trek`, and signs in
   to TREK through SSO, which auto-registers TREK user `SsoUser`;
 - as that user, creates three trips: Lisbon (current, today -2 to +3, EUR), Japan
-  (in 40 days, JPY) and Rome (75 days ago). They have days, places, notes, an
+  (in 40 days, JPY) and Rome (75 days ago), with "today" taken in Home
+  Assistant's time zone (`Europe/Amsterdam`), not the host's, as the
+  integration counts days that way. They have days, places, notes, an
   accommodation, flights, restaurant and train bookings, an unscheduled event,
   budget items in EUR/USD/JPY, packing items (some checked), todos and the admin
   as a Lisbon member;

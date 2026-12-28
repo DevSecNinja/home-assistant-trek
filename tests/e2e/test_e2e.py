@@ -16,17 +16,18 @@ import datetime as dt
 import time
 import urllib.parse
 from typing import Any
-from zoneinfo import ZoneInfo
 
 import pytest
 import seed
 from e2elib import (
+    HA_TZ,
     OIDC_CLIENT_SECRET,
     POCKET_ID_STATIC_API_KEY,
     TREK_ADMIN_PASSWORD,
     TREK_URL,
     Client,
     check,
+    ha_today,
     load_state,
     save_state,
     trek_sso_login,
@@ -50,7 +51,7 @@ from hae2e import (
 
 pytestmark = pytest.mark.e2e
 
-TZ = ZoneInfo("Europe/Amsterdam")
+TZ = HA_TZ
 TREK_VERSION = "5.3.1"  # the image tag in compose.yaml
 CORE_KEYS = {
     "trip_status",
@@ -98,7 +99,7 @@ def state() -> dict[str, Any]:
     st = load_state()
     if not st.get("trips"):
         pytest.fail("tests/e2e/.state.json has no seeded trips; run seed.py first")
-    if st.get("seeded_on") != dt.date.today().isoformat():
+    if st.get("seeded_on") != ha_today().isoformat():
         pytest.fail(
             f"seed is from {st.get('seeded_on')}; run seed.py again"
             " (trip dates are relative to today)"
@@ -220,7 +221,7 @@ def assert_core_entities(
     specs: dict[str, dict[str, Any]],
     trek_v1: dict[str, Any],
 ) -> None:
-    today = dt.date.today()
+    today = ha_today()
     current, upcoming = specs["current"], specs["upcoming"]
     s = {key: ha.state(eid) for key, eid in entities.items()}
 
@@ -334,7 +335,7 @@ def assert_extra_entities(
 def assert_calendar(
     ha: HomeAssistant, entity_id: str, specs: dict[str, dict[str, Any]]
 ) -> None:
-    today = dt.date.today()
+    today = ha_today()
     start = dt.datetime.combine(
         today - dt.timedelta(days=120), dt.time(), TZ
     ).isoformat()
@@ -437,7 +438,7 @@ def oauth_round_trip(
 
 def test_ha_ready(ha: HomeAssistant) -> None:
     config = ha.get("/api/config").json()
-    assert config["time_zone"] == "Europe/Amsterdam"
+    assert config["time_zone"] == HA_TZ.key
     assert "my" not in config["components"], "`my` would change the OAuth redirect URI"
     handlers = ha.get("/api/config/config_entries/flow_handlers").json()
     assert "trek" in handlers

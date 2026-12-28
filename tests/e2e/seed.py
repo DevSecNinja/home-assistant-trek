@@ -17,8 +17,9 @@ Layout of the seeded world:
 * The admin is added as a second traveller on the current trip, and invites
   the SSO user to throwaway trips so that user has unread notifications.
 
-Trip dates are relative to the day of seeding. On a later day the trips are
-recreated automatically; pass ``--reset`` to force that.
+Trip dates are relative to the day of seeding in Home Assistant's time zone.
+On a later day the trips are recreated automatically; pass ``--reset`` to
+force that.
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ from e2elib import (
     TREK_URL,
     Client,
     check,
+    ha_today,
     load_state,
     pocket_id_admin,
     save_state,
@@ -819,7 +821,7 @@ def main() -> int:
     args = parser.parse_args()
 
     state = load_state()
-    today = dt.date.today()
+    today = ha_today()
     reset = args.reset or state.get("seeded_on") not in (None, today.isoformat())
     sessions = state.setdefault("sessions", {})
 
