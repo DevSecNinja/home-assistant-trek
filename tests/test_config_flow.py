@@ -968,6 +968,36 @@ async def test_client_credentials_missing_scopes(
 
 
 @pytest.mark.usefixtures("mock_discover")
+async def test_back_to_menu_clears_unique_id(
+    hass: HomeAssistant, transports: Transports
+) -> None:
+    """An API key entry does not keep the ID of a machine client left unused."""
+    transports.mcp.granted_scopes = frozenset({"trips:read", "atlas:read"})
+    result = await _start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "client_credentials"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"client_id": "machine", "client_secret": CLIENT_SECRET}
+    )
+    _missing(result, AuthKind.CLIENT_CREDENTIALS)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "scopes_change_credentials"}
+    )
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["step_id"] == "auth_method"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "api_key"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_API_KEY: API_KEY}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_AUTH_KIND] == "api_key"
+    assert result["result"].unique_id is None
+
+
+@pytest.mark.usefixtures("mock_discover")
 async def test_client_credentials_missing_required_scope(
     hass: HomeAssistant, transports: Transports
 ) -> None:

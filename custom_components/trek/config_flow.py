@@ -300,6 +300,9 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Let the user pick a credential type."""
+        # Credentials validated earlier in this flow but not used may have
+        # set the unique ID of another account.
+        await self.async_set_unique_id(None)
         return self.async_show_menu(
             step_id="auth_method",
             menu_options=["oauth", "api_key", "client_credentials"],
