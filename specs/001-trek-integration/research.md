@@ -2,7 +2,7 @@
 
 Evidence comes from static reading of `liketrek/trek` v5.3.1 and from probing
 a live TREK 5.3.1 + Pocket ID v3.5.0 stack. The raw findings and captured
-payloads are in `tests/e2e/README.md`
+payloads are in [`tests/e2e/README.md`](../../tests/e2e/README.md#findings-trek-531)
 and `tests/fixtures/trek/`.
 
 ## R1. Which TREK interface to read

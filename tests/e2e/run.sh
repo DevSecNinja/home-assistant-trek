@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# End-to-end suite: TREK + Pocket ID + Home Assistant (see README.md).
+#
+#   run.sh [up]   start the stack, seed it, run the e2e tests; the stack stays
+#                 up unless E2E_TEARDOWN=1
+#   run.sh test   run the e2e tests against a running, seeded stack
+#   run.sh reset-ha  restart Home Assistant from an empty config (new
+#                 onboarding, no entries); TREK and Pocket ID keep running
+#   run.sh demo   like reset-ha, then onboard HA, add the example dashboard
+#                 and print logins for trying it in a browser (see README.md)
+#   run.sh probe  re-record the TREK API fixtures (tests/fixtures/trek)
+#   run.sh down   stop everything and delete volumes, HA state and secrets
+#
+# Extra arguments after `up` or `test` go to pytest (e.g. `-k oauth -x`).
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd "${here}/../.." && pwd)"
+cd "${here}"
+
+run_tests() {
+    local pytest="${repo_root}/.venv/bin/pytest"
+    if [[ ! -x "${pytest}" ]]; then
+        echo "missing ${pytest}; run 'mise run install' first" >&2
+        return 1
+    fi
+    # The offline suite's addopts deselect e2e and block sockets, and its
+    # conftest/plugin start an in-process HA; none of that applies here.
+    (cd "${repo_root}" && "${pytest}" tests/e2e \
+        -o addopts= \
+        -m e2e \
+        -p no:cacheprovider \
+        -p no:homeassistant \
+        --confcutdir=tests/e2e \
+        --force-enable-socket \
+        --no-cov \
+        -v "$@")
+}
+
+clear_ha_config() {
+    find config -mindepth 1 -maxdepth 1 ! -name configuration.yaml -exec rm -rf {} +
+}
+
+teardown() {
+    docker compose down -v --remove-orphans
+    clear_ha_config
+    rm -rf .state.json .artifacts
+}
+
+command="${1:-up}"
+[[ $# -gt 0 ]] && shift
+
+case "${command}" in
+    up)
+        ./gen-certs.sh
+        docker compose up -d --wait
+        python3 seed.py
+        status=0
+        run_tests "$@" || status=$?
+        if [[ "${E2E_TEARDOWN:-0}" == "1" ]]; then
+            teardown
+        fi
+        exit "${status}"
+        ;;
+    test)
+        run_tests "$@"
+        ;;
+    reset-ha)
+        docker compose stop homeassistant
+        clear_ha_config
+        docker compose up -d --wait homeassistant
+        ;;
+    demo)
+        docker compose stop homeassistant
+        clear_ha_config
+        docker compose up -d --wait homeassistant
+        "${repo_root}/.venv/bin/python" demo.py "$@"
+        ;;
+    probe)
+        python3 probe.py "$@"
+        ;;
+    down)
+        teardown
+        ;;
+    *)
+        echo "usage: ${0} [up|test|reset-ha|demo|probe|down] [args]" >&2
+        exit 2
+        ;;
+esac

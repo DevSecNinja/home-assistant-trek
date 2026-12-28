@@ -2,7 +2,7 @@
 
 Used with API keys only. Captured from TREK 5.3.1; payload examples live in
 `tests/fixtures/trek/api_v1_*.json` and `error_*.json`, and the behaviour is
-described in `tests/e2e/README.md`.
+described in [`tests/e2e/README.md`](../../../tests/e2e/README.md#rest-api-apiv1).
 
 | Call                                                         | Purpose                              | Scope                                                                          |
 | ------------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------ |

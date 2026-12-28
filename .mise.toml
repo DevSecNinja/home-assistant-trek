@@ -47,6 +47,10 @@ run = [
 [tasks.typecheck]
 run = "uv run --locked mypy custom_components"
 
+[tasks.e2e]
+description = "Run the containerised end-to-end suite (Trek, Pocket ID, Home Assistant)"
+run = "bash tests/e2e/run.sh"
+
 [tasks.specify]
 run = "uvx --from specify-cli==1.5.1 specify"
 

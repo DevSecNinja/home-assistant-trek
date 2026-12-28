@@ -2,7 +2,7 @@
 
 Used with OAuth (browser or machine client). Payload examples:
 `tests/fixtures/trek/oauth_*.json`, `mcp_*.json`. Behaviour:
-`tests/e2e/README.md`.
+[`tests/e2e/README.md`](../../../tests/e2e/README.md#oauth-21-authorization-server).
 
 ## OAuth
 
