@@ -5,7 +5,9 @@ rules:
     status: exempt
     comment: The integration does not register service actions.
   appropriate-polling: done
-  brands: todo
+  brands:
+    status: done
+    comment: Brand images ship in the local brand/ folder (Home Assistant 2026.3+).
   common-modules: done
   config-flow-test-coverage: done
   config-flow: done
