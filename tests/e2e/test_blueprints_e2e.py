@@ -40,6 +40,7 @@ pytestmark = pytest.mark.e2e
 
 SOURCE = REPO_ROOT / "custom_components" / "trek" / "blueprints"
 BLUEPRINTS = sorted(path.name for path in SOURCE.glob("*.yaml"))
+FLIGHT_BLUEPRINTS = [name for name in BLUEPRINTS if name.startswith("flight_")]
 INSTALLED = HA_STORAGE.parent / "blueprints" / "automation" / "trek"
 PREFIX = "E2E blueprint"
 FLIGHT = f"{PREFIX} TP1351 AMS to LIS"
@@ -198,13 +199,13 @@ def trek_bookings(state: dict[str, Any], departure: dt.datetime) -> Iterator[Non
 
 @contextlib.contextmanager
 def automations(ha: HomeAssistant, inputs: dict[str, Any]) -> Iterator[list[str]]:
-    """One automation per blueprint, created through the automation editor API.
+    """One automation per flight blueprint, created through the automation editor API.
 
     The departure reminder gets ``LINK``; the others keep the empty default.
     """
     ids: list[str] = []
     try:
-        for name in BLUEPRINTS:
+        for name in FLIGHT_BLUEPRINTS:
             automation_id = f"trek_e2e_{name.removesuffix('.yaml')}"
             extra = {"link": LINK} if name == "flight_departure_reminder.yaml" else {}
             resp = ha.post(
@@ -255,7 +256,7 @@ def runs(ha: HomeAssistant, automation_id: str) -> list[str] | None:
 
 def test_blueprints_installed(ha: HomeAssistant, calendar: str) -> None:
     """Installed with the integration, and a deleted one is back after a restart."""
-    assert len(BLUEPRINTS) == 3, BLUEPRINTS
+    assert len(FLIGHT_BLUEPRINTS) == 3, BLUEPRINTS
     wait_for(
         lambda: all((INSTALLED / name).exists() for name in BLUEPRINTS),
         timeout=30,
@@ -321,7 +322,7 @@ def test_flight_reminders_notify_phone(
         with automations(ha, inputs) as ids:
             wait = (fire_at - dt.datetime.now(HA_TZ)).total_seconds() + 30
             received: dict[str, dict[str, Any]] = {}
-            for _ in BLUEPRINTS:
+            for _ in FLIGHT_BLUEPRINTS:
                 notification = channel.next(timeout=max(wait, 5))
                 assert notification is not None, f"got only {sorted(received)}"
                 arrived = dt.datetime.now(HA_TZ)
