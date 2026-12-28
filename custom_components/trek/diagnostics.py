@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.components.diagnostics import REDACTED, async_redact_data
 from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant
 
@@ -87,7 +87,8 @@ async def async_get_config_entry_diagnostics(
     coordinator = runtime.coordinator
     return {
         "entry": {
-            "title": entry.title,
+            # The title defaults to the account's username, often an e-mail address.
+            "title": REDACTED,
             "data": async_redact_data(dict(entry.data), TO_REDACT),
             "options": async_redact_data(dict(entry.options), TO_REDACT),
         },

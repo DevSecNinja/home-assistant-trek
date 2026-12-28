@@ -22,9 +22,12 @@ async def test_api_key_diagnostics(
     hass_client: ClientSessionGenerator,
     init_integration: MockConfigEntry,
 ) -> None:
-    """The API key is redacted and a summary of the data is included."""
+    """The API key and title are redacted and a summary of the data is included."""
+    hass.config_entries.async_update_entry(init_integration, title="me@example.org")
     result = await get_diagnostics_for_config_entry(hass, hass_client, init_integration)
     assert result["entry"]["data"]["api_key"] == "**REDACTED**"
+    assert result["entry"]["title"] == "**REDACTED**"
+    assert "me@example.org" not in json.dumps(result)
     assert result["client"] == {
         "auth_kind": "api_key",
         "server_version": "5.3.1",
