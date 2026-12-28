@@ -15,5 +15,7 @@ updates:
       interval: weekly
     # Zero disables version updates; Renovate owns those.
     open-pull-requests-limit: 0
+    cooldown:
+      default-days: 7
     allow:
       - dependency-type: production
