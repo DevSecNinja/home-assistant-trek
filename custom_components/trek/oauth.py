@@ -21,6 +21,7 @@ from homeassistant.exceptions import (
 )
 from homeassistant.helpers import config_entry_oauth2_flow
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util.hass_dict import HassKey
 from yarl import URL
 
 from .api import TrekAuthError, TrekConnectionError, TrekPermissionError
@@ -34,6 +35,8 @@ _LOGGER = logging.getLogger(__name__)
 TOKEN_EXPIRY_MARGIN = 60.0
 
 type TokenProvider = Callable[[], Awaitable[str]]
+
+REFRESH_LOCKS: HassKey[dict[str, asyncio.Lock]] = HassKey(f"{DOMAIN}_refresh_locks")
 
 
 def authorize_url_for(url: str) -> str:
@@ -200,20 +203,29 @@ def async_register_entry_implementation(
     return implementation
 
 
+def entry_refresh_lock(hass: HomeAssistant, entry_id: str) -> asyncio.Lock:
+    """Return the lock that serialises token refreshes of one config entry."""
+    return hass.data.setdefault(REFRESH_LOCKS, {}).setdefault(entry_id, asyncio.Lock())
+
+
 def oauth_session_token_provider(
     session: config_entry_oauth2_flow.OAuth2Session,
 ) -> TokenProvider:
     """Return a token provider backed by an entry's OAuth2 session.
 
-    ``OAuth2Session`` serialises refreshes with its own lock and writes the
-    rotated token to the config entry before releasing it. That matters
-    because TREK revokes the whole token family when an old refresh token is
-    reused after 30 seconds.
+    ``OAuth2Session`` writes the rotated token to the config entry, but its
+    lock only covers that one session. Every session of an entry therefore
+    refreshes under the entry's lock, so a second session (for example while
+    reconfiguring the address) reads the new token instead of reusing the old
+    refresh token. That matters because TREK revokes the whole token family
+    when an old refresh token is reused after 30 seconds.
     """
+    lock = entry_refresh_lock(session.hass, session.config_entry.entry_id)
 
     async def _async_get_token() -> str:
         try:
-            await session.async_ensure_token_valid()
+            async with lock:
+                await session.async_ensure_token_valid()
         except OAuth2TokenRequestReauthError as err:
             raise TrekAuthError("OAuth refresh token rejected") from err
         except (OAuth2TokenRequestError, ClientError, TimeoutError) as err:

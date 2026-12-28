@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 from http import HTTPStatus
+from typing import Any
 from unittest.mock import Mock, patch
 
 import pytest
@@ -43,6 +45,7 @@ from custom_components.trek.oauth import (
 from .common import URL, token_data
 
 TOKEN_URL = f"{URL}/oauth/token"
+NEW_URL = "https://travel.example.org"
 NEW_TOKEN = {
     "access_token": "trekoa_new",
     "refresh_token": "trekrf_new",
@@ -209,6 +212,32 @@ async def test_session_provider_fresh_token(
     session = config_entry_oauth2_flow.OAuth2Session(hass, entry, implementation)
     assert await oauth_session_token_provider(session)() == token_data()["access_token"]
     assert aioclient_mock.call_count == 0
+
+
+async def test_session_providers_share_entry_lock(hass: HomeAssistant) -> None:
+    """Two sessions of one entry refresh the token once, not in parallel."""
+    entry = _oauth_entry(hass, expires_at=time.time() - 10)
+    refreshed: list[str] = []
+
+    async def _refresh(token: dict[str, Any]) -> dict[str, Any]:
+        refreshed.append(token["refresh_token"])
+        await asyncio.sleep(0)
+        return {**NEW_TOKEN, "expires_at": time.time() + 3600}
+
+    providers = []
+    for token_url in (TOKEN_URL, f"{NEW_URL}/oauth/token"):
+        implementation = TrekOAuth2Implementation(
+            hass, "dcr-client-id", f"{URL}/oauth/authorize", token_url
+        )
+        implementation.async_refresh_token = _refresh  # type: ignore[method-assign]
+        session = config_entry_oauth2_flow.OAuth2Session(hass, entry, implementation)
+        providers.append(oauth_session_token_provider(session))
+
+    assert await asyncio.gather(*(provider() for provider in providers)) == [
+        "trekoa_new",
+        "trekoa_new",
+    ]
+    assert refreshed == [token_data()["refresh_token"]]
 
 
 @pytest.mark.parametrize(
