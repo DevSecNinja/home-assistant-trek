@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from datetime import date, datetime, time
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from aiohttp import ClientSession
@@ -28,6 +29,7 @@ from custom_components.trek.api import (
     TrekUnsupportedVersionError,
     Trip,
 )
+from custom_components.trek.api._parse import async_request
 from custom_components.trek.api.mcp_client import TrekMcpClient
 
 from .conftest import (
@@ -95,6 +97,23 @@ async def test_validate(
     assert [c["params"]["name"] for c in mcp_server.calls("tools/call")] == [
         "list_trips"
     ]
+
+
+async def test_validate_forwards_timeout(
+    session: ClientSession,
+    aioclient_mock: AiohttpClientMocker,
+    mcp_server: FakeMcpServer,
+) -> None:
+    aioclient_mock.get(f"{URL}/oauth/userinfo", **ok(load("oauth_userinfo")))
+    client = TrekMcpClient(session, URL, token_provider, AuthKind.OAUTH, timeout=3)
+
+    with patch(
+        "custom_components.trek.api.oauth.async_request", wraps=async_request
+    ) as request:
+        await client.async_validate()
+
+    request.assert_called_once()
+    assert request.call_args.kwargs["request_timeout"] == 3
 
 
 async def test_validate_unsupported_version(

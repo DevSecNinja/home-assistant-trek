@@ -101,6 +101,7 @@ class TrekMcpClient:
             self._session,
             self._base,
             await self._token_provider(),
+            request_timeout=self._timeout,
         )
         await self.async_get_trips()
         return account

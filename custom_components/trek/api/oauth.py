@@ -224,6 +224,8 @@ async def async_fetch_userinfo(
     session: aiohttp.ClientSession,
     url: str,
     access_token: str,
+    *,
+    request_timeout: float = TIMEOUT,
 ) -> TrekAccount:
     """Identify the account behind an OAuth access token.
 
@@ -237,7 +239,7 @@ async def async_fetch_userinfo(
             "Authorization": f"Bearer {access_token}",
             "Accept": "application/json",
         },
-        request_timeout=TIMEOUT,
+        request_timeout=request_timeout,
     )
     raise_for_transient(resp)
     if resp.status == 401:
