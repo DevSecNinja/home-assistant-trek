@@ -120,7 +120,7 @@ data `{reauth_reason: missing_scopes, missing_scopes: [...]}`, which opens the
 ## Geo location (trip map)
 
 Map points of the focus trip for Home Assistant's map card
-(`geo_location_sources: [trek]`), built in `custom_components/trek/geo_location.py`
+(`geo_location_sources` `trek` and `trek_transport`), built in `custom_components/trek/geo_location.py`
 from the snapshot without extra requests. Unlike the other entities they have
 **no unique ID and no device**, so they never reach the entity registry: they
 are added, updated and removed on every coordinator update, keyed by trip ID,
@@ -135,7 +135,10 @@ there is no focus trip or the entry unloads.
 | `transport`   | `transport`     | endpoint name | booking endpoints (MCP only; `client.supports_transport_points`), deduplicated by code or name and coordinates | by booking type (`flight` airplane, `train` train, `bus`, `car`, `ferry`/`cruise`), else `mdi:map-marker-path` |
 
 State: distance from the Home Assistant home location in km
-(`homeassistant.util.location.distance`). `source`: `trek`. Attributes: `account` (the device name, `TREK <username or host>`, which
+(`homeassistant.util.location.distance`). `source`: `trek_transport` for
+`transport`, `trek` for the other kinds, so the TREK dashboard's map card can
+show icons for both and set `focus: false` on transport (the home airport
+would otherwise zoom the map out to a continent). Attributes: `account` (the device name, `TREK <username or host>`, which
 tells accounts apart without a device), `kind` and, when known, `trip` (title), `day`, `date`, `time`, `end_time` (places;
 stays use `date`/`end_date` for the stay and `time`/`end_time` for check-in and
 check-out), `address`, `category` (place category, booking type for

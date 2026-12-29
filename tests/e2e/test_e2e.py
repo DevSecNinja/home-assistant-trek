@@ -439,14 +439,14 @@ def assert_calendar(
 
 
 def trip_map_points(ha: HomeAssistant, account: str) -> dict[str, dict[str, Any]]:
-    """The TREK geo_location states of one account by friendly name."""
+    """The TREK geo_location states (both sources) of one account by name."""
     resp = ha.get("/api/states")
     assert resp.ok, resp.text
     return {
         st["attributes"]["friendly_name"]: st
         for st in resp.json()
         if st["entity_id"].startswith("geo_location.")
-        and st["attributes"].get("source") == "trek"
+        and st["attributes"].get("source") in ("trek", "trek_transport")
         and st["attributes"].get("account") == account
     }
 
@@ -522,9 +522,14 @@ def assert_trip_map(
     assert stay["attributes"]["address"] == address, stay
     assert float(stay["state"]) >= 0, stay
     for st in points.values():
+        # Transport has its own source so the map card can leave it out of
+        # its zoom and keep the destination in focus.
         if st["attributes"]["kind"] == "transport":
+            assert st["attributes"]["source"] == "trek_transport", st
             assert st["attributes"]["icon"] == "mdi:airplane", st
             assert st["attributes"]["category"] == "flight", st
+        else:
+            assert st["attributes"]["source"] == "trek", st
     return points
 
 

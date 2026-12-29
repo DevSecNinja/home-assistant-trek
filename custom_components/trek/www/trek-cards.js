@@ -2023,7 +2023,14 @@ async function ta(e, t) {
 				type: "grid",
 				cards: [$(i.map, "mdi:map"), {
 					type: "map",
-					geo_location_sources: ["trek"],
+					geo_location_sources: [{
+						source: "trek",
+						label_mode: "icon"
+					}, {
+						source: "trek_transport",
+						label_mode: "icon",
+						focus: !1
+					}],
 					auto_fit: !0,
 					grid_options: { columns: "full" }
 				}]

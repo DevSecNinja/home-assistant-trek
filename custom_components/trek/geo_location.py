@@ -1,8 +1,10 @@
 """Map points of the current or next trip for Home Assistant's map card.
 
 One ``geo_location`` entity per itinerary place, stay and (over MCP) booking
-endpoint, all with ``source: trek`` so the built-in map card can show them
-with ``geo_location_sources: [trek]``. The entities have no unique ID: they
+endpoint. Places, stays and ideas have ``source: trek`` and booking endpoints
+``source: trek_transport``, so the built-in map card can show both through
+``geo_location_sources`` and keep far away airports out of its zoom with
+``focus: false``. The entities have no unique ID: they
 follow the trip and come and go with every coordinator update without
 leaving entries in the entity registry. They are built from data the
 coordinator already fetched; this adds no TREK requests.
@@ -30,6 +32,7 @@ from .entity import device_name
 PARALLEL_UPDATES = 0
 
 SOURCE: Final = "trek"
+SOURCE_TRANSPORT: Final = "trek_transport"
 
 KIND_PLACE: Final = "place"
 KIND_IDEA: Final = "idea"
@@ -213,7 +216,6 @@ class TrekMapPoint(GeolocationEvent):
 
     _attr_has_entity_name = True
     _attr_should_poll = False
-    _attr_source = SOURCE
     _attr_unit_of_measurement = UnitOfLength.KILOMETERS
 
     def __init__(
@@ -223,6 +225,7 @@ class TrekMapPoint(GeolocationEvent):
         self._coordinator = coordinator
         self._account = account
         self._point = point
+        self._attr_source = SOURCE_TRANSPORT if point.kind == KIND_TRANSPORT else SOURCE
         self._attr_translation_key = point.kind
         self._attr_translation_placeholders = dict(point.placeholders)
         self._attr_icon = point.icon

@@ -64,7 +64,8 @@ in [specs/002-trek-cards/contracts/card-v1.md](../specs/002-trek-cards/contracts
 ## Trip map
 
 The current trip, or else the next one, is on Home Assistant's own map card
-through `geo_location` entities with the source `trek`:
+through `geo_location` entities. Places, stays and ideas have the source
+`trek`; airports and stations have the source `trek_transport`:
 
 - every itinerary place that has coordinates, named "Day N: place";
 - every stay with coordinates;
@@ -84,9 +85,19 @@ trip title, day, date, times, address, category and `kind` (`place`, `idea`,
 ```yaml
 type: map
 geo_location_sources:
-  - trek
+  - source: trek
+    label_mode: icon
+  - source: trek_transport
+    label_mode: icon
+    focus: false
 auto_fit: true
 ```
+
+`label_mode: icon` shows each point's icon instead of an abbreviation of its
+name. `focus: false` keeps the airports out of the zoom, so the map fits the
+destination rather than the whole flight. Without it the departure airport
+at home zooms the map out to a whole continent. Leave the `trek_transport`
+source out to hide airports and stations altogether.
 
 The map card filters on the source only, so with several TREK accounts it
 shows the points of all of them, also in the per-account views of the TREK
@@ -173,7 +184,11 @@ views:
           - calendar.trek_ssouser_trips
       - type: map
         geo_location_sources:
-          - trek
+          - source: trek
+            label_mode: icon
+          - source: trek_transport
+            label_mode: icon
+            focus: false
         auto_fit: true
       - type: todo-list
         entity: todo.trek_ssouser_packing_list

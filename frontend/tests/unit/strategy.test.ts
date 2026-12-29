@@ -25,7 +25,10 @@ describe("dashboard strategy", () => {
     expect(view).toMatchObject({ icon: "mdi:bag-suitcase" });
     // The built-in map card shows the trip's geo_location entities.
     expect(view.sections[1]!.cards[1]).toMatchObject({
-      geo_location_sources: ["trek"],
+      geo_location_sources: [
+        { source: "trek", label_mode: "icon" },
+        { source: "trek_transport", label_mode: "icon", focus: false },
+      ],
     });
     // Section headings replace the packing and statistics card titles.
     expect(view.sections[2]!.cards[1]).toMatchObject({ title: "" });

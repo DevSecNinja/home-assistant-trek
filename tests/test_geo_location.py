@@ -144,11 +144,11 @@ def map_detail() -> TripDetail:
 
 
 def trek_states(hass: HomeAssistant) -> dict[str, State]:
-    """The TREK map points by friendly name."""
+    """The TREK map points of both sources by friendly name."""
     return {
         state.name: state
         for state in hass.states.async_all(Platform.GEO_LOCATION)
-        if state.attributes.get("source") == "trek"
+        if state.attributes.get("source") in ("trek", "trek_transport")
     }
 
 
@@ -267,9 +267,19 @@ async def test_transport_points(
         "Sintra": "mdi:train",
         "Cacilhas": "mdi:map-marker-path",
     }
+    assert {attrs["source"] for attrs in transport.values()} == {"trek_transport"}
+    assert {
+        state.attributes["source"]
+        for state in trek_states(hass).values()
+        if state.attributes["kind"] != "transport"
+    } == {"trek"}
     assert transport["Amsterdam (AMS)"]["code"] == "AMS"
     assert transport["Amsterdam (AMS)"]["category"] == "flight"
     assert "code" not in transport["Rossio"]
+
+    assert await hass.config_entries.async_unload(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert not trek_states(hass)
 
 
 @pytest.mark.parametrize("auth_kind", [AuthKind.OAUTH])
