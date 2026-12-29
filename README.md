@@ -104,6 +104,12 @@ From then on the entity has a state and the TREK cards and dashboard show it.
 TREK stores booking times without a time zone. They are interpreted in the
 Home Assistant time zone.
 
+In the calendar, a booking has the description `Type: <type>` (for example
+`Type: flight`) with `Status: <status>` on a second line when TREK knows it.
+The [blueprints](#automation-blueprints) rely on this format, and so can your
+own automations: a change to it is announced as a breaking change in the
+release notes.
+
 For dashboards, see [Cards and dashboard](#cards-and-dashboard).
 
 ### Automation example
@@ -122,6 +128,42 @@ automation:
         data:
           preset_mode: eco
 ```
+
+## Automation blueprints
+
+The integration comes with automation blueprints that send a notification to a
+phone with the Home Assistant Companion app before every flight in the TREK
+calendar. Connecting and return flights are included and cancelled flights are
+skipped.
+
+| Blueprint                                      | Default                                                                                            | Import                                                                                                                                                                                                                                                                                                              |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Flight departure reminder**                  | 3 hours before departure, for example to leave for the airport                                     | [![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDevSecNinja%2Fhome-assistant-trek%2Fblob%2Fmain%2Fcustom_components%2Ftrek%2Fblueprints%2Fflight_departure_reminder.yaml)      |
+| **Flight check-in reminder**                   | 24 hours before departure, when online check-in usually opens: check in and change your seat       | [![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDevSecNinja%2Fhome-assistant-trek%2Fblob%2Fmain%2Fcustom_components%2Ftrek%2Fblueprints%2Fflight_check_in_reminder.yaml)       |
+| **Seat selection reminder for status members** | 72 hours before departure, for frequent flyers whose status opens seat selection or check-in early | [![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDevSecNinja%2Fhome-assistant-trek%2Fblob%2Fmain%2Fcustom_components%2Ftrek%2Fblueprints%2Fflight_seat_selection_reminder.yaml) |
+
+When the automation integration is loaded, TREK copies these blueprints to
+`blueprints/automation/trek/` when you add the integration and at every start.
+It only adds missing files, so your edits are kept, and a blueprint you delete
+comes back on the next start. Automations that use it are reloaded then, so
+they work again without another restart. The import buttons add the same
+blueprint from GitHub instead.
+
+To use one, go to **Settings > Automations & scenes > Blueprints**, pick the
+blueprint and choose:
+
+- the TREK calendar and the phone to notify;
+- how long before departure to notify. Pick a time or type your own, for
+  example `-30:00:00` for an airline whose check-in opens 30 hours ahead;
+- optionally your own title and message, a link to open when you tap the
+  notification (such as the airline's check-in page) and extra actions.
+
+Title and message can use `{{ flight }}` (the booking title, such as
+`KL1691 AMS to LIS`), `{{ route }}`, `{{ departure }}` (time),
+`{{ departure_date }}` and `{{ hours_left }}`. Flights come from the
+current and the next trip, like the other booking entities. A flight is a TREK
+booking of type **Flight**; the reminder fires at the chosen time before its
+start time.
 
 ## Cards and dashboard
 
@@ -208,7 +250,9 @@ when the credentials stop working.
 2. Remove the integration in HACS (or delete `custom_components/trek`) and
    restart Home Assistant. Dashboards that use TREK cards or the TREK
    dashboard then show an error; delete them or their TREK cards.
-3. Optionally revoke access in TREK: delete the API key or OAuth machine
+3. Delete the TREK automations and the `blueprints/automation/trek` folder if
+   you don't want them anymore.
+4. Optionally revoke access in TREK: delete the API key or OAuth machine
    client, or revoke the Home Assistant OAuth session in TREK's settings.
 
 ## Development

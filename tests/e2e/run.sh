@@ -60,6 +60,13 @@ clear_ha_config() {
         /config -mindepth 1 -maxdepth 1 ! -name configuration.yaml -exec rm -rf {} +
 }
 
+# configuration.yaml includes automations.yaml, which the automation editor
+# writes; Home Assistant refuses to load the config while it is missing.
+ensure_automations_file() {
+    local dir="${1:-config}"
+    [[ -e "${dir}/automations.yaml" ]] || echo "[]" >"${dir}/automations.yaml"
+}
+
 teardown() {
     docker compose down -v --remove-orphans
     clear_ha_config
@@ -81,6 +88,7 @@ command="${1:-up}"
 case "${command}" in
 up)
     ./gen-certs.sh
+    ensure_automations_file
     docker compose up -d --wait
     python3 seed.py
     status=0
@@ -95,6 +103,7 @@ test)
     # registrations per hour per IP, kept in memory: restarting TREK
     # resets that limit so repeated runs don't fail on it. Pocket ID and
     # Home Assistant share TREK's network namespace, so they restart too.
+    ensure_automations_file
     docker compose restart trek
     docker compose restart pocket-id homeassistant
     docker compose up -d --wait
@@ -103,11 +112,13 @@ test)
 reset-ha)
     docker compose stop homeassistant
     clear_ha_config
+    ensure_automations_file
     docker compose up -d --wait homeassistant
     ;;
 demo)
     docker compose stop homeassistant
     clear_ha_config
+    ensure_automations_file
     docker compose up -d --wait homeassistant
     "${repo_root}/.venv/bin/python" demo.py "$@"
     ;;
@@ -121,6 +132,7 @@ down)
 cards-up)
     mkdir -p config-cards
     sed 's/18123/18124/g' config/configuration.yaml >config-cards/configuration.yaml
+    ensure_automations_file config-cards
     cards_compose up -d --wait homeassistant-cards
     cards_compose run --rm setup
     ;;

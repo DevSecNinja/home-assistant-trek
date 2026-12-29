@@ -1,0 +1,111 @@
+---
+blueprint:
+  name: TREK flight check-in reminder
+  description: >-
+    Notifies a phone when online check-in opens for each flight, to check in and change your seat.
+    Every flight in the TREK calendar counts, connecting and return flights
+    included; cancelled flights are skipped. Title and message can use
+    {{ flight }} (the booking title), {{ route }}, {{ departure }}
+    (time), {{ departure_date }} and {{ hours_left }}.
+  domain: automation
+  author: DevSecNinja
+  homeassistant:
+    min_version: 2026.10.0
+  source_url: https://github.com/DevSecNinja/home-assistant-trek/blob/main/custom_components/trek/blueprints/flight_check_in_reminder.yaml
+  input:
+    calendar:
+      name: TREK calendar
+      selector:
+        entity:
+          filter:
+            - integration: trek
+              domain: calendar
+    notify_device:
+      name: Phone
+      description: The device to notify, with the Home Assistant Companion app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    offset:
+      name: Check-in opens before departure
+      description: >-
+        Pick a time, or type one as -hours:minutes:seconds (before departure).
+      default: "-24:00:00"
+      selector:
+        select:
+          custom_value: true
+          options:
+            - label: 24 hours
+              value: "-24:00:00"
+            - label: 30 hours
+              value: "-30:00:00"
+            - label: 36 hours
+              value: "-36:00:00"
+            - label: 48 hours
+              value: "-48:00:00"
+    title:
+      name: Title
+      default: "Check in for {{ flight }}"
+      selector:
+        text:
+    message:
+      name: Message
+      default: >-
+        Online check-in is open. Departure {{ departure_date }} at {{ departure }}.
+        Check in and change your seat if you like.
+      selector:
+        text:
+          multiline: true
+    link:
+      name: Link (optional)
+      description: >-
+        A page to open when the notification is tapped, for example the
+        airline's check-in page.
+      default: ""
+      selector:
+        text:
+          type: url
+    extra_actions:
+      name: Extra actions (optional)
+      description: Run after the notification is sent.
+      default: []
+      selector:
+        action:
+
+mode: queued
+max: 10
+
+triggers:
+  - trigger: calendar
+    entity_id: !input calendar
+    event: start
+    offset: !input offset
+
+conditions:
+  - condition: template
+    value_template: >-
+      {% set lines = (trigger.calendar_event.description or '').splitlines() %}
+      {{ 'Type: flight' in lines and 'Status: cancelled' not in lines }}
+
+variables:
+  link: !input link
+  flight: "{{ trigger.calendar_event.summary }}"
+  route: "{{ trigger.calendar_event.location or '' }}"
+  departure: >-
+    {{ as_timestamp(trigger.calendar_event.start) | timestamp_custom('%H:%M') }}
+  departure_date: >-
+    {{ as_timestamp(trigger.calendar_event.start) | timestamp_custom('%a %-d %b') }}
+  hours_left: >-
+    {{ ((as_timestamp(trigger.calendar_event.start) - as_timestamp(now())) / 3600)
+    | round(0) | int }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: !input title
+    message: !input message
+    data: "{{ {'url': link, 'clickAction': link} if link else {} }}"
+  - alias: Extra actions
+    sequence: !input extra_actions
