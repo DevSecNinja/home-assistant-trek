@@ -283,6 +283,34 @@ async def test_transport_points(
 
 
 @pytest.mark.parametrize("auth_kind", [AuthKind.OAUTH])
+async def test_renamed_transport_point(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_create_client: FakeTrekClient,
+) -> None:
+    """A renamed endpoint keeps its entity (same code and place) but not its name."""
+    mock_create_client.details[6] = map_detail()
+    await setup(hass, mock_config_entry, mock_create_client)
+    entity_id = trek_states(hass)["Amsterdam (AMS)"].entity_id
+
+    detail = map_detail()
+    flight = detail.reservations[0]
+    mock_create_client.details[6] = replace(
+        detail,
+        reservations=(
+            replace(flight, endpoints=(replace(AMS, name="Schiphol (AMS)"), LIS)),
+            *detail.reservations[1:],
+        ),
+    )
+    await mock_config_entry.runtime_data.coordinator.async_refresh()
+    await hass.async_block_till_done()
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.attributes["friendly_name"] == "Schiphol (AMS)"
+    assert "Amsterdam (AMS)" not in trek_states(hass)
+
+
+@pytest.mark.parametrize("auth_kind", [AuthKind.OAUTH])
 async def test_no_transport_without_bookings_scope(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,

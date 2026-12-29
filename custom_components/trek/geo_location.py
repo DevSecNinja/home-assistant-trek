@@ -224,10 +224,19 @@ class TrekMapPoint(GeolocationEvent):
         """Show ``point``; the distance is set once the entity is added."""
         self._coordinator = coordinator
         self._account = account
+        self._set_point(point)
+
+    def _set_point(self, point: MapPoint) -> None:
+        # The key (kind, code or name, coordinates) stays the same, but the
+        # name, icon and details can change between refreshes.
         self._point = point
         self._attr_source = SOURCE_TRANSPORT if point.kind == KIND_TRANSPORT else SOURCE
         self._attr_translation_key = point.kind
         self._attr_translation_placeholders = dict(point.placeholders)
+        # Entity.name is a cached property that new placeholders don't
+        # invalidate; drop it like Home Assistant's _attr_ setters do so a
+        # renamed point gets its new friendly name.
+        self.__dict__.pop("name", None)
         self._attr_icon = point.icon
         self._attr_latitude = point.latitude
         self._attr_longitude = point.longitude
@@ -261,9 +270,8 @@ class TrekMapPoint(GeolocationEvent):
 
     @callback
     def async_update_point(self, point: MapPoint) -> None:
-        """Take the details of the same point after a refresh."""
-        self._point = point
-        self._attr_icon = point.icon
+        """Take the name and details of the same point after a refresh."""
+        self._set_point(point)
         if self.hass is not None:
             self._attr_distance = self._distance_km()
             self.async_write_ha_state()

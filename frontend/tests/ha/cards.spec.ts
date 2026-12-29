@@ -97,8 +97,48 @@ function number(value: string) {
 }
 
 async function settle(page: Page) {
-  // Let the bookings and to-do requests finish and icons render.
-  await page.waitForLoadState("networkidle");
+  // The map's tile requests can keep the network busy, so networkidle is a
+  // bounded, best-effort wait (tiles stay in the screenshots when they
+  // load); readiness comes from the rendered page.
+  await page
+    .waitForLoadState("networkidle", { timeout: 10_000 })
+    .catch(() => undefined);
+  // Every TREK card has rendered past its "Loading TREK…" message.
+  await page.waitForFunction(() => {
+    const cards: Element[] = [];
+    const walk = (root: ParentNode) => {
+      for (const el of root.querySelectorAll("*")) {
+        if (/^TREK-.+-CARD$/.test(el.tagName)) cards.push(el);
+        if (el.shadowRoot) walk(el.shadowRoot);
+      }
+    };
+    walk(document);
+    return (
+      cards.length > 0 &&
+      cards.every((card) => {
+        const root = card.shadowRoot;
+        if (!root?.querySelector("ha-card")) return false;
+        return ![...root.querySelectorAll("p.message ha-icon")].some(
+          (icon) =>
+            (icon as Element & { icon?: string }).icon === "mdi:timer-sand",
+        );
+      })
+    );
+  });
+  const map = page.locator("hui-map-card");
+  if (await map.count()) {
+    // The map engine (MapLibre, or the Leaflet fallback) is up and has
+    // drawn the trip's points.
+    await map
+      .locator(".maplibregl-canvas, .leaflet-container")
+      .first()
+      .waitFor({ state: "attached", timeout: 30_000 });
+    await map
+      .locator("ha-entity-marker")
+      .first()
+      .waitFor({ state: "attached", timeout: 30_000 });
+  }
+  // Let icons and the last to-do requests render.
   await page.waitForTimeout(1500);
 }
 
