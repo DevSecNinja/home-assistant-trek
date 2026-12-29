@@ -5,7 +5,7 @@ from __future__ import annotations
 import shutil
 from collections.abc import Generator
 from dataclasses import replace
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -33,17 +33,24 @@ from pytest_homeassistant_custom_component.common import (
     mock_platform,
 )
 
-from custom_components.trek.api import Reservation
+from custom_components.trek.api import Reservation, Trip, TripDetail
 from custom_components.trek.blueprint_installer import (
     BLUEPRINTS_SOURCE,
     async_install_blueprints,
 )
+from custom_components.trek.calendar import _detail_events
 from custom_components.trek.const import DOMAIN
 
 from .common import FakeTrekClient
 
 BLUEPRINTS = sorted(path.name for path in BLUEPRINTS_SOURCE.glob("*.yaml"))
 REPO_URL = "https://github.com/DevSecNinja/home-assistant-trek/blob/main/"
+CONTRACT_CHANGED = (
+    "The automation blueprints, and automations people wrote themselves, match "
+    "on this. If the change is intended, update custom_components/trek/blueprints/ "
+    "and the README, and mark the PR as breaking (feat!/fix!) with a "
+    "BREAKING CHANGE note on what to change, so it ends up in the release notes."
+)
 
 
 @pytest.fixture(autouse=True)
@@ -78,6 +85,36 @@ def test_blueprint_is_valid(name: str) -> None:
     assert blueprint.metadata["source_url"] == (
         f"{REPO_URL}custom_components/trek/blueprints/{name}"
     )
+
+
+def test_calendar_contract() -> None:
+    """The blueprints recognise bookings by the text of the calendar events."""
+    trip = Trip(
+        id=6,
+        title="Lisbon Winter Break",
+        description=None,
+        start_date=date(2026, 12, 29),
+        end_date=date(2027, 1, 2),
+        currency="EUR",
+        archived=False,
+    )
+    detail = TripDetail(
+        trip=trip,
+        reservations=(
+            _flight("KL1691 AMS to LIS", datetime(2026, 12, 29, 8, 40)),
+            _flight(
+                "HV5953 AMS to LIS",
+                datetime(2026, 12, 29, 9, 0),
+                id=91,
+                status="cancelled",
+            ),
+        ),
+    )
+
+    assert [(event.summary, event.description) for event in _detail_events(detail)] == [
+        ("KL1691 AMS to LIS", "Type: flight\nStatus: confirmed"),
+        ("HV5953 AMS to LIS", "Type: flight\nStatus: cancelled"),
+    ], CONTRACT_CHANGED
 
 
 async def test_install_adds_missing_blueprints(
@@ -280,6 +317,10 @@ async def test_flight_reminder_fires(
         freezer.tick(timedelta(minutes=5))
         async_fire_time_changed(hass)
         await hass.async_block_till_done()
+    # Before asserting: a calendar trigger left on fails the test on lingering timers.
+    await hass.services.async_call(
+        "automation", "turn_off", {"entity_id": "all"}, blocking=True
+    )
 
     assert sent == [
         {
@@ -288,6 +329,3 @@ async def test_flight_reminder_fires(
             "data": {"url": link, "clickAction": link},
         }
     ]
-    await hass.services.async_call(
-        "automation", "turn_off", {"entity_id": "all"}, blocking=True
-    )

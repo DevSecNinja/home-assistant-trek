@@ -104,6 +104,12 @@ From then on the entity has a state and the TREK cards and dashboard show it.
 TREK stores booking times without a time zone. They are interpreted in the
 Home Assistant time zone.
 
+In the calendar, a booking has the description `Type: <type>` (for example
+`Type: flight`) with `Status: <status>` on a second line when TREK knows it.
+The [blueprints](#automation-blueprints) rely on this format, and so can your
+own automations: a change to it is announced as a breaking change in the
+release notes.
+
 For dashboards, see [Cards and dashboard](#cards-and-dashboard).
 
 ### Automation example
