@@ -552,6 +552,7 @@ var an = {
 	nextTrip: "Next trip",
 	noTrip: "No trips planned",
 	noTripHint: "Plan your next adventure in TREK.",
+	sinceLastTrip: (e, t) => e === 1 ? `1 day since ${t}` : `${e} days since ${t}`,
 	today: "Today",
 	tomorrow: "Tomorrow",
 	inDays: (e) => `In ${e} days`,
@@ -630,6 +631,7 @@ var an = {
 	nextTrip: "Volgende reis",
 	noTrip: "Geen reizen gepland",
 	noTripHint: "Plan je volgende avontuur in TREK.",
+	sinceLastTrip: (e, t) => e === 1 ? `1 dag sinds ${t}` : `${e} dagen sinds ${t}`,
 	today: "Vandaag",
 	tomorrow: "Morgen",
 	inDays: (e) => `Over ${e} dagen`,
@@ -902,32 +904,7 @@ function ir(e, t) {
 		return n.localeCompare(a) || i - o;
 	});
 }
-var ar = /* @__PURE__ */ new Set([
-	"trip_status",
-	"travelling",
-	"current_trip",
-	"current_trip_day",
-	"next_trip",
-	"days_until_next_trip",
-	"trip_departure",
-	"trip_return",
-	"next_reservation",
-	"next_reservation_start",
-	"total_trips",
-	"countries_visited",
-	"cities_visited",
-	"places_visited",
-	"days_travelled",
-	"distance_travelled",
-	"bucket_list",
-	"trip_budget",
-	"packing_progress",
-	"open_todos",
-	"unread_notifications",
-	"trips",
-	"packing",
-	"todos"
-]);
+var ar = new Set(/* @__PURE__ */ "trip_status.travelling.current_trip.current_trip_day.next_trip.days_until_next_trip.last_trip.days_since_last_trip.trip_departure.trip_return.next_reservation.next_reservation_start.total_trips.countries_visited.cities_visited.places_visited.days_travelled.distance_travelled.bucket_list.trip_budget.packing_progress.open_todos.unread_notifications.trips.packing.todos".split("."));
 function or(e, t, n) {
 	let r = t ? e.devices?.[t] : void 0;
 	return r?.name_by_user || r?.name || n;
@@ -1711,7 +1688,10 @@ oi = 6e4, si = class extends Q {
 				let n = W(e, t, "current_trip_day");
 				a.day = K(n), a.daysTotal = J(n?.attributes.days_total), a.day !== void 0 && a.daysTotal && (a.progress = Math.min(1, Math.max(0, a.day / a.daysTotal)));
 			} else G(i) !== void 0 && (a.mode = "upcoming", a.name = G(i), a.start = q(i.attributes.start_date), a.end = q(i.attributes.end_date), a.entityId = i.entity_id, a.daysUntil = K(W(e, t, "days_until_next_trip")));
-			if (a.mode === "none") return a;
+			if (a.mode === "none") {
+				let n = G(W(e, t, "last_trip")), r = K(W(e, t, "days_since_last_trip"));
+				return n !== void 0 && r !== void 0 && (a.lastTrip = n, a.daysSince = r), a;
+			}
 			a.departure = G(W(e, t, "trip_departure")), a.return = G(W(e, t, "trip_return"));
 			let o = W(e, t, "trip_budget"), s = K(o);
 			s !== void 0 && (a.budget = {
@@ -1732,6 +1712,9 @@ oi = 6e4, si = class extends Q {
 		if (r.mode === "none") return T`<div class="hero">
         <span class="eyebrow">${n.tripTitle}</span>
         <p class="name">${n.noTrip}</p>
+        ${r.lastTrip !== void 0 && r.daysSince !== void 0 ? T`<span class="muted"
+                >${n.sinceLastTrip(r.daysSince, r.lastTrip)}</span
+              >` : D}
         <span class="muted">${n.noTripHint}</span>
       </div>`;
 		let i = function(e, t, n) {

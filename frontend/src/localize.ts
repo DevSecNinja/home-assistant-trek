@@ -15,6 +15,8 @@ const en = {
   nextTrip: "Next trip",
   noTrip: "No trips planned",
   noTripHint: "Plan your next adventure in TREK.",
+  sinceLastTrip: (n: number, trip: string) =>
+    n === 1 ? `1 day since ${trip}` : `${n} days since ${trip}`,
   today: "Today",
   tomorrow: "Tomorrow",
   inDays: (n: number) => `In ${n} days`,
@@ -110,6 +112,8 @@ const nl: Strings = {
   nextTrip: "Volgende reis",
   noTrip: "Geen reizen gepland",
   noTripHint: "Plan je volgende avontuur in TREK.",
+  sinceLastTrip: (n: number, trip: string) =>
+    n === 1 ? `1 dag sinds ${trip}` : `${n} dagen sinds ${trip}`,
   today: "Vandaag",
   tomorrow: "Morgen",
   inDays: (n: number) => `Over ${n} dagen`,

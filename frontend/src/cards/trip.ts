@@ -130,6 +130,13 @@ export class TrekTripCard extends TrekCard {
       return html`<div class="hero">
         <span class="eyebrow">${s.tripTitle}</span>
         <p class="name">${s.noTrip}</p>
+        ${
+          view.lastTrip !== undefined && view.daysSince !== undefined
+            ? html`<span class="muted"
+                >${s.sinceLastTrip(view.daysSince, view.lastTrip)}</span
+              >`
+            : nothing
+        }
         <span class="muted">${s.noTripHint}</span>
       </div>`;
     }

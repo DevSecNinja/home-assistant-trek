@@ -7,6 +7,7 @@ from dataclasses import replace
 from unittest.mock import patch
 
 import pytest
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.sensor import ATTR_STATE_CLASS
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
@@ -19,6 +20,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
+    async_fire_time_changed,
     snapshot_platform,
 )
 from syrupy.assertion import SnapshotAssertion
@@ -391,6 +393,61 @@ async def test_no_trips(
     assert _state(hass, entry, "total_trips").state == "3"
 
 
+async def test_last_trip(
+    hass: HomeAssistant, init_integration: MockConfigEntry
+) -> None:
+    """The most recently ended trip is shown with the days since its end."""
+    last = _state(hass, init_integration, "last_trip")
+    assert last.state == "Iceland Ring Road"
+    assert last.attributes == last.attributes | {
+        "trip_id": 8,
+        "start_date": "2026-06-01",
+        "end_date": "2026-06-10",
+        "currency": "ISK",
+    }
+    days = _state(hass, init_integration, "days_since_last_trip")
+    assert days.state == "201"
+    assert days.attributes[ATTR_UNIT_OF_MEASUREMENT] == "d"
+
+
+async def test_without_last_trip(
+    hass: HomeAssistant, fake_client: FakeTrekClient, init_integration: MockConfigEntry
+) -> None:
+    """Without an ended trip both last-trip sensors are unknown."""
+    fake_client.trips = [CURRENT, UPCOMING]
+    await _refresh(hass, init_integration)
+    last = _state(hass, init_integration, "last_trip")
+    assert last.state == STATE_UNKNOWN
+    assert "trip_id" not in last.attributes
+    assert _state(hass, init_integration, "days_since_last_trip").state == (
+        STATE_UNKNOWN
+    )
+
+
+@pytest.mark.usefixtures("mock_create_client")
+async def test_days_since_last_trip_at_midnight(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """The day counter moves on right after local midnight, without polling."""
+    mock_config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(mock_config_entry, pref_disable_polling=True)
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert _state(hass, mock_config_entry, "days_since_last_trip").state == "201"
+
+    freezer.move_to("2026-12-28 22:59:00+00:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert _state(hass, mock_config_entry, "days_since_last_trip").state == "201"
+
+    freezer.move_to("2026-12-28 23:00:02+00:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert _state(hass, mock_config_entry, "days_since_last_trip").state == "202"
+
+
 async def test_trip_without_start_date(
     hass: HomeAssistant, fake_client: FakeTrekClient, init_integration: MockConfigEntry
 ) -> None:
@@ -405,6 +462,7 @@ async def test_trip_without_start_date(
             upcoming=replace(
                 snapshot.upcoming, trip=replace(UPCOMING, start_date=None)
             ),
+            last=replace(PAST, end_date=None),
             status=TripStatus.TRAVELLING,
         )
     )
@@ -415,6 +473,9 @@ async def test_trip_without_start_date(
         not in _state(hass, init_integration, "current_trip_day").attributes
     )
     assert _state(hass, init_integration, "days_until_next_trip").state == STATE_UNKNOWN
+    assert _state(hass, init_integration, "days_since_last_trip").state == (
+        STATE_UNKNOWN
+    )
     current = _state(hass, init_integration, "current_trip")
     assert current.attributes["start_date"] is None
 

@@ -265,6 +265,26 @@
       "days_until_next_trip": {
         "name": "Dagen tot volgende reis"
       },
+      "last_trip": {
+        "name": "Vorige reis",
+        "state_attributes": {
+          "trip_id": {
+            "name": "Reis-ID"
+          },
+          "start_date": {
+            "name": "Startdatum"
+          },
+          "end_date": {
+            "name": "Einddatum"
+          },
+          "currency": {
+            "name": "Valuta"
+          }
+        }
+      },
+      "days_since_last_trip": {
+        "name": "Dagen sinds vorige reis"
+      },
       "trip_departure": {
         "name": "Vertrek",
         "state_attributes": {

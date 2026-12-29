@@ -32,7 +32,9 @@ Unknown fields are ignored. Missing optional fields map to `None`.
   otherwise. Trips without dates are never current/upcoming. Archived trips are
   dropped unless the `include_archived` option is on.
 - **Current**: among current trips, the latest `start_date` (ties: highest id).
-  **Upcoming**: earliest `start_date` (ties: lowest id).
+  **Upcoming**: earliest `start_date` (ties: lowest id). **Last**: among
+  trips with `end_date < today`, the latest `end_date` (ties: latest
+  `start_date`, then highest id); trip list data only, no details.
 - **Status**: `travelling` if current, `upcoming` if only upcoming, else `none`.
 - **Departure / return**: see the `TrekSnapshot` docstring.
 - **Next reservation**: smallest aware start ≥ `fetched_at` among the timed

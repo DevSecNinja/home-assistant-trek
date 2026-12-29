@@ -103,6 +103,9 @@ export interface TripView {
   /** 0 to 1 when travelling. */
   progress?: number;
   daysUntil?: number;
+  /** Most recently ended trip, only without a current or next trip. */
+  lastTrip?: string;
+  daysSince?: number;
   departure?: string;
   return?: string;
   budget?: { amount: number; currency?: string };
@@ -139,7 +142,15 @@ export function tripView(
     view.entityId = next!.entity_id;
     view.daysUntil = numberOf(entityFor(hass, account, "days_until_next_trip"));
   }
-  if (view.mode === "none") return view;
+  if (view.mode === "none") {
+    const last = stateOf(entityFor(hass, account, "last_trip"));
+    const since = numberOf(entityFor(hass, account, "days_since_last_trip"));
+    if (last !== undefined && since !== undefined) {
+      view.lastTrip = last;
+      view.daysSince = since;
+    }
+    return view;
+  }
 
   view.departure = stateOf(entityFor(hass, account, "trip_departure"));
   view.return = stateOf(entityFor(hass, account, "trip_return"));

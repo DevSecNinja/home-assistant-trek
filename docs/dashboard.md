@@ -31,12 +31,12 @@ card has a visual editor. With one TREK account the card finds it by itself;
 with more, pick the account in the editor (stored as `device`). Cards find
 their entities through the device, so renaming entities does not break them.
 
-| Card                        | Shows                                                                                                 | Options                                         |
-| --------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `custom:trek-trip-card`     | The current trip with "Day X of Y", or the next trip with a countdown; dates, budget and next booking | `device`, `title`                               |
-| `custom:trek-bookings-card` | Upcoming bookings from the trips calendar, per day, with type icons                                   | `device`, `title`, `days` (14), `max_items` (8) |
-| `custom:trek-stats-card`    | Countries, cities\*, places\*, days, distance, trips and bucket list; tap for details                 | `device`, `title`                               |
-| `custom:trek-packing-card`  | Packing and to-do progress with the open items; OAuth entries only                                    | `device`, `title`, `max_items` (5)              |
+| Card                        | Shows                                                                                                                                               | Options                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `custom:trek-trip-card`     | The current trip with "Day X of Y", or the next trip with a countdown; dates, budget and next booking. Without either, the days since the last trip | `device`, `title`                               |
+| `custom:trek-bookings-card` | Upcoming bookings from the trips calendar, per day, with type icons                                                                                 | `device`, `title`, `days` (14), `max_items` (8) |
+| `custom:trek-stats-card`    | Countries, cities\*, places\*, days, distance, trips and bucket list; tap for details                                                               | `device`, `title`                               |
+| `custom:trek-packing-card`  | Packing and to-do progress with the open items; OAuth entries only                                                                                  | `device`, `title`, `max_items` (5)              |
 
 `title: ""` hides a card's header; in the visual editor, delete the title text.
 Entries that use an API key have no packing list or to-dos; the packing card
@@ -119,6 +119,8 @@ views:
             - entity: sensor.trek_ssouser_departure
               format: datetime
             - entity: sensor.trek_ssouser_next_booking
+            - entity: sensor.trek_ssouser_last_trip
+            - entity: sensor.trek_ssouser_days_since_last_trip
       - type: grid
         columns: 2
         square: false

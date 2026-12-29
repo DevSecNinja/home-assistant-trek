@@ -53,6 +53,12 @@ describe("tripView", () => {
 
   it("reports no trip, and tolerates missing day totals and booking types", async () => {
     const { hass, account } = await setup({ trip: "none" });
+    expect(tripView(hass, account)).toEqual({
+      mode: "none",
+      lastTrip: "Spring in Rome",
+      daysSince: 40,
+    });
+    hass.states["sensor.trek_admin_days_since_last_trip"]!.state = "unknown";
     expect(tripView(hass, account)).toEqual({ mode: "none" });
     const current = await setup();
     const day = current.hass.states["sensor.trek_admin_current_trip_day"]!;

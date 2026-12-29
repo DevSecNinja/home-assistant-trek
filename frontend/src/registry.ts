@@ -8,6 +8,8 @@ export const ENTITY_KEYS = [
   "current_trip_day",
   "next_trip",
   "days_until_next_trip",
+  "last_trip",
+  "days_since_last_trip",
   "trip_departure",
   "trip_return",
   "next_reservation",
