@@ -641,8 +641,11 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'currency': 'JPY',
+      'departure': '2027-03-20T14:30:00+01:00',
       'end_date': '2027-03-30',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'TREK sso-user Next trip',
+      'packing_packed': None,
+      'packing_total': None,
       'start_date': '2027-03-20',
       'trip_id': 7,
     }),
@@ -1516,8 +1519,11 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'currency': 'JPY',
+      'departure': '2027-03-20T14:30:00+01:00',
       'end_date': '2027-03-30',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'TREK sso-user Next trip',
+      'packing_packed': 0,
+      'packing_total': 0,
       'start_date': '2027-03-20',
       'trip_id': 7,
     }),
@@ -2613,8 +2619,11 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'currency': 'JPY',
+      'departure': '2027-03-20T14:30:00+01:00',
       'end_date': '2027-03-30',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'TREK sso-user Next trip',
+      'packing_packed': 0,
+      'packing_total': 0,
       'start_date': '2027-03-20',
       'trip_id': 7,
     }),

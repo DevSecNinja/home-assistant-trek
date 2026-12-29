@@ -2,45 +2,27 @@
 blueprint:
   name: TREK packing reminder
   description: >-
-    Notifies a phone in the evening before a trip departs, with the number of
-    packing items that are still unchecked. Nothing is sent on days when no
-    trip departs the next day, or while you are still on a trip. Title and
-    message can use {{ trip }} (the trip title), {{ departure }} (time,
-    empty when TREK knows no departure time), {{ departure_date }},
-    {{ open_items }} and {{ packing }} (a sentence about the packing list,
-    empty without one).
+    Notifies a phone in the evening before the next trip departs, with the
+    number of packing items that are still unchecked. This also works while
+    you are still on another trip. Nothing is sent on days when no trip
+    departs the next day. Title and message can use {{ trip }} (the trip
+    title), {{ departure }} (time, empty when TREK knows no departure time),
+    {{ departure_date }}, {{ open_items }} and {{ packing }} (a sentence
+    about the packing list, empty when TREK doesn't share it).
   domain: automation
   author: DevSecNinja
   homeassistant:
     min_version: 2026.10.0
   source_url: https://github.com/DevSecNinja/home-assistant-trek/blob/main/custom_components/trek/blueprints/packing_reminder.yaml
   input:
-    departure:
-      name: TREK trip departure
-      description: The trip departure sensor.
-      selector:
-        entity:
-          filter:
-            - integration: trek
-              domain: sensor
-              device_class: timestamp
     next_trip:
       name: TREK next trip
-      description: The next trip sensor, for the trip title.
+      description: The next trip sensor.
       selector:
         entity:
           filter:
             - integration: trek
               domain: sensor
-    packing_list:
-      name: TREK packing list (optional)
-      description: The packing list, to count the unchecked items.
-      default: ""
-      selector:
-        entity:
-          filter:
-            - integration: trek
-              domain: todo
     notify_device:
       name: Phone
       description: The device to notify, with the Home Assistant Companion app.
@@ -88,32 +70,31 @@ triggers:
     at: !input time
 
 variables:
-  departure_entity: !input departure
   next_trip_entity: !input next_trip
-  packing_entity: !input packing_list
   link: !input link
-  departs: "{{ as_timestamp(states(departure_entity), none) }}"
   trip: "{{ states(next_trip_entity) if has_value(next_trip_entity) else 'Your trip' }}"
+  starts: "{{ state_attr(next_trip_entity, 'start_date') or '' }}"
+  departs: "{{ as_timestamp(state_attr(next_trip_entity, 'departure'), none) }}"
   departure: >-
     {% set time = departs | timestamp_custom('%H:%M') if departs else '' %}
     {{ '' if time == '00:00' else time }}
   departure_date: >-
-    {{ departs | timestamp_custom('%a %-d %b') if departs else '' }}
-  open_items: >-
-    {{ states(packing_entity) | int(0) if packing_entity else 0 }}
+    {{ strptime(starts, '%Y-%m-%d').strftime('%a %-d %b') if starts else '' }}
+  packed: "{{ state_attr(next_trip_entity, 'packing_packed') }}"
+  total: "{{ state_attr(next_trip_entity, 'packing_total') }}"
+  open_items: "{{ total - packed if total is number and packed is number else 0 }}"
   packing: >-
-    {% if not packing_entity or states(packing_entity) | int(none) is none %}
+    {% if total is not number or total == 0 %}
     {% elif open_items == 0 %}Everything is packed.
     {% elif open_items == 1 %}1 packing item is still unchecked.
     {% else %}{{ open_items }} packing items are still unchecked.
     {% endif %}
 
 conditions:
-  - alias: A trip departs tomorrow
+  - alias: The next trip starts tomorrow
     condition: template
     value_template: >-
-      {{ departs is number and (departs | timestamp_custom('%Y-%m-%d'))
-      == (now() + timedelta(days=1)).strftime('%Y-%m-%d') }}
+      {{ starts == (now() + timedelta(days=1)).strftime('%Y-%m-%d') }}
 
 actions:
   - domain: mobile_app

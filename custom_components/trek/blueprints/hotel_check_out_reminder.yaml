@@ -3,10 +3,10 @@ blueprint:
   name: TREK hotel check-out reminder
   description: >-
     Notifies a phone a set time before you check out of a hotel or other stay
-    in the TREK calendar. Only stays with a check-out time count; a check-out
-    without a time is an all-day event and is skipped. Title and message can
-    use {{ hotel }} (the stay name), {{ address }}, {{ check_out }} (time)
-    and {{ check_out_date }}.
+    in the TREK calendar. When TREK has no check-out time for a stay, it can
+    remind you the day before to check your booking instead. Title and
+    message can use {{ hotel }} (the stay name), {{ address }},
+    {{ check_out }} (time, empty without one) and {{ check_out_date }}.
   domain: automation
   author: DevSecNinja
   homeassistant:
@@ -62,6 +62,50 @@ blueprint:
       selector:
         text:
           type: url
+    no_time:
+      name: Check-outs without a time
+      icon: mdi:clock-alert-outline
+      collapsed: true
+      input:
+        remind_without_time:
+          name: Remind when the check-out time is unknown
+          description: >-
+            TREK has no check-out time for the stay. Notify once at the time
+            below, so you can look it up in your booking.
+          default: true
+          selector:
+            boolean:
+        no_time_offset:
+          name: When to remind
+          description: >-
+            Pick a time, or type one as hours:minutes:seconds from midnight
+            of the check-out day (negative is the day before).
+          default: "-05:00:00"
+          selector:
+            select:
+              custom_value: true
+              options:
+                - label: 18:00 the day before
+                  value: "-06:00:00"
+                - label: 19:00 the day before
+                  value: "-05:00:00"
+                - label: 20:00 the day before
+                  value: "-04:00:00"
+                - label: 08:00 on the day
+                  value: "08:00:00"
+        no_time_title:
+          name: Title
+          default: "Check-out on {{ check_out_date }}"
+          selector:
+            text:
+        no_time_message:
+          name: Message
+          default: >-
+            Check out of {{ hotel }} on {{ check_out_date }}. TREK has no
+            check-out time for this stay, so check your booking.
+          selector:
+            text:
+              multiline: true
     extra_actions:
       name: Extra actions (optional)
       description: Run after the notification is sent.
@@ -74,32 +118,53 @@ max: 10
 
 triggers:
   - trigger: calendar
+    id: timed
     entity_id: !input calendar
     event: start
     offset: !input offset
-
-conditions:
-  - condition: template
-    value_template: >-
-      {{ trigger.calendar_event.summary.startswith('Check-out: ')
-      and not trigger.calendar_event.description
-      and not trigger.calendar_event.all_day }}
+  - trigger: calendar
+    id: no_time
+    entity_id: !input calendar
+    event: start
+    offset: !input no_time_offset
 
 variables:
   link: !input link
+  remind_without_time: !input remind_without_time
   hotel: "{{ trigger.calendar_event.summary[11:] }}"
   address: "{{ trigger.calendar_event.location or '' }}"
   check_out: >-
-    {{ as_timestamp(trigger.calendar_event.start) | timestamp_custom('%H:%M') }}
+    {{ '' if trigger.calendar_event.all_day else
+    as_timestamp(trigger.calendar_event.start) | timestamp_custom('%H:%M') }}
   check_out_date: >-
-    {{ as_timestamp(trigger.calendar_event.start) | timestamp_custom('%a %-d %b') }}
+    {{ strptime(trigger.calendar_event.start[:10], '%Y-%m-%d').strftime('%a %-d %b') }}
+
+conditions:
+  - alias: A check-out, with a time or reminded without one
+    condition: template
+    value_template: >-
+      {% set event = trigger.calendar_event %}
+      {{ event.summary.startswith('Check-out: ') and not event.description
+      and (not event.all_day if trigger.id == 'timed'
+      else event.all_day and remind_without_time) }}
 
 actions:
-  - domain: mobile_app
-    type: notify
-    device_id: !input notify_device
-    title: !input title
-    message: !input message
-    data: "{{ {'url': link, 'clickAction': link} if link else {} }}"
+  - if:
+      - condition: trigger
+        id: timed
+    then:
+      - domain: mobile_app
+        type: notify
+        device_id: !input notify_device
+        title: !input title
+        message: !input message
+        data: "{{ {'url': link, 'clickAction': link} if link else {} }}"
+    else:
+      - domain: mobile_app
+        type: notify
+        device_id: !input notify_device
+        title: !input no_time_title
+        message: !input no_time_message
+        data: "{{ {'url': link, 'clickAction': link} if link else {} }}"
   - alias: Extra actions
     sequence: !input extra_actions

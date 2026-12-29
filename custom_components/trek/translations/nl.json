@@ -250,6 +250,15 @@
           },
           "currency": {
             "name": "Valuta"
+          },
+          "departure": {
+            "name": "Vertrek"
+          },
+          "packing_packed": {
+            "name": "Ingepakte items"
+          },
+          "packing_total": {
+            "name": "Items op de paklijst"
           }
         }
       },

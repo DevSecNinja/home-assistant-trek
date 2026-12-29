@@ -195,6 +195,9 @@ def build_snapshot(
         granted_scopes=granted_scopes,
         missing_scopes=tuple(missing_scopes),
         blocked_features=frozenset(blocked_features),
+        next_departure=(
+            departure_and_return(upcoming, tz)[0] if upcoming is not None else None
+        ),
     )
 
 

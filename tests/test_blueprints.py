@@ -59,6 +59,8 @@ CONTRACT_CHANGED = (
     "BREAKING CHANGE note on what to change, so it ends up in the release notes."
 )
 LINK = "https://example.com/check-in"
+TODAY = date(2026, 12, 28)
+TOMORROW = date(2026, 12, 29)
 
 
 @pytest.fixture
@@ -123,12 +125,71 @@ def test_calendar_contract() -> None:
                 status="cancelled",
             ),
         ),
+        accommodations=(
+            Accommodation(
+                name="Hotel Avenida",
+                address=None,
+                start_date=date(2026, 12, 29),
+                end_date=date(2026, 12, 31),
+                check_in=time(15, 0),
+                check_out=time(11, 0),
+            ),
+            Accommodation(
+                name="Pousada Porto",
+                address=None,
+                start_date=date(2026, 12, 31),
+                end_date=date(2027, 1, 2),
+                check_in=None,
+                check_out=None,
+            ),
+        ),
     )
 
-    assert [(event.summary, event.description) for event in _detail_events(detail)] == [
-        ("KL1691 AMS to LIS", "Type: flight\nStatus: confirmed"),
-        ("HV5953 AMS to LIS", "Type: flight\nStatus: cancelled"),
+    assert [
+        (event.summary, event.description, event.all_day)
+        for event in _detail_events(detail)
+    ] == [
+        ("KL1691 AMS to LIS", "Type: flight\nStatus: confirmed", False),
+        ("HV5953 AMS to LIS", "Type: flight\nStatus: cancelled", False),
+        ("Check-in: Hotel Avenida", None, False),
+        ("Check-out: Hotel Avenida", None, False),
+        ("Check-in: Pousada Porto", None, True),
+        ("Check-out: Pousada Porto", None, True),
     ], CONTRACT_CHANGED
+
+
+@pytest.mark.parametrize("auth_kind", [AuthKind.OAUTH])
+@pytest.mark.parametrize("platforms", [[Platform.SENSOR]])
+async def test_next_trip_contract(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_create_client: FakeTrekClient,
+) -> None:
+    """The packing reminder reads the next trip from these attributes."""
+    _next_trip_tomorrow(
+        mock_create_client,
+        (_flight("KL1691 AMS to LIS", datetime(2026, 12, 29, 8, 40)),),
+        1,
+    )
+    await _setup(hass, mock_config_entry)
+
+    state = hass.states.get(
+        _entity_id(hass, mock_config_entry, Platform.SENSOR, "next_trip")
+    )
+    assert state is not None
+    attributes = {
+        key: state.attributes.get(key)
+        for key in ("start_date", "departure", "packing_packed", "packing_total")
+    }
+    assert (state.state, attributes) == (
+        "Tokyo Spring",
+        {
+            "start_date": "2026-12-29",
+            "departure": dt_util.as_local(datetime(2026, 12, 29, 8, 40)).isoformat(),
+            "packing_packed": 1,
+            "packing_total": 3,
+        },
+    ), CONTRACT_CHANGED
 
 
 async def test_install_adds_missing_blueprints(
@@ -460,52 +521,77 @@ async def test_flight_reminder_fires(
     ]
 
 
-def _trip_tomorrow(
-    client: FakeTrekClient, reservations: tuple[Reservation, ...], packed: int
+def _next_trip_tomorrow(
+    client: FakeTrekClient,
+    reservations: tuple[Reservation, ...],
+    packed: int | None,
+    *,
+    back_to_back: bool = True,
 ) -> None:
-    """Make the Lisbon trip start tomorrow with three packing items."""
-    detail = client.details[6]
-    trip = replace(detail.trip, start_date=date(2026, 12, 29))
-    client.trips = [trip if item.id == trip.id else item for item in client.trips]
-    client.details[6] = replace(
-        detail,
-        trip=trip,
-        reservations=reservations,
-        packing=checklist(
+    """Make a trip start tomorrow, with three packing items or no packing list.
+
+    Back to back, the Lisbon trip ends today and Tokyo starts tomorrow;
+    otherwise Lisbon starts tomorrow and there is no current trip.
+    """
+    packing = (
+        None
+        if packed is None
+        else checklist(
             *((item, index < packed) for index, item in enumerate(("A", "B", "C")))
-        ),
+        )
+    )
+    if back_to_back:
+        changes = {6: {"end_date": TODAY}, 7: {"start_date": TOMORROW}}
+        next_id = 7
+    else:
+        changes = {6: {"start_date": TOMORROW}}
+        next_id = 6
+    for trip_id, dates in changes.items():
+        detail = client.details[trip_id]
+        trip = replace(detail.trip, **dates)
+        client.trips = [trip if item.id == trip_id else item for item in client.trips]
+        client.details[trip_id] = replace(detail, trip=trip)
+    client.details[next_id] = replace(
+        client.details[next_id], reservations=reservations, packing=packing
     )
 
 
 @pytest.mark.parametrize("auth_kind", [AuthKind.OAUTH])
-@pytest.mark.parametrize("platforms", [[Platform.SENSOR, Platform.TODO]])
+@pytest.mark.parametrize("platforms", [[Platform.SENSOR]])
 @pytest.mark.parametrize(
-    ("reservations", "packed", "packing_list", "message"),
+    ("back_to_back", "reservations", "packed", "message"),
     [
         (
+            False,
             (_flight("HV5953 AMS to LIS", datetime(2026, 12, 29, 8, 40)),),
             1,
-            True,
             "Lisbon Winter Break departs tomorrow at 08:40. "
             "2 packing items are still unchecked.",
         ),
         (
+            False,
             (),
             2,
-            True,
             "Lisbon Winter Break departs tomorrow. 1 packing item is still unchecked.",
         ),
         (
+            False,
             (),
             3,
-            True,
             "Lisbon Winter Break departs tomorrow. Everything is packed.",
         ),
         (
-            (_flight("HV5953 AMS to LIS", datetime(2026, 12, 29, 8, 40)),),
-            0,
             False,
+            (_flight("HV5953 AMS to LIS", datetime(2026, 12, 29, 8, 40)),),
+            None,
             "Lisbon Winter Break departs tomorrow at 08:40.",
+        ),
+        (
+            True,
+            (_flight("KL861 AMS-HND", datetime(2026, 12, 29, 14, 30)),),
+            0,
+            "Tokyo Spring departs tomorrow at 14:30. "
+            "3 packing items are still unchecked.",
         ),
     ],
 )
@@ -515,25 +601,23 @@ async def test_packing_reminder_fires(
     mock_config_entry: MockConfigEntry,
     mock_create_client: FakeTrekClient,
     freezer,  # type: ignore[no-untyped-def]
+    back_to_back: bool,
     reservations: tuple[Reservation, ...],
-    packed: int,
-    packing_list: bool,
+    packed: int | None,
     message: str,
 ) -> None:
-    """The evening before departure the reminder fires once, at the set time."""
-    _trip_tomorrow(mock_create_client, reservations, packed)
+    """The evening before departure the reminder fires once, at the set time.
+
+    Back to back, it is about the next trip while you are still on the other.
+    """
+    _next_trip_tomorrow(
+        mock_create_client, reservations, packed, back_to_back=back_to_back
+    )
     await _setup(hass, mock_config_entry)
     inputs = {
-        "departure": _entity_id(
-            hass, mock_config_entry, Platform.SENSOR, "trip_departure"
-        ),
         "next_trip": _entity_id(hass, mock_config_entry, Platform.SENSOR, "next_trip"),
         "link": LINK,
     }
-    if packing_list:
-        inputs["packing_list"] = _entity_id(
-            hass, mock_config_entry, Platform.TODO, "packing"
-        )
     sent = await _use_blueprint(hass, config_dir, "packing_reminder.yaml", inputs)
 
     await _run_until(hass, freezer, dt_util.now() + timedelta(hours=8, minutes=50))
@@ -544,9 +628,10 @@ async def test_packing_reminder_fires(
     # 19:00 tonight, then on the day of departure nothing more.
     await _run_until(hass, freezer, dt_util.now() + timedelta(days=1, hours=1))
 
+    trip = "Tokyo Spring" if back_to_back else "Lisbon Winter Break"
     assert sent == [
         {
-            "title": "Pack for Lisbon Winter Break",
+            "title": f"Pack for {trip}",
             "message": message,
             "data": {"url": LINK, "clickAction": LINK},
         }
@@ -554,7 +639,7 @@ async def test_packing_reminder_fires(
 
 
 @pytest.mark.parametrize("auth_kind", [AuthKind.OAUTH])
-@pytest.mark.parametrize("platforms", [[Platform.SENSOR, Platform.TODO]])
+@pytest.mark.parametrize("platforms", [[Platform.SENSOR]])
 async def test_packing_reminder_skips_without_trip_tomorrow(
     hass: HomeAssistant,
     config_dir: Path,
@@ -569,14 +654,8 @@ async def test_packing_reminder_skips_without_trip_tomorrow(
         config_dir,
         "packing_reminder.yaml",
         {
-            "departure": _entity_id(
-                hass, mock_config_entry, Platform.SENSOR, "trip_departure"
-            ),
             "next_trip": _entity_id(
                 hass, mock_config_entry, Platform.SENSOR, "next_trip"
-            ),
-            "packing_list": _entity_id(
-                hass, mock_config_entry, Platform.TODO, "packing"
             ),
             "time": "12:00:00",
         },
@@ -586,15 +665,19 @@ async def test_packing_reminder_skips_without_trip_tomorrow(
     assert sent == []
 
 
+@pytest.mark.parametrize("remind_without_time", [True, False])
 async def test_hotel_check_out_reminder_fires(
     hass: HomeAssistant,
     config_dir: Path,
     mock_config_entry: MockConfigEntry,
     mock_create_client: FakeTrekClient,
     freezer,  # type: ignore[no-untyped-def]
+    remind_without_time: bool,
 ) -> None:
-    """Only a timed check-out fires; check-ins and other bookings don't."""
-    today = date(2026, 12, 28)
+    """A timed check-out fires at the offset, one without a time the day before.
+
+    Check-ins and other bookings never fire.
+    """
     detail = mock_create_client.details[6]
     mock_create_client.details[6] = replace(
         detail,
@@ -604,7 +687,7 @@ async def test_hotel_check_out_reminder_fires(
                 type="hotel",
                 status="confirmed",
                 location="Lisbon",
-                start=datetime.combine(today, time(13, 0)),
+                start=datetime.combine(TODAY, time(13, 0)),
                 end=None,
                 id=12,
                 trip_id=6,
@@ -615,7 +698,7 @@ async def test_hotel_check_out_reminder_fires(
                 name="Hotel Avenida",
                 address="Av. da Liberdade 1",
                 start_date=date(2026, 12, 26),
-                end_date=today,
+                end_date=TODAY,
                 check_in=time(15, 0),
                 check_out=time(13, 0),
             ),
@@ -623,8 +706,8 @@ async def test_hotel_check_out_reminder_fires(
             Accommodation(
                 name="Pousada Porto",
                 address=None,
-                start_date=today,
-                end_date=date(2026, 12, 29),
+                start_date=TODAY,
+                end_date=TOMORROW,
                 check_in=time(13, 0),
                 check_out=None,
             ),
@@ -635,21 +718,29 @@ async def test_hotel_check_out_reminder_fires(
         hass,
         config_dir,
         "hotel_check_out_reminder.yaml",
-        {"calendar": _entity_id(hass, mock_config_entry, Platform.CALENDAR, "trips")},
+        {
+            "calendar": _entity_id(hass, mock_config_entry, Platform.CALENDAR, "trips"),
+            "remind_without_time": remind_without_time,
+        },
     )
-    # Past the all-day check-out's trigger (23:00 tonight).
+    # Past both triggers of tomorrow's all-day check-out (19:00 and 23:00 tonight).
     await _run_until(
         hass,
         freezer,
-        dt_util.start_of_local_day(date(2026, 12, 29)) + timedelta(hours=1),
+        dt_util.start_of_local_day(TOMORROW) + timedelta(hours=1),
         timedelta(minutes=10),
     )
 
-    assert sent == [
-        {
-            "title": "Check-out at 13:00",
-            "message": "Check out of Hotel Avenida at 13:00. "
-            "Pack your bags and check the room for anything left behind.",
-            "data": {},
-        }
-    ]
+    timed = {
+        "title": "Check-out at 13:00",
+        "message": "Check out of Hotel Avenida at 13:00. "
+        "Pack your bags and check the room for anything left behind.",
+        "data": {},
+    }
+    without_time = {
+        "title": "Check-out on Tue 29 Dec",
+        "message": "Check out of Pousada Porto on Tue 29 Dec. TREK has no "
+        "check-out time for this stay, so check your booking.",
+        "data": {},
+    }
+    assert sent == ([timed, without_time] if remind_without_time else [timed])
