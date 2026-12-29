@@ -145,8 +145,9 @@ skipped.
 When the automation integration is loaded, TREK copies these blueprints to
 `blueprints/automation/trek/` when you add the integration and at every start.
 It only adds missing files, so your edits are kept, and a blueprint you delete
-comes back on the next start. The import buttons add the same blueprint from
-GitHub instead.
+comes back on the next start. Automations that use it are reloaded then, so
+they work again without another restart. The import buttons add the same
+blueprint from GitHub instead.
 
 To use one, go to **Settings > Automations & scenes > Blueprints**, pick the
 blueprint and choose:

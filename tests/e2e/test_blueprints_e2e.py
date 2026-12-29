@@ -198,14 +198,16 @@ def trek_bookings(state: dict[str, Any], departure: dt.datetime) -> Iterator[Non
 
 
 @contextlib.contextmanager
-def automations(ha: HomeAssistant, inputs: dict[str, Any]) -> Iterator[list[str]]:
-    """One automation per flight blueprint, created through the automation editor API.
+def automations(
+    ha: HomeAssistant, inputs: dict[str, Any], names: list[str] = FLIGHT_BLUEPRINTS
+) -> Iterator[list[str]]:
+    """One automation per blueprint, created through the automation editor API.
 
     The departure reminder gets ``LINK``; the others keep the empty default.
     """
     ids: list[str] = []
     try:
-        for name in FLIGHT_BLUEPRINTS:
+        for name in names:
             automation_id = f"trek_e2e_{name.removesuffix('.yaml')}"
             extra = {"link": LINK} if name == "flight_departure_reminder.yaml" else {}
             resp = ha.post(
@@ -222,22 +224,24 @@ def automations(ha: HomeAssistant, inputs: dict[str, Any]) -> Iterator[list[str]
             assert resp.ok, f"automation {name}: {resp.status_code} {resp.text}"
             ids.append(automation_id)
 
-        def enabled() -> bool:
-            registry = ha.ws({"type": "config/entity_registry/list"})
-            entity_ids = [
-                e["entity_id"]
-                for e in registry
-                if e["platform"] == "automation" and e["unique_id"] in ids
-            ]
-            return len(entity_ids) == len(ids) and all(
-                (ha.state(eid) or {}).get("state") == "on" for eid in entity_ids
-            )
-
-        wait_for(enabled, timeout=30, what="the automations to be on")
+        wait_for(lambda: enabled(ha, ids), timeout=30, what="the automations to be on")
         yield ids
     finally:
         for automation_id in ids:
             ha.delete(f"/api/config/automation/config/{automation_id}")
+
+
+def enabled(ha: HomeAssistant, ids: list[str]) -> bool:
+    """Whether the automations with these ids exist and are on."""
+    registry = ha.ws({"type": "config/entity_registry/list"})
+    entity_ids = [
+        e["entity_id"]
+        for e in registry
+        if e["platform"] == "automation" and e["unique_id"] in ids
+    ]
+    return len(entity_ids) == len(ids) and all(
+        (ha.state(eid) or {}).get("state") == "on" for eid in entity_ids
+    )
 
 
 def offset_before(seconds: int) -> str:
@@ -255,7 +259,11 @@ def runs(ha: HomeAssistant, automation_id: str) -> list[str] | None:
 
 
 def test_blueprints_installed(ha: HomeAssistant, calendar: str) -> None:
-    """Installed with the integration, and a deleted one is back after a restart."""
+    """Installed with the integration, and a deleted one is back after a restart.
+
+    An automation using the deleted blueprint fails to load at startup and
+    works again once the blueprint is back.
+    """
     assert len(FLIGHT_BLUEPRINTS) == 3, BLUEPRINTS
     wait_for(
         lambda: all((INSTALLED / name).exists() for name in BLUEPRINTS),
@@ -264,16 +272,28 @@ def test_blueprints_installed(ha: HomeAssistant, calendar: str) -> None:
     )
     assert_installed(ha)
 
-    # The config dir may be root-owned; delete as root, as run.sh does.
-    in_ha_config("rm", f"/config/blueprints/automation/trek/{BLUEPRINTS[0]}")
-    assert not (INSTALLED / BLUEPRINTS[0]).exists()
-    run("docker", "compose", "restart", "homeassistant")
-    ha.wait_running()
-    wait_for(
-        lambda: (INSTALLED / BLUEPRINTS[0]).exists(),
-        timeout=30,
-        what=f"{BLUEPRINTS[0]} to be installed again at startup",
-    )
+    deleted = BLUEPRINTS[0]
+    with (
+        companion_app(ha) as (device_id, _),
+        automations(
+            ha, {"calendar": calendar, "notify_device": device_id}, [deleted]
+        ) as ids,
+    ):
+        # The config dir may be root-owned; delete as root, as run.sh does.
+        in_ha_config("rm", f"/config/blueprints/automation/trek/{deleted}")
+        assert not (INSTALLED / deleted).exists()
+        run("docker", "compose", "restart", "homeassistant")
+        ha.wait_running()
+        wait_for(
+            lambda: (INSTALLED / deleted).exists(),
+            timeout=30,
+            what=f"{deleted} to be installed again at startup",
+        )
+        wait_for(
+            lambda: enabled(ha, ids),
+            timeout=30,
+            what=f"the automation using {deleted} to be on again",
+        )
     assert_installed(ha)
 
 

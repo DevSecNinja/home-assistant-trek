@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 import probatio as vol
 import pytest
+import yaml
 from homeassistant.components.automation.config import AUTOMATION_BLUEPRINT_SCHEMA
 from homeassistant.components.blueprint.models import Blueprint
 from homeassistant.const import Platform
@@ -173,6 +174,89 @@ async def test_install_error_is_logged(
 
     assert "Could not add the TREK blueprints" in caplog.text
     assert mock_config_entry.runtime_data is not None
+
+
+async def test_install_failed_copy_is_retried(
+    hass: HomeAssistant,
+    config_dir: Path,
+    mock_config_entry: MockConfigEntry,
+    mock_create_client: FakeTrekClient,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A copy that fails halfway leaves nothing behind, so the next run retries."""
+    target = config_dir / "blueprints" / "automation" / DOMAIN
+
+    copyfile = shutil.copyfile
+
+    def disk_full(source: Path, destination: Path, **kwargs: Any) -> Path:
+        if Path(destination).parent != target:  # Home Assistant's own examples
+            return copyfile(source, destination, **kwargs)
+        Path(destination).write_text("# half a bluepr", encoding="utf-8")
+        raise OSError(28, "No space left on device")
+
+    assert await async_setup_component(hass, "automation", {})
+    with patch("shutil.copyfile", side_effect=disk_full):
+        await _setup(hass, mock_config_entry)
+
+    assert "No space left on device" in caplog.text
+    assert list(target.iterdir()) == []
+
+    async_install_blueprints(hass)
+    await hass.async_block_till_done()
+
+    assert sorted(path.name for path in target.iterdir()) == BLUEPRINTS
+
+
+async def test_install_reloads_automations_using_them(
+    hass: HomeAssistant,
+    config_dir: Path,
+    mock_config_entry: MockConfigEntry,
+    mock_create_client: FakeTrekClient,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """An automation that failed to load without its blueprint works once it's back."""
+    await _setup(hass, mock_config_entry)
+    calendar = er.async_get(hass).async_get_entity_id(
+        Platform.CALENDAR, DOMAIN, f"{mock_config_entry.entry_id}_trips"
+    )
+    phone = MockConfigEntry(domain="mobile_app")
+    phone.add_to_hass(hass)
+    device = device_registry.async_get_or_create(
+        config_entry_id=phone.entry_id, identifiers={("mobile_app", "pixel")}
+    )
+    _mock_mobile_app(hass)
+    config = {
+        "automation": [
+            {
+                "alias": "Unrelated",
+                "triggers": {"trigger": "event", "event_type": "unrelated"},
+                "actions": [],
+            },
+            {
+                "alias": "Check in",
+                "use_blueprint": {
+                    "path": f"{DOMAIN}/{BLUEPRINTS[0]}",
+                    "input": {"calendar": calendar, "notify_device": device.id},
+                },
+            },
+        ]
+    }
+    # The reload reads configuration.yaml again.
+    (config_dir / "configuration.yaml").write_text(
+        yaml.safe_dump(config), encoding="utf-8"
+    )
+    assert await async_setup_component(hass, "automation", config)
+    await hass.async_block_till_done()
+    assert hass.states.get("automation.unrelated").state == "on"
+    assert hass.states.get("automation.check_in").state == "unavailable"
+
+    async_install_blueprints(hass)
+    await hass.async_block_till_done()
+
+    assert hass.states.get("automation.check_in").state == "on"
+    await hass.services.async_call(
+        "automation", "turn_off", {"entity_id": "all"}, blocking=True
+    )
 
 
 def _mock_mobile_app(hass: HomeAssistant) -> list[dict[str, Any]]:

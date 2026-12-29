@@ -7,6 +7,8 @@ import shutil
 from pathlib import Path
 from typing import Final
 
+from homeassistant.components.automation import DATA_COMPONENT
+from homeassistant.const import SERVICE_RELOAD
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.start import async_at_started
 
@@ -25,9 +27,30 @@ def _install(target: Path) -> list[str]:
         if destination.exists():
             continue
         target.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, destination)
+        # Copy under a name Home Assistant doesn't load, then rename, so a
+        # failed copy never leaves a broken blueprint that blocks the next try.
+        partial = destination.with_name(f".{source.name}.part")
+        try:
+            shutil.copyfile(source, partial)
+            partial.replace(destination)
+        except OSError:
+            partial.unlink(missing_ok=True)
+            raise
         installed.append(source.name)
     return installed
+
+
+def _needs_reload(hass: HomeAssistant, installed: list[str]) -> bool:
+    """Whether an automation failed to load because it uses a restored blueprint.
+
+    Such automations are already unavailable by the time the files are back.
+    """
+    paths = {f"{DOMAIN}/{name}" for name in installed}
+    for entity in hass.data[DATA_COMPONENT].entities:
+        blueprint = (entity.raw_config or {}).get("use_blueprint") or {}
+        if not entity.available and blueprint.get("path") in paths:
+            return True
+    return False
 
 
 @callback
@@ -35,7 +58,8 @@ def async_install_blueprints(hass: HomeAssistant) -> None:
     """Add the bundled blueprints to ``blueprints/automation/trek``.
 
     A blueprint that already exists there is left alone, so edits survive
-    updates; deleting one brings the bundled version back on the next start.
+    updates; deleting one brings the bundled version back on the next start,
+    and automations that failed to load without it are reloaded.
     This runs once Home Assistant has started: the automation integration only
     copies its own example blueprints into a missing ``blueprints/automation``,
     and creating that folder first would skip them.
@@ -54,5 +78,10 @@ def async_install_blueprints(hass: HomeAssistant) -> None:
             _LOGGER.info(
                 "Added the TREK blueprints %s to %s", ", ".join(installed), target
             )
+            if _needs_reload(hass, installed):
+                _LOGGER.info("Reloading the automations that use them")
+                await hass.services.async_call(
+                    "automation", SERVICE_RELOAD, blocking=True
+                )
 
     async_at_started(hass, _async_install)
