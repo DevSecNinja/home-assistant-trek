@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/DevSecNinja/home-assistant-trek/compare/v0.2.0...v0.3.0) (2026-12-29)
+
+
+### Features
+
+* add flight reminder automation blueprints ([#37](https://github.com/DevSecNinja/home-assistant-trek/issues/37)) ([3aace95](https://github.com/DevSecNinja/home-assistant-trek/commit/3aace95df934407e68c5ced2ff36f1e82c842e0b))
+* add last trip and days since last trip sensors ([#43](https://github.com/DevSecNinja/home-assistant-trek/issues/43)) ([5aa6614](https://github.com/DevSecNinja/home-assistant-trek/commit/5aa6614701a1aa4dc2eff1ed4b712b76d7dd81fc))
+* add packing and hotel check-out reminder blueprints ([#38](https://github.com/DevSecNinja/home-assistant-trek/issues/38)) ([fe5ff33](https://github.com/DevSecNinja/home-assistant-trek/commit/fe5ff334f3ef0b42edc893303ac50203ab5cb5a5))
+
+
+### Bug Fixes
+
+* **deps:** override pillow and uv floors in the test harness ([#42](https://github.com/DevSecNinja/home-assistant-trek/issues/42)) ([8284892](https://github.com/DevSecNinja/home-assistant-trek/commit/8284892064b20a2fe0efcd394f75afef8446cf3f))
+
 ## [0.2.0](https://github.com/DevSecNinja/home-assistant-trek/compare/v0.1.0...v0.2.0) (2026-12-28)
 
 
