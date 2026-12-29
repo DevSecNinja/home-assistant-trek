@@ -37,6 +37,7 @@ from .models import (
     Day,
     Place,
     Reservation,
+    ReservationEndpoint,
     TravelStats,
     TrekAccount,
     Trip,
@@ -80,6 +81,10 @@ class TrekMcpClient:
 
     @property
     def supports_extras(self) -> bool:
+        return True
+
+    @property
+    def supports_transport_points(self) -> bool:
         return True
 
     @property
@@ -228,7 +233,28 @@ def _parse_reservation(data: JsonObject) -> Reservation:
         end=opt_date_or_datetime(data.get("reservation_end_time")),
         id=opt_int(data.get("id")),
         trip_id=opt_int(data.get("trip_id")),
+        endpoints=_parse_endpoints(data.get("endpoints")),
     )
+
+
+def _parse_endpoints(value: Any) -> tuple[ReservationEndpoint, ...]:
+    """Transport endpoints by ``sequence``, skipping rows without a position."""
+    endpoints = [
+        ReservationEndpoint(
+            role=opt_str(e.get("role")) or "stop",
+            sequence=opt_int(e.get("sequence")) or 0,
+            name=name,
+            latitude=lat,
+            longitude=lng,
+            code=opt_str(e.get("code")),
+        )
+        for e in (value if isinstance(value, list) else ())
+        if isinstance(e, dict)
+        and (name := opt_str(e.get("name"))) is not None
+        and (lat := opt_float(e.get("lat"))) is not None
+        and (lng := opt_float(e.get("lng"))) is not None
+    ]
+    return tuple(sorted(endpoints, key=lambda e: e.sequence))
 
 
 def _parse_accommodation(
@@ -246,6 +272,8 @@ def _parse_accommodation(
         end_date=day_dates.get(end_day) if end_day is not None else None,
         check_in=opt_time(data.get("check_in")),
         check_out=opt_time(data.get("check_out")),
+        latitude=opt_float(data.get("place_lat")),
+        longitude=opt_float(data.get("place_lng")),
     )
 
 

@@ -16,6 +16,13 @@ if TYPE_CHECKING:
     from .data import TrekConfigEntry, TrekSnapshot
 
 
+def device_name(entry: TrekConfigEntry) -> str:
+    """Return the name of the entry's device: ``TREK <username or host>``."""
+    url: str = entry.data[CONF_URL]
+    name = entry.runtime_data.account.username or URL(url).host or url
+    return f"TREK {name}"
+
+
 class TrekEntity(CoordinatorEntity[TrekCoordinator]):
     """An entity of the single TREK service device of a config entry."""
 
@@ -24,15 +31,13 @@ class TrekEntity(CoordinatorEntity[TrekCoordinator]):
     def __init__(self, entry: TrekConfigEntry, key: str) -> None:
         """Bind the entity to the entry's coordinator and device."""
         super().__init__(entry.runtime_data.coordinator)
-        url: str = entry.data[CONF_URL]
-        name = entry.runtime_data.account.username or URL(url).host or url
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name=f"TREK {name}",
+            name=device_name(entry),
             manufacturer="TREK",
             entry_type=DeviceEntryType.SERVICE,
-            configuration_url=url,
+            configuration_url=entry.data[CONF_URL],
         )
 
     @property

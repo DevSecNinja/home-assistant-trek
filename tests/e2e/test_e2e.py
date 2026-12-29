@@ -438,6 +438,96 @@ def assert_calendar(
             assert res["title"] not in by_summary, "unscheduled bookings have no time"
 
 
+def trip_map_points(ha: HomeAssistant, account: str) -> dict[str, dict[str, Any]]:
+    """The TREK geo_location states of one account by friendly name."""
+    resp = ha.get("/api/states")
+    assert resp.ok, resp.text
+    return {
+        st["attributes"]["friendly_name"]: st
+        for st in resp.json()
+        if st["entity_id"].startswith("geo_location.")
+        and st["attributes"].get("source") == "trek"
+        and st["attributes"].get("account") == account
+    }
+
+
+def assert_trip_map(
+    ha: HomeAssistant,
+    account: str,
+    specs: dict[str, dict[str, Any]],
+    *,
+    oauth: bool,
+) -> dict[str, dict[str, Any]]:
+    """The current trip's map points for the built-in map card.
+
+    Both credential types show the located places and the stay. MCP adds the
+    flight endpoints; ideas stay off until the option is turned on.
+    """
+    spec = specs["current"]
+    hotel, address, lat, lng = spec["hotel"]
+    expected = {
+        f"Day {idx + 1}: {name}": ("place", plat, plng)
+        for name, _, plat, plng, idx, _, _ in spec["places"]
+        if idx is not None
+    }
+    expected[hotel] = ("stay", lat, lng)
+    codes = (
+        {code for fl in spec["flights"] for code in fl["meta"][2:]} if oauth else set()
+    )
+    points = wait_for(
+        lambda: (
+            (got := trip_map_points(ha, account))
+            and len(got) >= len(expected) + len(codes)
+            and got
+        ),
+        timeout=30,
+        what="the trip map points",
+    )
+    write_artifact(f"trip-map-{'oauth' if oauth else 'api-key'}.json", points)
+    located = {
+        name: (
+            st["attributes"]["kind"],
+            pytest.approx(st["attributes"]["latitude"], abs=1e-4),
+            pytest.approx(st["attributes"]["longitude"], abs=1e-4),
+        )
+        for name, st in points.items()
+        if st["attributes"]["kind"] != "transport"
+    }
+    assert located == expected, sorted(points)
+    # TREK names airport endpoints "<city> (<code>)" and swaps in the
+    # position from its own airport database, hence the loose match.
+    transport = {
+        st["attributes"]["code"]: (
+            pytest.approx(st["attributes"]["latitude"], abs=0.05),
+            pytest.approx(st["attributes"]["longitude"], abs=0.05),
+        )
+        for st in points.values()
+        if st["attributes"]["kind"] == "transport"
+    }
+    assert transport == {
+        code: (seed.AIRPORTS[code][1], seed.AIRPORTS[code][2]) for code in codes
+    }, sorted(points)
+
+    for name, _, _, _, idx, start, end in spec["places"]:
+        if idx is None:
+            continue
+        attrs = points[f"Day {idx + 1}: {name}"]["attributes"]
+        assert attrs["trip"] == spec["title"], attrs
+        assert attrs["day"] == idx + 1, attrs
+        assert attrs["date"] == day_of(spec, idx).isoformat(), attrs
+        assert attrs.get("time") == start, attrs
+        assert attrs.get("end_time") == end, attrs
+    stay = points[hotel]
+    assert stay["attributes"]["icon"] == "mdi:bed", stay
+    assert stay["attributes"]["address"] == address, stay
+    assert float(stay["state"]) >= 0, stay
+    for st in points.values():
+        if st["attributes"]["kind"] == "transport":
+            assert st["attributes"]["icon"] == "mdi:airplane", st
+            assert st["attributes"]["category"] == "flight", st
+    return points
+
+
 def secrets(state: dict[str, Any], *entry_ids: str) -> dict[str, str]:
     found = {
         "api_key_full": state["api_keys"]["full"],
@@ -538,6 +628,7 @@ def test_api_key_entry(
     assert_disabled_by_default(ha, entry_id, DISABLED_CORE_KEYS)
     assert_core_entities(ha, entities, state, specs, trek_v1)
     assert_calendar(ha, entities["trips"], specs)
+    assert_trip_map(ha, "TREK 127.0.0.1", specs, oauth=False)
 
     again = run_user_step(ha)["flow_id"]
     ha.configure(again, {"next_step_id": "api_key"})
@@ -614,6 +705,7 @@ def test_oauth_entry(
     assert_calendar(ha, entities["trips"], specs)
 
     assert_extra_entities(ha, entities, state, specs)
+    assert_trip_map(ha, f"TREK {sso['username']}", specs, oauth=True)
 
     machine = state["oauth_machine_client"]
     cc = run_user_step(ha)["flow_id"]

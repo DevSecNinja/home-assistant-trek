@@ -70,6 +70,7 @@ from .const import (
     MIN_TREK_VERSION,
     OPT_INCLUDE_ARCHIVED,
     OPT_SCAN_INTERVAL,
+    OPT_SHOW_UNPLANNED_PLACES,
     REQUIRED_API_KEY_SCOPES,
 )
 from .issues import (
@@ -1083,7 +1084,7 @@ class TrekConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=
 
 
 class TrekOptionsFlow(OptionsFlowWithReload):
-    """Polling interval and archived trips."""
+    """Polling interval, archived trips and unplanned places on the map."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -1094,6 +1095,7 @@ class TrekOptionsFlow(OptionsFlowWithReload):
                 data={
                     OPT_SCAN_INTERVAL: int(user_input[OPT_SCAN_INTERVAL]),
                     OPT_INCLUDE_ARCHIVED: user_input[OPT_INCLUDE_ARCHIVED],
+                    OPT_SHOW_UNPLANNED_PLACES: user_input[OPT_SHOW_UNPLANNED_PLACES],
                 }
             )
         options = self.config_entry.options
@@ -1118,6 +1120,10 @@ class TrekOptionsFlow(OptionsFlowWithReload):
                     vol.Required(
                         OPT_INCLUDE_ARCHIVED,
                         default=options.get(OPT_INCLUDE_ARCHIVED, False),
+                    ): BooleanSelector(),
+                    vol.Required(
+                        OPT_SHOW_UNPLANNED_PLACES,
+                        default=options.get(OPT_SHOW_UNPLANNED_PLACES, False),
                     ): BooleanSelector(),
                 }
             ),

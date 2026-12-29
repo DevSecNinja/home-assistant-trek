@@ -182,11 +182,13 @@
         "title": "TREK-opties",
         "data": {
           "scan_interval": "Update-interval",
-          "include_archived": "Gearchiveerde reizen meenemen"
+          "include_archived": "Gearchiveerde reizen meenemen",
+          "show_unplanned_places": "Ongeplande plekken op de kaart tonen"
         },
         "data_description": {
           "scan_interval": "Minuten tussen updates (5 tot 120).",
-          "include_archived": "Neem gearchiveerde reizen ook mee voor de kalender en de huidige en volgende reis."
+          "include_archived": "Neem gearchiveerde reizen ook mee voor de kalender en de huidige en volgende reis.",
+          "show_unplanned_places": "Toon ook de ongeplande plekken (ideeën) van de reis op de kaart. TREK geeft ze alleen aan API-sleutels."
         }
       }
     }
@@ -200,6 +202,20 @@
     "calendar": {
       "trips": {
         "name": "Reizen"
+      }
+    },
+    "geo_location": {
+      "place": {
+        "name": "Dag {day}: {name}"
+      },
+      "idea": {
+        "name": "Idee: {name}"
+      },
+      "stay": {
+        "name": "{name}"
+      },
+      "transport": {
+        "name": "{name}"
       }
     },
     "sensor": {

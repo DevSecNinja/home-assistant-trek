@@ -182,11 +182,13 @@
         "title": "TREK options",
         "data": {
           "scan_interval": "Update interval",
-          "include_archived": "Include archived trips"
+          "include_archived": "Include archived trips",
+          "show_unplanned_places": "Show unplanned places on the map"
         },
         "data_description": {
           "scan_interval": "Minutes between updates (5 to 120).",
-          "include_archived": "Also consider archived trips for the calendar and the current and next trip."
+          "include_archived": "Also consider archived trips for the calendar and the current and next trip.",
+          "show_unplanned_places": "Also show the trip's unplanned places (ideas) on the map. TREK only returns them to API keys."
         }
       }
     }
@@ -200,6 +202,20 @@
     "calendar": {
       "trips": {
         "name": "Trips"
+      }
+    },
+    "geo_location": {
+      "place": {
+        "name": "Day {day}: {name}"
+      },
+      "idea": {
+        "name": "Idea: {name}"
+      },
+      "stay": {
+        "name": "{name}"
+      },
+      "transport": {
+        "name": "{name}"
       }
     },
     "sensor": {

@@ -49,6 +49,20 @@ export function accountView(
         ...(account.entities.trips ? [card("trek-bookings-card")] : []),
       ],
     },
+    {
+      type: "grid",
+      cards: [
+        heading(s.map, "mdi:map"),
+        // Home Assistant's map card shows the trip's geo_location entities.
+        // It filters by source only, so every TREK account shares the map.
+        {
+          type: "map",
+          geo_location_sources: ["trek"],
+          auto_fit: true,
+          grid_options: { columns: "full" },
+        },
+      ],
+    },
   ];
   const extras = [
     "packing_progress",

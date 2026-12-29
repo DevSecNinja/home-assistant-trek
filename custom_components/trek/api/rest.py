@@ -72,7 +72,8 @@ class TrekRestClient:
     """:class:`~custom_components.trek.api.TrekClient` for TREK API keys.
 
     ``/api/v1`` has no budget, packing, to-dos or notifications, so the
-    extras of :class:`TripDetail` are always ``None``.
+    extras of :class:`TripDetail` are always ``None``. Its bookings have no
+    endpoint coordinates either.
 
     TREK does not tell a key which scopes it holds. :meth:`async_validate`
     probes the optional ones, and every later 403 naming a ``required_scope``
@@ -101,6 +102,10 @@ class TrekRestClient:
 
     @property
     def supports_extras(self) -> bool:
+        return False
+
+    @property
+    def supports_transport_points(self) -> bool:
         return False
 
     @property
@@ -162,6 +167,10 @@ class TrekRestClient:
         return TripDetail(
             trip=parse_trip(data),
             days=tuple(days),
+            unplanned_places=tuple(
+                _parse_place(p)
+                for p in objects(data.get("unplanned_places"), "unplanned_places")
+            ),
             reservations=tuple(reservations),
             accommodations=tuple(
                 _parse_accommodation(a)
@@ -281,18 +290,19 @@ def _parse_day(data: JsonObject) -> Day:
         date=opt_date(data.get("date")),
         day_number=req_int(data, "day_number"),
         title=opt_str(data.get("title")),
-        places=tuple(
-            Place(
-                name=req_str(p, "name"),
-                address=opt_str(p.get("address")),
-                latitude=opt_float(p.get("lat")),
-                longitude=opt_float(p.get("lng")),
-                start_time=opt_time(p.get("time")),
-                end_time=opt_time(p.get("end_time")),
-                category=opt_str(p.get("category")),
-            )
-            for p in objects(data.get("places"), "places")
-        ),
+        places=tuple(_parse_place(p) for p in objects(data.get("places"), "places")),
+    )
+
+
+def _parse_place(data: JsonObject) -> Place:
+    return Place(
+        name=req_str(data, "name"),
+        address=opt_str(data.get("address")),
+        latitude=opt_float(data.get("lat")),
+        longitude=opt_float(data.get("lng")),
+        start_time=opt_time(data.get("time")),
+        end_time=opt_time(data.get("end_time")),
+        category=opt_str(data.get("category")),
     )
 
 
@@ -317,4 +327,6 @@ def _parse_accommodation(data: JsonObject) -> Accommodation:
         end_date=opt_date(data.get("end_date")),
         check_in=opt_time(data.get("check_in")),
         check_out=opt_time(data.get("check_out")),
+        latitude=opt_float(data.get("lat")),
+        longitude=opt_float(data.get("lng")),
     )

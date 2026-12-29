@@ -117,6 +117,32 @@ data `{reauth_reason: missing_scopes, missing_scopes: [...]}`, which opens the
 | ------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `trips` | Trips | Every listed trip with dates: all-day, `start_date` to `end_date + 1 day` (exclusive), summary = title, description = trip description. For the current and upcoming trip: each timed reservation (summary `"<title>"`, description `"Type: <type>"` plus `"\nStatus: <status>"` when known, location; the blueprints match on this text), end = reservation end or start + 1 h; accommodation check-in and check-out as timed events ("Check-in: <name>", "Check-out: <name>", 30 min) when times are known, otherwise all-day. Date-only `hotel` reservations are skipped (they duplicate stays). `uid` is stable (`trip-<id>`, `res-<trip>-<index or id>`, `stay-<trip>-<index>-in/out`). |
 
+## Geo location (trip map)
+
+Map points of the focus trip for Home Assistant's map card
+(`geo_location_sources: [trek]`), built in `custom_components/trek/geo_location.py`
+from the snapshot without extra requests. Unlike the other entities they have
+**no unique ID and no device**, so they never reach the entity registry: they
+are added, updated and removed on every coordinator update, keyed by trip ID,
+kind, name and coordinates (plus the day for places), and all disappear when
+there is no focus trip or the entry unloads.
+
+| Kind (`kind`) | Translation key | Name          | From                                                                                                           | Icon                                                                                                           |
+| ------------- | --------------- | ------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `place`       | `place`         | `Day N: name` | `days[].places[]` with coordinates                                                                             | by TREK category (`Hotel` bed, `Restaurant` cutlery, `Attraction` bank, …), else `mdi:map-marker`              |
+| `idea`        | `idea`          | `Idea: name`  | `unplanned_places[]` with coordinates; only with the `show_unplanned_places` option (API keys only)            | by category, else `mdi:lightbulb-on-outline`                                                                   |
+| `stay`        | `stay`          | name          | accommodations with coordinates                                                                                | `mdi:bed`                                                                                                      |
+| `transport`   | `transport`     | endpoint name | booking endpoints (MCP only; `client.supports_transport_points`), deduplicated by code or name and coordinates | by booking type (`flight` airplane, `train` train, `bus`, `car`, `ferry`/`cruise`), else `mdi:map-marker-path` |
+
+State: distance from the Home Assistant home location in km
+(`homeassistant.util.location.distance`). `source`: `trek`. Attributes: `account` (the device name, `TREK <username or host>`, which
+tells accounts apart without a device), `kind` and, when known, `trip` (title), `day`, `date`, `time`, `end_time` (places;
+stays use `date`/`end_date` for the stay and `time`/`end_time` for check-in and
+check-out), `address`, `category` (place category, booking type for
+transport), `code` (transport). Scope gating follows the snapshot: without
+`reservations:read` / `reservations` there are no transport points, without
+`accommodations` no stays. Unavailable when the last refresh failed.
+
 ## To-do lists (extras, read-only, no `supported_features`)
 
 | Key       | Name         | Items                                           |

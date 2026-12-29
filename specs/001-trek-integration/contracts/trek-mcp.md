@@ -43,10 +43,10 @@ the integration drops those scopes and asks again once.
 - 404 `Session not found` → re-initialise once and retry. 401 →
   `TrekAuthError`. 403 (MCP add-on disabled) → `TrekFeatureUnavailableError`.
 
-| Tool                            | Arguments            | Used for                          |
-| ------------------------------- | -------------------- | --------------------------------- |
-| `list_trips`                    | `{include_archived}` | trips                             |
-| `get_trip_summary`              | `{tripId}`           | detail + budget + packing + todos |
-| `get_atlas_stats`               | `{}`                 | statistics                        |
-| `list_bucket_list`              | `{}`                 | bucket list                       |
-| `get_unread_notification_count` | `{}`                 | notifications                     |
+| Tool                            | Arguments            | Used for                                                                              |
+| ------------------------------- | -------------------- | ------------------------------------------------------------------------------------- |
+| `list_trips`                    | `{include_archived}` | trips                                                                                 |
+| `get_trip_summary`              | `{tripId}`           | detail (with place, stay and booking endpoint coordinates) + budget + packing + todos |
+| `get_atlas_stats`               | `{}`                 | statistics                                                                            |
+| `list_bucket_list`              | `{}`                 | bucket list                                                                           |
+| `get_unread_notification_count` | `{}`                 | notifications                                                                         |
