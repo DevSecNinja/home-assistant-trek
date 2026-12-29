@@ -111,6 +111,19 @@ def _is_transport(reservation: Reservation) -> bool:
     return reservation.type.lower() in TRANSPORT_TYPES
 
 
+def timed_departure(detail: TripDetail, tz: tzinfo) -> datetime | None:
+    """Return the start of the first timed transport booking on the first day."""
+    start_date = detail.trip.start_date
+    return next(
+        (
+            item.start
+            for item in timed_reservations(detail, tz)
+            if _is_transport(item.reservation) and item.start.date() == start_date
+        ),
+        None,
+    )
+
+
 def departure_and_return(
     detail: TripDetail, tz: tzinfo
 ) -> tuple[datetime | None, datetime | None]:
@@ -129,9 +142,8 @@ def departure_and_return(
         for item in timed_reservations(detail, tz)
         if _is_transport(item.reservation)
     ]
-    first_day = [item for item in transport if item.start.date() == trip.start_date]
     last_day = [item for item in transport if item.start.date() == trip.end_date]
-    departure = first_day[0].start if first_day else _midnight(trip.start_date, tz)
+    departure = timed_departure(detail, tz) or _midnight(trip.start_date, tz)
     if last_day:
         last = last_day[-1]
         return_ = last.end or last.start
@@ -196,7 +208,7 @@ def build_snapshot(
         missing_scopes=tuple(missing_scopes),
         blocked_features=frozenset(blocked_features),
         next_departure=(
-            departure_and_return(upcoming, tz)[0] if upcoming is not None else None
+            timed_departure(upcoming, tz) if upcoming is not None else None
         ),
     )
 

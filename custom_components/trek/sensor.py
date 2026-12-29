@@ -393,6 +393,9 @@ class TrekSensor(TrekEntity, SensorEntity):
             "unconverted_items",
             "packed",
             "total",
+            "departure",
+            "packing_packed",
+            "packing_total",
         }
     )
 

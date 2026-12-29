@@ -52,8 +52,9 @@ class TrekSnapshot:
     ``departure``/``return_`` belong to the focus trip: the first/last timed
     transport booking (flight, train, bus, car, ferry) on its first/last day,
     otherwise local midnight of the start date and of the day after the end
-    date. ``next_departure`` is the same departure for ``upcoming``, also
-    while a current trip is in progress. ``next_reservation`` is the next
+    date. ``next_departure`` is the first timed transport booking on the
+    first day of ``upcoming``, also while a current trip is in progress, and
+    ``None`` without one (no midnight fallback). ``next_reservation`` is the next
     booking starting at or after the refresh time across the current and
     upcoming trip.
     Fields are ``None`` when the data is unavailable, and empty/zero when TREK

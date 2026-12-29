@@ -33,6 +33,7 @@ from custom_components.trek.coordinator import (
     build_snapshot,
     classify_trips,
     departure_and_return,
+    timed_departure,
 )
 from custom_components.trek.data import TripStatus
 
@@ -131,6 +132,16 @@ def test_departure_and_return_fallbacks() -> None:
         None,
         None,
     )
+
+
+def test_timed_departure_has_no_fallback() -> None:
+    """Only a booking gives a departure time, also one at midnight."""
+    trip = _trip(1, date(2027, 1, 10), date(2027, 1, 12))
+    assert timed_departure(TripDetail(trip=trip), TZ) is None
+    midnight = TripDetail(
+        trip=trip, reservations=(_flight(datetime(2027, 1, 10, 0, 0)),)
+    )
+    assert timed_departure(midnight, TZ) == datetime(2027, 1, 10, tzinfo=TZ)
 
 
 def test_build_snapshot_without_trips() -> None:

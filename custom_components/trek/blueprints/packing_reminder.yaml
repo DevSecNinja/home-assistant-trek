@@ -75,9 +75,7 @@ variables:
   trip: "{{ states(next_trip_entity) if has_value(next_trip_entity) else 'Your trip' }}"
   starts: "{{ state_attr(next_trip_entity, 'start_date') or '' }}"
   departs: "{{ as_timestamp(state_attr(next_trip_entity, 'departure'), none) }}"
-  departure: >-
-    {% set time = departs | timestamp_custom('%H:%M') if departs else '' %}
-    {{ '' if time == '00:00' else time }}
+  departure: "{{ departs | timestamp_custom('%H:%M') if departs else '' }}"
   departure_date: >-
     {{ strptime(starts, '%Y-%m-%d').strftime('%a %-d %b') if starts else '' }}
   packed: "{{ state_attr(next_trip_entity, 'packing_packed') }}"

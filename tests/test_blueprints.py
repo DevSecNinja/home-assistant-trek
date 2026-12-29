@@ -587,6 +587,12 @@ def _next_trip_tomorrow(
             "Lisbon Winter Break departs tomorrow at 08:40.",
         ),
         (
+            False,
+            (_flight("HV5951 AMS to LIS", datetime(2026, 12, 29, 0, 0)),),
+            3,
+            "Lisbon Winter Break departs tomorrow at 00:00. Everything is packed.",
+        ),
+        (
             True,
             (_flight("KL861 AMS-HND", datetime(2026, 12, 29, 14, 30)),),
             0,
