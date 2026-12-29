@@ -54,6 +54,21 @@ def _trip_attrs(trip: Trip | None) -> dict[str, Any] | None:
     }
 
 
+def _next_trip_attrs(data: TrekSnapshot) -> dict[str, Any] | None:
+    if data.upcoming is None:
+        return None
+    packing = data.upcoming.packing
+    departure = data.next_departure
+    return {
+        **(_trip_attrs(data.upcoming.trip) or {}),
+        "departure": departure.isoformat() if departure else None,
+        "packing_packed": (
+            sum(item.checked for item in packing) if packing is not None else None
+        ),
+        "packing_total": len(packing) if packing is not None else None,
+    }
+
+
 def _current_day(data: TrekSnapshot) -> int | None:
     if data.current is None or data.current.trip.start_date is None:
         return None
@@ -195,7 +210,7 @@ SENSORS: tuple[TrekSensorEntityDescription, ...] = (
         key="next_trip",
         translation_key="next_trip",
         value_fn=lambda data: data.upcoming.trip.title if data.upcoming else None,
-        attr_fn=lambda data: _trip_attrs(data.upcoming.trip if data.upcoming else None),
+        attr_fn=_next_trip_attrs,
     ),
     TrekSensorEntityDescription(
         key="days_until_next_trip",
@@ -378,6 +393,9 @@ class TrekSensor(TrekEntity, SensorEntity):
             "unconverted_items",
             "packed",
             "total",
+            "departure",
+            "packing_packed",
+            "packing_total",
         }
     )
 

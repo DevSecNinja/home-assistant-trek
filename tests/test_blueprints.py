@@ -5,7 +5,7 @@ from __future__ import annotations
 import shutil
 from collections.abc import Generator
 from dataclasses import replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -34,7 +34,13 @@ from pytest_homeassistant_custom_component.common import (
     mock_platform,
 )
 
-from custom_components.trek.api import Reservation, Trip, TripDetail
+from custom_components.trek.api import (
+    Accommodation,
+    AuthKind,
+    Reservation,
+    Trip,
+    TripDetail,
+)
 from custom_components.trek.blueprint_installer import (
     BLUEPRINTS_SOURCE,
     async_install_blueprints,
@@ -42,7 +48,7 @@ from custom_components.trek.blueprint_installer import (
 from custom_components.trek.calendar import _detail_events
 from custom_components.trek.const import DOMAIN
 
-from .common import FakeTrekClient
+from .common import FakeTrekClient, checklist
 
 BLUEPRINTS = sorted(path.name for path in BLUEPRINTS_SOURCE.glob("*.yaml"))
 REPO_URL = "https://github.com/DevSecNinja/home-assistant-trek/blob/main/"
@@ -52,12 +58,21 @@ CONTRACT_CHANGED = (
     "and the README, and mark the PR as breaking (feat!/fix!) with a "
     "BREAKING CHANGE note on what to change, so it ends up in the release notes."
 )
+LINK = "https://example.com/check-in"
+TODAY = date(2026, 12, 28)
+TOMORROW = date(2026, 12, 29)
+
+
+@pytest.fixture
+def platforms() -> list[Platform]:
+    """Platforms to load; the calendar unless a test overrides it."""
+    return [Platform.CALENDAR]
 
 
 @pytest.fixture(autouse=True)
-def only_calendar_platform() -> Generator[None]:
-    """Load only the calendar platform."""
-    with patch("custom_components.trek.PLATFORMS", [Platform.CALENDAR]):
+def only_platforms(platforms: list[Platform]) -> Generator[None]:
+    """Load only the platforms the blueprints need."""
+    with patch("custom_components.trek.PLATFORMS", platforms):
         yield
 
 
@@ -110,12 +125,71 @@ def test_calendar_contract() -> None:
                 status="cancelled",
             ),
         ),
+        accommodations=(
+            Accommodation(
+                name="Hotel Avenida",
+                address=None,
+                start_date=date(2026, 12, 29),
+                end_date=date(2026, 12, 31),
+                check_in=time(15, 0),
+                check_out=time(11, 0),
+            ),
+            Accommodation(
+                name="Pousada Porto",
+                address=None,
+                start_date=date(2026, 12, 31),
+                end_date=date(2027, 1, 2),
+                check_in=None,
+                check_out=None,
+            ),
+        ),
     )
 
-    assert [(event.summary, event.description) for event in _detail_events(detail)] == [
-        ("KL1691 AMS to LIS", "Type: flight\nStatus: confirmed"),
-        ("HV5953 AMS to LIS", "Type: flight\nStatus: cancelled"),
+    assert [
+        (event.summary, event.description, event.all_day)
+        for event in _detail_events(detail)
+    ] == [
+        ("KL1691 AMS to LIS", "Type: flight\nStatus: confirmed", False),
+        ("HV5953 AMS to LIS", "Type: flight\nStatus: cancelled", False),
+        ("Check-in: Hotel Avenida", None, False),
+        ("Check-out: Hotel Avenida", None, False),
+        ("Check-in: Pousada Porto", None, True),
+        ("Check-out: Pousada Porto", None, True),
     ], CONTRACT_CHANGED
+
+
+@pytest.mark.parametrize("auth_kind", [AuthKind.OAUTH])
+@pytest.mark.parametrize("platforms", [[Platform.SENSOR]])
+async def test_next_trip_contract(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_create_client: FakeTrekClient,
+) -> None:
+    """The packing reminder reads the next trip from these attributes."""
+    _next_trip_tomorrow(
+        mock_create_client,
+        (_flight("KL1691 AMS to LIS", datetime(2026, 12, 29, 8, 40)),),
+        1,
+    )
+    await _setup(hass, mock_config_entry)
+
+    state = hass.states.get(
+        _entity_id(hass, mock_config_entry, Platform.SENSOR, "next_trip")
+    )
+    assert state is not None
+    attributes = {
+        key: state.attributes.get(key)
+        for key in ("start_date", "departure", "packing_packed", "packing_total")
+    }
+    assert (state.state, attributes) == (
+        "Tokyo Spring",
+        {
+            "start_date": "2026-12-29",
+            "departure": dt_util.as_local(datetime(2026, 12, 29, 8, 40)).isoformat(),
+            "packing_packed": 1,
+            "packing_total": 3,
+        },
+    ), CONTRACT_CHANGED
 
 
 async def test_install_adds_missing_blueprints(
@@ -302,6 +376,68 @@ def _mock_mobile_app(hass: HomeAssistant) -> list[dict[str, Any]]:
     return sent
 
 
+def _entity_id(
+    hass: HomeAssistant, entry: MockConfigEntry, platform: Platform, key: str
+) -> str:
+    entity_id = er.async_get(hass).async_get_entity_id(
+        platform, DOMAIN, f"{entry.entry_id}_{key}"
+    )
+    assert entity_id is not None
+    return entity_id
+
+
+async def _use_blueprint(
+    hass: HomeAssistant,
+    config_dir: Path,
+    name: str,
+    inputs: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Set up an automation from blueprint ``name`` (TREK is set up already).
+
+    The phone to notify is added to ``inputs``; the returned list collects the
+    notifications it receives.
+    """
+    phone = MockConfigEntry(domain="mobile_app")
+    phone.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=phone.entry_id, identifiers={("mobile_app", "pixel")}
+    )
+    sent = _mock_mobile_app(hass)
+    target = config_dir / "blueprints" / "automation" / DOMAIN
+    target.mkdir(parents=True)
+    shutil.copyfile(BLUEPRINTS_SOURCE / name, target / name)
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": {
+                "use_blueprint": {
+                    "path": f"{DOMAIN}/{name}",
+                    "input": {**inputs, "notify_device": device.id},
+                }
+            }
+        },
+    )
+    await hass.async_block_till_done()
+    return sent
+
+
+async def _run_until(
+    hass: HomeAssistant,
+    freezer,  # type: ignore[no-untyped-def]
+    end: datetime,
+    step: timedelta = timedelta(minutes=5),
+) -> None:
+    """Move the clock to ``end`` in steps, then stop the automations."""
+    while dt_util.now() < end:
+        freezer.tick(step)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    await hass.services.async_call(
+        "automation", "turn_off", {"entity_id": "all"}, blocking=True
+    )
+
+
 def _flight(title: str, start: datetime, **kwargs: object) -> Reservation:
     return Reservation(
         title=title,
@@ -344,7 +480,6 @@ async def test_flight_reminder_fires(
     config_dir: Path,
     mock_config_entry: MockConfigEntry,
     mock_create_client: FakeTrekClient,
-    device_registry: dr.DeviceRegistry,
     freezer,  # type: ignore[no-untyped-def]
     name: str,
     hours: int,
@@ -365,51 +500,253 @@ async def test_flight_reminder_fires(
             _flight("Alfa Pendular", departure, id=92, type="train"),
         ),
     )
-    phone = MockConfigEntry(domain="mobile_app")
-    phone.add_to_hass(hass)
-    device = device_registry.async_get_or_create(
-        config_entry_id=phone.entry_id, identifiers={("mobile_app", "pixel")}
-    )
-    sent = _mock_mobile_app(hass)
-    target = config_dir / "blueprints" / "automation" / DOMAIN
-    target.mkdir(parents=True)
-    shutil.copyfile(BLUEPRINTS_SOURCE / name, target / name)
     await _setup(hass, mock_config_entry)
-    calendar = er.async_get(hass).async_get_entity_id(
-        Platform.CALENDAR, DOMAIN, f"{mock_config_entry.entry_id}_trips"
-    )
-    link = "https://example.com/check-in"
-
-    assert await async_setup_component(
+    sent = await _use_blueprint(
         hass,
-        "automation",
+        config_dir,
+        name,
         {
-            "automation": {
-                "use_blueprint": {
-                    "path": f"{DOMAIN}/{name}",
-                    "input": {
-                        "calendar": calendar,
-                        "notify_device": device.id,
-                        "link": link,
-                    },
-                }
-            }
+            "calendar": _entity_id(hass, mock_config_entry, Platform.CALENDAR, "trips"),
+            "link": LINK,
         },
     )
-    await hass.async_block_till_done()
-    while dt_util.now() < trigger_at + timedelta(minutes=15):
-        freezer.tick(timedelta(minutes=5))
-        async_fire_time_changed(hass)
-        await hass.async_block_till_done()
-    # Before asserting: a calendar trigger left on fails the test on lingering timers.
-    await hass.services.async_call(
-        "automation", "turn_off", {"entity_id": "all"}, blocking=True
-    )
+    await _run_until(hass, freezer, trigger_at + timedelta(minutes=15))
 
     assert sent == [
         {
             "title": title,
             "message": message,
-            "data": {"url": link, "clickAction": link},
+            "data": {"url": LINK, "clickAction": LINK},
         }
     ]
+
+
+def _next_trip_tomorrow(
+    client: FakeTrekClient,
+    reservations: tuple[Reservation, ...],
+    packed: int | None,
+    *,
+    back_to_back: bool = True,
+) -> None:
+    """Make a trip start tomorrow, with three packing items or no packing list.
+
+    Back to back, the Lisbon trip ends today and Tokyo starts tomorrow;
+    otherwise Lisbon starts tomorrow and there is no current trip.
+    """
+    packing = (
+        None
+        if packed is None
+        else checklist(
+            *((item, index < packed) for index, item in enumerate(("A", "B", "C")))
+        )
+    )
+    if back_to_back:
+        changes = {6: {"end_date": TODAY}, 7: {"start_date": TOMORROW}}
+        next_id = 7
+    else:
+        changes = {6: {"start_date": TOMORROW}}
+        next_id = 6
+    for trip_id, dates in changes.items():
+        detail = client.details[trip_id]
+        trip = replace(detail.trip, **dates)
+        client.trips = [trip if item.id == trip_id else item for item in client.trips]
+        client.details[trip_id] = replace(detail, trip=trip)
+    client.details[next_id] = replace(
+        client.details[next_id], reservations=reservations, packing=packing
+    )
+
+
+@pytest.mark.parametrize("auth_kind", [AuthKind.OAUTH])
+@pytest.mark.parametrize("platforms", [[Platform.SENSOR]])
+@pytest.mark.parametrize(
+    ("back_to_back", "reservations", "packed", "message"),
+    [
+        (
+            False,
+            (_flight("HV5953 AMS to LIS", datetime(2026, 12, 29, 8, 40)),),
+            1,
+            "Lisbon Winter Break departs tomorrow at 08:40. "
+            "2 packing items are still unchecked.",
+        ),
+        (
+            False,
+            (),
+            2,
+            "Lisbon Winter Break departs tomorrow. 1 packing item is still unchecked.",
+        ),
+        (
+            False,
+            (),
+            3,
+            "Lisbon Winter Break departs tomorrow. Everything is packed.",
+        ),
+        (
+            False,
+            (_flight("HV5953 AMS to LIS", datetime(2026, 12, 29, 8, 40)),),
+            None,
+            "Lisbon Winter Break departs tomorrow at 08:40.",
+        ),
+        (
+            False,
+            (_flight("HV5951 AMS to LIS", datetime(2026, 12, 29, 0, 0)),),
+            3,
+            "Lisbon Winter Break departs tomorrow at 00:00. Everything is packed.",
+        ),
+        (
+            True,
+            (_flight("KL861 AMS-HND", datetime(2026, 12, 29, 14, 30)),),
+            0,
+            "Tokyo Spring departs tomorrow at 14:30. "
+            "3 packing items are still unchecked.",
+        ),
+    ],
+)
+async def test_packing_reminder_fires(
+    hass: HomeAssistant,
+    config_dir: Path,
+    mock_config_entry: MockConfigEntry,
+    mock_create_client: FakeTrekClient,
+    freezer,  # type: ignore[no-untyped-def]
+    back_to_back: bool,
+    reservations: tuple[Reservation, ...],
+    packed: int | None,
+    message: str,
+) -> None:
+    """The evening before departure the reminder fires once, at the set time.
+
+    Back to back, it is about the next trip while you are still on the other.
+    """
+    _next_trip_tomorrow(
+        mock_create_client, reservations, packed, back_to_back=back_to_back
+    )
+    await _setup(hass, mock_config_entry)
+    inputs = {
+        "next_trip": _entity_id(hass, mock_config_entry, Platform.SENSOR, "next_trip"),
+        "link": LINK,
+    }
+    sent = await _use_blueprint(hass, config_dir, "packing_reminder.yaml", inputs)
+
+    await _run_until(hass, freezer, dt_util.now() + timedelta(hours=8, minutes=50))
+    assert sent == []
+    await hass.services.async_call(
+        "automation", "turn_on", {"entity_id": "all"}, blocking=True
+    )
+    # 19:00 tonight, then on the day of departure nothing more.
+    await _run_until(hass, freezer, dt_util.now() + timedelta(days=1, hours=1))
+
+    trip = "Tokyo Spring" if back_to_back else "Lisbon Winter Break"
+    assert sent == [
+        {
+            "title": f"Pack for {trip}",
+            "message": message,
+            "data": {"url": LINK, "clickAction": LINK},
+        }
+    ]
+
+
+@pytest.mark.parametrize("auth_kind", [AuthKind.OAUTH])
+@pytest.mark.parametrize("platforms", [[Platform.SENSOR]])
+async def test_packing_reminder_skips_without_trip_tomorrow(
+    hass: HomeAssistant,
+    config_dir: Path,
+    mock_config_entry: MockConfigEntry,
+    mock_create_client: FakeTrekClient,
+    freezer,  # type: ignore[no-untyped-def]
+) -> None:
+    """While on a trip, with the next one months away, nothing is sent."""
+    await _setup(hass, mock_config_entry)
+    sent = await _use_blueprint(
+        hass,
+        config_dir,
+        "packing_reminder.yaml",
+        {
+            "next_trip": _entity_id(
+                hass, mock_config_entry, Platform.SENSOR, "next_trip"
+            ),
+            "time": "12:00:00",
+        },
+    )
+    await _run_until(hass, freezer, dt_util.now() + timedelta(days=3))
+
+    assert sent == []
+
+
+@pytest.mark.parametrize("remind_without_time", [True, False])
+async def test_hotel_check_out_reminder_fires(
+    hass: HomeAssistant,
+    config_dir: Path,
+    mock_config_entry: MockConfigEntry,
+    mock_create_client: FakeTrekClient,
+    freezer,  # type: ignore[no-untyped-def]
+    remind_without_time: bool,
+) -> None:
+    """A timed check-out fires at the offset, one without a time the day before.
+
+    Check-ins and other bookings never fire.
+    """
+    detail = mock_create_client.details[6]
+    mock_create_client.details[6] = replace(
+        detail,
+        reservations=(
+            Reservation(
+                title="Hotel Avenida",
+                type="hotel",
+                status="confirmed",
+                location="Lisbon",
+                start=datetime.combine(TODAY, time(13, 0)),
+                end=None,
+                id=12,
+                trip_id=6,
+            ),
+        ),
+        accommodations=(
+            Accommodation(
+                name="Hotel Avenida",
+                address="Av. da Liberdade 1",
+                start_date=date(2026, 12, 26),
+                end_date=TODAY,
+                check_in=time(15, 0),
+                check_out=time(13, 0),
+            ),
+            # Check-in today at 13:00; check-out tomorrow without a time.
+            Accommodation(
+                name="Pousada Porto",
+                address=None,
+                start_date=TODAY,
+                end_date=TOMORROW,
+                check_in=time(13, 0),
+                check_out=None,
+            ),
+        ),
+    )
+    await _setup(hass, mock_config_entry)
+    sent = await _use_blueprint(
+        hass,
+        config_dir,
+        "hotel_check_out_reminder.yaml",
+        {
+            "calendar": _entity_id(hass, mock_config_entry, Platform.CALENDAR, "trips"),
+            "remind_without_time": remind_without_time,
+        },
+    )
+    # Past both triggers of tomorrow's all-day check-out (19:00 and 23:00 tonight).
+    await _run_until(
+        hass,
+        freezer,
+        dt_util.start_of_local_day(TOMORROW) + timedelta(hours=1),
+        timedelta(minutes=10),
+    )
+
+    timed = {
+        "title": "Check-out at 13:00",
+        "message": "Check out of Hotel Avenida at 13:00. "
+        "Pack your bags and check the room for anything left behind.",
+        "data": {},
+    }
+    without_time = {
+        "title": "Check-out on Tue 29 Dec",
+        "message": "Check out of Pousada Porto on Tue 29 Dec. TREK has no "
+        "check-out time for this stay, so check your booking.",
+        "data": {},
+    }
+    assert sent == ([timed, without_time] if remind_without_time else [timed])

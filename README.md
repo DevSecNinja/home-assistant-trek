@@ -81,7 +81,7 @@ trip you are on, otherwise the next one.
 | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Trip status                                                                                      | `travelling`, `upcoming` or `none`                                                                                                              |
 | Travelling (binary sensor)                                                                       | On while a trip is in progress                                                                                                                  |
-| Current trip / Next trip                                                                         | Trip title, dates and currency as attributes                                                                                                    |
+| Current trip / Next trip                                                                         | Trip title, dates and currency as attributes; the next trip also has its departure and packing progress                                         |
 | Current trip day                                                                                 | Day number of the trip in progress                                                                                                              |
 | Days until next trip                                                                             | Whole days until the next trip starts                                                                                                           |
 | Departure / Return                                                                               | Start of the first and end of the last transport booking of the focus trip, otherwise midnight of the start date and the day after the end date |
@@ -106,9 +106,11 @@ Home Assistant time zone.
 
 In the calendar, a booking has the description `Type: <type>` (for example
 `Type: flight`) with `Status: <status>` on a second line when TREK knows it.
-The [blueprints](#automation-blueprints) rely on this format, and so can your
-own automations: a change to it is announced as a breaking change in the
-release notes.
+Stays appear as `Check-in: <name>` and `Check-out: <name>` without a
+description, as all-day events when TREK has no time. The
+[blueprints](#automation-blueprints) rely on this format and on the attributes
+of the next trip sensor, and so can your own automations: a change to either
+is announced as a breaking change in the release notes.
 
 For dashboards, see [Cards and dashboard](#cards-and-dashboard).
 
@@ -132,15 +134,16 @@ automation:
 ## Automation blueprints
 
 The integration comes with automation blueprints that send a notification to a
-phone with the Home Assistant Companion app before every flight in the TREK
-calendar. Connecting and return flights are included and cancelled flights are
-skipped.
+phone with the Home Assistant Companion app: before every flight in the TREK
+calendar, the evening before a trip to pack, and before a hotel check-out.
 
 | Blueprint                                      | Default                                                                                            | Import                                                                                                                                                                                                                                                                                                              |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Flight departure reminder**                  | 3 hours before departure, for example to leave for the airport                                     | [![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDevSecNinja%2Fhome-assistant-trek%2Fblob%2Fmain%2Fcustom_components%2Ftrek%2Fblueprints%2Fflight_departure_reminder.yaml)      |
 | **Flight check-in reminder**                   | 24 hours before departure, when online check-in usually opens: check in and change your seat       | [![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDevSecNinja%2Fhome-assistant-trek%2Fblob%2Fmain%2Fcustom_components%2Ftrek%2Fblueprints%2Fflight_check_in_reminder.yaml)       |
 | **Seat selection reminder for status members** | 72 hours before departure, for frequent flyers whose status opens seat selection or check-in early | [![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDevSecNinja%2Fhome-assistant-trek%2Fblob%2Fmain%2Fcustom_components%2Ftrek%2Fblueprints%2Fflight_seat_selection_reminder.yaml) |
+| **Packing reminder**                           | 19:00 the evening before a trip departs, with the number of unchecked packing items                | [![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDevSecNinja%2Fhome-assistant-trek%2Fblob%2Fmain%2Fcustom_components%2Ftrek%2Fblueprints%2Fpacking_reminder.yaml)               |
+| **Hotel check-out reminder**                   | 1 hour before check-out, or 19:00 the day before when TREK has no check-out time                   | [![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDevSecNinja%2Fhome-assistant-trek%2Fblob%2Fmain%2Fcustom_components%2Ftrek%2Fblueprints%2Fhotel_check_out_reminder.yaml)       |
 
 When the automation integration is loaded, TREK copies these blueprints to
 `blueprints/automation/trek/` when you add the integration and at every start.
@@ -153,8 +156,9 @@ To use one, go to **Settings > Automations & scenes > Blueprints**, pick the
 blueprint and choose:
 
 - the TREK calendar and the phone to notify;
-- how long before departure to notify. Pick a time or type your own, for
-  example `-30:00:00` for an airline whose check-in opens 30 hours ahead;
+- how long before departure (or check-out) to notify. Pick a time or type
+  your own, for example `-30:00:00` for an airline whose check-in opens 30
+  hours ahead;
 - optionally your own title and message, a link to open when you tap the
   notification (such as the airline's check-in page) and extra actions.
 
@@ -163,7 +167,25 @@ Title and message can use `{{ flight }}` (the booking title, such as
 `{{ departure_date }}` and `{{ hours_left }}`. Flights come from the
 current and the next trip, like the other booking entities. A flight is a TREK
 booking of type **Flight**; the reminder fires at the chosen time before its
-start time.
+start time. Connecting and return flights are included and cancelled flights
+are skipped.
+
+The **packing reminder** uses the next trip sensor instead of the calendar.
+Choose the time to notify (19:00 by default). It fires when the next trip
+starts tomorrow, also when you are still on another trip, and not on other
+days. The packing count needs OAuth, because API keys cannot read packing
+lists. Title and message can use `{{ trip }}`, `{{ departure }}` (time, empty
+when TREK knows no departure time), `{{ departure_date }}`, `{{ open_items }}`
+and `{{ packing }}` (for example `2 packing items are still unchecked.`).
+
+The **hotel check-out reminder** uses the check-out events of the stays in the
+TREK calendar and works like the flight reminders, 1 hour before check-out by
+default. Check-ins and bookings are skipped. When TREK has no check-out time
+for a stay, it reminds you at 19:00 the day before to check your booking
+instead, with its own title and message. You can change that time or turn it
+off under **Check-outs without a time**. Title and message can use
+`{{ hotel }}`, `{{ address }}`, `{{ check_out }}` (time, empty without one) and
+`{{ check_out_date }}`.
 
 ## Cards and dashboard
 

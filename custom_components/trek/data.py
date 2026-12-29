@@ -52,8 +52,11 @@ class TrekSnapshot:
     ``departure``/``return_`` belong to the focus trip: the first/last timed
     transport booking (flight, train, bus, car, ferry) on its first/last day,
     otherwise local midnight of the start date and of the day after the end
-    date. ``next_reservation`` is the next booking starting at or after the
-    refresh time across the current and upcoming trip.
+    date. ``next_departure`` is the first timed transport booking on the
+    first day of ``upcoming``, also while a current trip is in progress, and
+    ``None`` without one (no midnight fallback). ``next_reservation`` is the next
+    booking starting at or after the refresh time across the current and
+    upcoming trip.
     Fields are ``None`` when the data is unavailable, and empty/zero when TREK
     reports nothing. ``missing_scopes`` are the optional scopes the
     credentials lack (see :mod:`.scopes`); data of ``blocked_features`` is
@@ -77,6 +80,7 @@ class TrekSnapshot:
     granted_scopes: frozenset[str] | None = None
     missing_scopes: tuple[str, ...] = field(default_factory=tuple)
     blocked_features: frozenset[Feature] = field(default_factory=frozenset)
+    next_departure: datetime | None = None
 
     @property
     def focus(self) -> TripDetail | None:

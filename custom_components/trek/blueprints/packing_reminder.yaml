@@ -1,0 +1,105 @@
+---
+blueprint:
+  name: TREK packing reminder
+  description: >-
+    Notifies a phone in the evening before the next trip departs, with the
+    number of packing items that are still unchecked. This also works while
+    you are still on another trip. Nothing is sent on days when no trip
+    departs the next day. Title and message can use {{ trip }} (the trip
+    title), {{ departure }} (time, empty when TREK knows no departure time),
+    {{ departure_date }}, {{ open_items }} and {{ packing }} (a sentence
+    about the packing list, empty when TREK doesn't share it).
+  domain: automation
+  author: DevSecNinja
+  homeassistant:
+    min_version: 2026.10.0
+  source_url: https://github.com/DevSecNinja/home-assistant-trek/blob/main/custom_components/trek/blueprints/packing_reminder.yaml
+  input:
+    next_trip:
+      name: TREK next trip
+      description: The next trip sensor.
+      selector:
+        entity:
+          filter:
+            - integration: trek
+              domain: sensor
+    notify_device:
+      name: Phone
+      description: The device to notify, with the Home Assistant Companion app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    time:
+      name: Time
+      description: When to notify on the evening before departure.
+      default: "19:00:00"
+      selector:
+        time:
+    title:
+      name: Title
+      default: "Pack for {{ trip }}"
+      selector:
+        text:
+    message:
+      name: Message
+      default: "{{ trip }} departs tomorrow{{ ' at ' ~ departure if departure }}. {{ packing }}"
+      selector:
+        text:
+          multiline: true
+    link:
+      name: Link (optional)
+      description: >-
+        A page to open when the notification is tapped, for example the TREK
+        packing list.
+      default: ""
+      selector:
+        text:
+          type: url
+    extra_actions:
+      name: Extra actions (optional)
+      description: Run after the notification is sent.
+      default: []
+      selector:
+        action:
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input time
+
+variables:
+  next_trip_entity: !input next_trip
+  link: !input link
+  trip: "{{ states(next_trip_entity) if has_value(next_trip_entity) else 'Your trip' }}"
+  starts: "{{ state_attr(next_trip_entity, 'start_date') or '' }}"
+  departs: "{{ as_timestamp(state_attr(next_trip_entity, 'departure'), none) }}"
+  departure: "{{ departs | timestamp_custom('%H:%M') if departs else '' }}"
+  departure_date: >-
+    {{ strptime(starts, '%Y-%m-%d').strftime('%a %-d %b') if starts else '' }}
+  packed: "{{ state_attr(next_trip_entity, 'packing_packed') }}"
+  total: "{{ state_attr(next_trip_entity, 'packing_total') }}"
+  open_items: "{{ total - packed if total is number and packed is number else 0 }}"
+  packing: >-
+    {% if total is not number or total == 0 %}
+    {% elif open_items == 0 %}Everything is packed.
+    {% elif open_items == 1 %}1 packing item is still unchecked.
+    {% else %}{{ open_items }} packing items are still unchecked.
+    {% endif %}
+
+conditions:
+  - alias: The next trip starts tomorrow
+    condition: template
+    value_template: >-
+      {{ starts == (now() + timedelta(days=1)).strftime('%Y-%m-%d') }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: !input title
+    message: !input message
+    data: "{{ {'url': link, 'clickAction': link} if link else {} }}"
+  - alias: Extra actions
+    sequence: !input extra_actions

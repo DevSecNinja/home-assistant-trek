@@ -250,6 +250,15 @@
           },
           "currency": {
             "name": "Currency"
+          },
+          "departure": {
+            "name": "Departure"
+          },
+          "packing_packed": {
+            "name": "Packed items"
+          },
+          "packing_total": {
+            "name": "Packing items"
           }
         }
       },
