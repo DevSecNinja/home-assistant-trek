@@ -228,18 +228,20 @@ class TrekMapPoint(GeolocationEvent):
 
     def _set_point(self, point: MapPoint) -> None:
         # The key (kind, code or name, coordinates) stays the same, but the
-        # name, icon and details can change between refreshes.
+        # icon and details can change between refreshes. A new name gets a
+        # new entity (see async_setup_entry).
         self._point = point
         self._attr_source = SOURCE_TRANSPORT if point.kind == KIND_TRANSPORT else SOURCE
         self._attr_translation_key = point.kind
         self._attr_translation_placeholders = dict(point.placeholders)
-        # Entity.name is a cached property that new placeholders don't
-        # invalidate; drop it like Home Assistant's _attr_ setters do so a
-        # renamed point gets its new friendly name.
-        self.__dict__.pop("name", None)
         self._attr_icon = point.icon
         self._attr_latitude = point.latitude
         self._attr_longitude = point.longitude
+
+    @property
+    def placeholders(self) -> Mapping[str, str]:
+        """Return the name placeholders the entity was added with."""
+        return self._point.placeholders
 
     @property
     def available(self) -> bool:
@@ -297,9 +299,14 @@ async def async_setup_entry(
             hass.async_create_task(gone.async_remove(force_remove=True))
         new: list[TrekMapPoint] = []
         for key, point in points.items():
-            if (existing := entities.get(key)) is not None:
+            existing = entities.get(key)
+            if existing is not None and existing.placeholders == point.placeholders:
                 existing.async_update_point(point)
                 continue
+            # A renamed point gets a new entity: Home Assistant doesn't
+            # refresh the name of an entity after it was added.
+            if existing is not None:
+                hass.async_create_task(existing.async_remove(force_remove=True))
             entities[key] = TrekMapPoint(coordinator, account, point)
             new.append(entities[key])
         if new:

@@ -288,7 +288,7 @@ async def test_renamed_transport_point(
     mock_config_entry: MockConfigEntry,
     mock_create_client: FakeTrekClient,
 ) -> None:
-    """A renamed endpoint keeps its entity (same code and place) but not its name."""
+    """A renamed endpoint (same code and place) replaces its entity."""
     mock_create_client.details[6] = map_detail()
     await setup(hass, mock_config_entry, mock_create_client)
     entity_id = trek_states(hass)["Amsterdam (AMS)"].entity_id
@@ -304,9 +304,8 @@ async def test_renamed_transport_point(
     )
     await mock_config_entry.runtime_data.coordinator.async_refresh()
     await hass.async_block_till_done()
-    state = hass.states.get(entity_id)
-    assert state is not None
-    assert state.attributes["friendly_name"] == "Schiphol (AMS)"
+    assert hass.states.get(entity_id) is None
+    assert trek_states(hass)["Schiphol (AMS)"].attributes["code"] == "AMS"
     assert "Amsterdam (AMS)" not in trek_states(hass)
 
 
