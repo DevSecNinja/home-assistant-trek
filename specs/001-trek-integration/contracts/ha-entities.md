@@ -25,7 +25,7 @@ installs keep their current setting.
 | `current_trip_day`                                  | Current trip day     | day number (1-based), `None` if none                  | none, unit none, MEASUREMENT      | `days_total`                                                                                    |
 | `next_trip`                                         | Next trip            | title of the upcoming trip                            | none                              | `trip_id`, `start_date`, `end_date`, `currency`, `departure`, `packing_packed`, `packing_total` |
 | `days_until_next_trip`                              | Days until next trip | whole days from today                                 | DURATION, `d`                     | none                                                                                            |
-| `last_trip`                                         | Last trip            | title of the most recently ended trip, `None` if none | none                              | `trip_id`, `start_date`, `end_date`, `currency`                                                 |
+| `last_trip`                                         | Last trip            | title of the most recently ended trip, `None` if none | none                              | `trip_id`, `start_date`, `end_date`, `currency`, `countries` (when known)                       |
 | `days_since_last_trip`                              | Days since last trip | whole days since its end date                         | DURATION, `d`                     | none                                                                                            |
 | `trip_departure`                                    | Departure            | aware datetime of focus trip departure                | TIMESTAMP                         | `trip_id`                                                                                       |
 | `trip_return`                                       | Return               | aware datetime of focus trip return                   | TIMESTAMP                         | `trip_id`                                                                                       |
@@ -49,6 +49,16 @@ like the current and next trip: trips without both dates are ignored, and
 archived trips only count with the "include archived trips" option. It needs
 no extra request, so it works with every credential type, and its day counters
 change with the refresh right after local midnight.
+
+`countries` (ISO codes, most visited first, empty when none of the trip's
+places has a country) comes from `last_trip.countries` of the `/stats`
+response the API-key connection already fetches. TREK's last trip is the started
+trip with the latest end date, which can still be under way, and has no ID,
+so the countries are used only when its title, start date and end date equal
+those of the last trip. The attribute is left out when they differ, without
+the `stats` scope, and on OAuth: MCP has no per-trip country list
+(`get_atlas_stats.lastTrip` names one country, and the per-country `lastVisit`
+dates mix in other trips).
 
 Stats and bucket-list sensors are created only when the respective data was
 available at first refresh (an API key without the scope does not create them).

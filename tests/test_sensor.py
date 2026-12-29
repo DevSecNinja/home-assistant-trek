@@ -28,6 +28,7 @@ from syrupy.assertion import SnapshotAssertion
 from custom_components.trek.api import (
     AuthKind,
     BucketItem,
+    StatsTrip,
     TrekAccount,
     TrekConnectionError,
     TrekPermissionError,
@@ -36,7 +37,7 @@ from custom_components.trek.const import DOMAIN
 from custom_components.trek.data import TripStatus
 from custom_components.trek.sensor import BUCKET_LIST_MAX_ITEMS
 
-from .common import CURRENT, PAST, UPCOMING, FakeTrekClient
+from .common import CURRENT, PAST, STATS, UPCOMING, FakeTrekClient
 
 
 @pytest.fixture(autouse=True)
@@ -405,9 +406,32 @@ async def test_last_trip(
         "end_date": "2026-06-10",
         "currency": "ISK",
     }
+    assert "countries" not in last.attributes
     days = _state(hass, init_integration, "days_since_last_trip")
     assert days.state == "201"
     assert days.attributes[ATTR_UNIT_OF_MEASUREMENT] == "d"
+
+
+async def test_last_trip_countries(
+    hass: HomeAssistant, fake_client: FakeTrekClient, init_integration: MockConfigEntry
+) -> None:
+    """The countries come from TREK's statistics when they name the same trip."""
+    named = StatsTrip(
+        title=PAST.title,
+        start_date=PAST.start_date,
+        end_date=PAST.end_date,
+        countries=("IS", "GL"),
+    )
+    fake_client.stats = replace(STATS, last_trip=named)
+    await _refresh(hass, init_integration)
+    last = _state(hass, init_integration, "last_trip")
+    assert last.attributes["countries"] == ["IS", "GL"]
+
+    fake_client.stats = replace(STATS, last_trip=replace(named, title=CURRENT.title))
+    await _refresh(hass, init_integration)
+    last = _state(hass, init_integration, "last_trip")
+    assert "countries" not in last.attributes
+    assert last.attributes["trip_id"] == 8
 
 
 async def test_without_last_trip(

@@ -145,8 +145,28 @@ class TripDetail:
 
 
 @dataclass(frozen=True, slots=True)
+class StatsTrip:
+    """The last trip as TREK's statistics name it, with its countries.
+
+    TREK has no trip id here, and its last trip is the started trip with the
+    latest end date, which can still be under way. ``countries`` are
+    upper-case ISO codes, most visited first; empty when none of the trip's
+    places has a country.
+    """
+
+    title: str
+    start_date: date | None
+    end_date: date | None
+    countries: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class TravelStats:
-    """Lifetime travel statistics."""
+    """Lifetime travel statistics.
+
+    ``last_trip`` is ``None`` when the transport does not name it with its
+    countries (MCP).
+    """
 
     total_trips: int
     countries: int
@@ -154,6 +174,7 @@ class TravelStats:
     places: int
     days: int
     distance_km: float
+    last_trip: StatsTrip | None = None
 
 
 @dataclass(frozen=True, slots=True)

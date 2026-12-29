@@ -69,6 +69,14 @@ def _next_trip_attrs(data: TrekSnapshot) -> dict[str, Any] | None:
     }
 
 
+def _last_trip_attrs(data: TrekSnapshot) -> dict[str, Any] | None:
+    if (attrs := _trip_attrs(data.last)) is None:
+        return None
+    if data.last_countries is not None:
+        attrs["countries"] = list(data.last_countries)
+    return attrs
+
+
 def _current_day(data: TrekSnapshot) -> int | None:
     if data.current is None or data.current.trip.start_date is None:
         return None
@@ -230,7 +238,7 @@ SENSORS: tuple[TrekSensorEntityDescription, ...] = (
         key="last_trip",
         translation_key="last_trip",
         value_fn=lambda data: data.last.title if data.last else None,
-        attr_fn=lambda data: _trip_attrs(data.last),
+        attr_fn=_last_trip_attrs,
     ),
     TrekSensorEntityDescription(
         key="days_since_last_trip",
@@ -401,6 +409,7 @@ class TrekSensor(TrekEntity, SensorEntity):
             "start_date",
             "end_date",
             "currency",
+            "countries",
             "days_total",
             "type",
             "start",

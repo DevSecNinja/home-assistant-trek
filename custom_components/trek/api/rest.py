@@ -42,6 +42,7 @@ from .models import (
     Day,
     Place,
     Reservation,
+    StatsTrip,
     TravelStats,
     TrekAccount,
     Trip,
@@ -177,6 +178,7 @@ class TrekRestClient:
             places=count(data.get("total_places")),
             days=count(data.get("total_days")),
             distance_km=num(data.get("total_distance_km")),
+            last_trip=_parse_stats_trip(data.get("last_trip")),
         )
 
     async def async_get_bucket_list(self) -> list[BucketItem]:
@@ -254,6 +256,24 @@ def _raise_for_status(resp: RawResponse) -> None:
         scope = resp.error_field("required_scope")
         raise TrekPermissionError(message, (scope,) if scope else ())
     raise TrekResponseError(f"HTTP {resp.status}: {message}")
+
+
+def _parse_stats_trip(data: Any) -> StatsTrip | None:
+    """``last_trip`` of ``/stats``; ``None`` without a title or ``countries``."""
+    if not isinstance(data, dict) or not isinstance(title := data.get("title"), str):
+        return None
+    if not isinstance(countries := data.get("countries"), list):
+        return None
+    return StatsTrip(
+        title=title,
+        start_date=opt_date(data.get("start_date")),
+        end_date=opt_date(data.get("end_date")),
+        countries=tuple(
+            dict.fromkeys(
+                code.upper() for code in countries if isinstance(code, str) and code
+            )
+        ),
+    )
 
 
 def _parse_day(data: JsonObject) -> Day:

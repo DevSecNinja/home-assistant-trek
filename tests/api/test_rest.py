@@ -19,6 +19,7 @@ from custom_components.trek.api import (
     Day,
     Place,
     Reservation,
+    StatsTrip,
     TravelStats,
     TrekAuthError,
     TrekConnectionError,
@@ -464,8 +465,58 @@ async def test_get_stats(
 ) -> None:
     aioclient_mock.get(f"{V1}/stats", **ok(load("api_v1_stats")))
     assert await client.async_get_stats() == TravelStats(
-        total_trips=2, countries=2, cities=4, places=15, days=7, distance_km=0.0
+        total_trips=2,
+        countries=2,
+        cities=4,
+        places=15,
+        days=7,
+        distance_km=0.0,
+        last_trip=StatsTrip(
+            title="E2E Lisbon city break",
+            start_date=date(2026, 12, 26),
+            end_date=date(2026, 12, 31),
+            countries=("PT",),
+        ),
     )
+
+
+@pytest.mark.parametrize(
+    ("last_trip", "expected"),
+    [
+        (None, None),
+        ({"start_date": "2026-10-14", "countries": ["IT"]}, None),
+        ({"title": "Rome", "country": "IT"}, None),
+        (
+            {"title": "Rome", "start_date": None, "countries": []},
+            StatsTrip(title="Rome", start_date=None, end_date=None, countries=()),
+        ),
+        (
+            {
+                "title": "Rome",
+                "start_date": "2026-10-14",
+                "end_date": "2026-10-17",
+                "countries": ["it", "VA", "", 3, "IT"],
+            },
+            StatsTrip(
+                title="Rome",
+                start_date=date(2026, 10, 14),
+                end_date=date(2026, 10, 17),
+                countries=("IT", "VA"),
+            ),
+        ),
+    ],
+)
+async def test_get_stats_last_trip(
+    client: TrekRestClient,
+    aioclient_mock: AiohttpClientMocker,
+    last_trip: Any,
+    expected: StatsTrip | None,
+) -> None:
+    """``last_trip`` needs a title and a ``countries`` list (older TREK)."""
+    aioclient_mock.get(
+        f"{V1}/stats", **ok({**load("api_v1_stats"), "last_trip": last_trip})
+    )
+    assert (await client.async_get_stats()).last_trip == expected
 
 
 async def test_get_bucket_list(
