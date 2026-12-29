@@ -13,6 +13,7 @@ for (const element of [
   "trek-bookings-card",
   "trek-stats-card",
   "trek-packing-card",
+  "trek-map-card",
   "trek-card-editor",
   "ll-strategy-dashboard-trek",
 ]) {

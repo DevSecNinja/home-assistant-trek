@@ -29,14 +29,14 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 // node_modules/@lit/reactive-element/css-tag.js
-var f = globalThis, re = f.ShadowRoot && (f.ShadyCSS === void 0 || f.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, p = Symbol(), se = /* @__PURE__ */ new WeakMap(), i = class {
+var f = globalThis, p = f.ShadowRoot && (f.ShadyCSS === void 0 || f.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, m = Symbol(), se = /* @__PURE__ */ new WeakMap(), i = class {
 	constructor(e, t, n) {
-		if (this._$cssResult$ = !0, n !== p) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+		if (this._$cssResult$ = !0, n !== m) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
 		this.cssText = e, this.t = t;
 	}
 	get styleSheet() {
 		let e = this.o, t = this.t;
-		if (re && e === void 0) {
+		if (p && e === void 0) {
 			let n = t !== void 0 && t.length === 1;
 			n && (e = se.get(t)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), n && se.set(t, e));
 		}
@@ -45,27 +45,27 @@ var f = globalThis, re = f.ShadowRoot && (f.ShadyCSS === void 0 || f.ShadyCSS.na
 	toString() {
 		return this.cssText;
 	}
-}, a = (e) => new i(typeof e == "string" ? e : e + "", void 0, p), o = (e, ...t) => new i(e.length === 1 ? e[0] : t.reduce((t, n, r) => t + ((e) => {
+}, a = (e) => new i(typeof e == "string" ? e : e + "", void 0, m), o = (e, ...t) => new i(e.length === 1 ? e[0] : t.reduce((t, n, r) => t + ((e) => {
 	if (!0 === e._$cssResult$) return e.cssText;
 	if (typeof e == "number") return e;
 	throw Error("Value passed to 'css' function must be a 'css' function result: " + e + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
-})(n) + e[r + 1], e[0]), e, p), s = (e, t) => {
-	if (re) e.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
+})(n) + e[r + 1], e[0]), e, m), s = (e, t) => {
+	if (p) e.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
 	else for (let n of t) {
 		let t = document.createElement("style"), r = f.litNonce;
 		r !== void 0 && t.setAttribute("nonce", r), t.textContent = n.cssText, e.appendChild(t);
 	}
-}, c = re ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((e) => {
+}, c = p ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((e) => {
 	let t = "";
 	for (let n of e.cssRules) t += n.cssText;
 	return a(t);
 })(e) : e, 
 // node_modules/@lit/reactive-element/reactive-element.js
-{ is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: ee, getOwnPropertySymbols: te, getPrototypeOf: ne } = Object, e = globalThis, t = e.trustedTypes, ie = t ? t.emptyScript : "", n = e.reactiveElementPolyfillSupport, m = (e, t) => e, h = {
+{ is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: ee, getOwnPropertySymbols: te, getPrototypeOf: ne } = Object, e = globalThis, t = e.trustedTypes, re = t ? t.emptyScript : "", n = e.reactiveElementPolyfillSupport, h = (e, t) => e, ie = {
 	toAttribute(e, t) {
 		switch (t) {
 			case Boolean:
-				e = e ? ie : null;
+				e = e ? re : null;
 				break;
 			case Object:
 			case Array: e = e == null ? e : JSON.stringify(e);
@@ -93,7 +93,7 @@ var f = globalThis, re = f.ShadowRoot && (f.ShadyCSS === void 0 || f.ShadyCSS.na
 }, ae = (e, t) => !l(e, t), oe = {
 	attribute: !0,
 	type: String,
-	converter: h,
+	converter: ie,
 	reflect: !1,
 	useDefault: !1,
 	hasChanged: ae
@@ -135,13 +135,13 @@ var g = class extends HTMLElement {
 		return this.elementProperties.get(e) ?? oe;
 	}
 	static _$Ei() {
-		if (this.hasOwnProperty(m("elementProperties"))) return;
+		if (this.hasOwnProperty(h("elementProperties"))) return;
 		let e = ne(this);
 		e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
 	}
 	static finalize() {
-		if (this.hasOwnProperty(m("finalized"))) return;
-		if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(m("properties"))) {
+		if (this.hasOwnProperty(h("finalized"))) return;
+		if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(h("properties"))) {
 			let e = this.properties, t = [...ee(e), ...te(e)];
 			for (let n of t) this.createProperty(n, e[n]);
 		}
@@ -203,14 +203,14 @@ var g = class extends HTMLElement {
 	_$ET(e, t) {
 		let n = this.constructor.elementProperties.get(e), r = this.constructor._$Eu(e, n);
 		if (r !== void 0 && !0 === n.reflect) {
-			let i = (n.converter?.toAttribute === void 0 ? h : n.converter).toAttribute(t, n.type);
+			let i = (n.converter?.toAttribute === void 0 ? ie : n.converter).toAttribute(t, n.type);
 			this._$Em = e, i == null ? this.removeAttribute(r) : this.setAttribute(r, i), this._$Em = null;
 		}
 	}
 	_$AK(e, t) {
 		let n = this.constructor, r = n._$Eh.get(e);
 		if (r !== void 0 && this._$Em !== r) {
-			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? h : e.converter;
+			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? ie : e.converter;
 			this._$Em = r;
 			let a = i.fromAttribute(t, e.type);
 			this[r] = a ?? this._$Ej?.get(r) ?? a, this._$Em = null;
@@ -283,7 +283,7 @@ var g = class extends HTMLElement {
 	updated(e) {}
 	firstUpdated(e) {}
 };
-g.elementStyles = [], g.shadowRootOptions = { mode: "open" }, g[m("elementProperties")] = /* @__PURE__ */ new Map(), g[m("finalized")] = /* @__PURE__ */ new Map(), n?.({ ReactiveElement: g }), (e.reactiveElementVersions ??= []).push("2.1.2");
+g.elementStyles = [], g.shadowRootOptions = { mode: "open" }, g[h("elementProperties")] = /* @__PURE__ */ new Map(), g[h("finalized")] = /* @__PURE__ */ new Map(), n?.({ ReactiveElement: g }), (e.reactiveElementVersions ??= []).push("2.1.2");
 // node_modules/lit-html/lit-html.js
 var r = globalThis, ce = (e) => e, _ = r.trustedTypes, le = _ ? _.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ue = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, de = "?" + v, et = `<${de}>`, y = document, b = () => y.createComment(""), x = (e) => e === null || typeof e != "object" && typeof e != "function", S = Array.isArray, tt = "[ 	\n\f\r]", C = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, nt = /-->/g, rt = />/g, w = RegExp(`>|${tt}(?:([^\\s"'>=/]+)(${tt}*=${tt}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), it = /'/g, at = /"/g, ot = /^(?:script|style|textarea|title)$/i, T = ((e) => (t, ...n) => ({
@@ -322,7 +322,7 @@ var lt = (e, t) => {
 						index: a,
 						name: r[2],
 						strings: n,
-						ctor: r[1] === "." ? dt : r[1] === "?" ? en : r[1] === "@" ? tn : M
+						ctor: r[1] === "." ? en : r[1] === "?" ? tn : r[1] === "@" ? nn : j
 					}), i.removeAttribute(e);
 				} else e.startsWith(v) && (c.push({
 					type: 6,
@@ -382,7 +382,7 @@ var ut = class {
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
-				s.type === 2 ? t = new j(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new nn(i, this, e)), this._$AV.push(t), s = n[++o];
+				s.type === 2 ? t = new dt(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new rn(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
 			a !== s?.index && (i = O.nextNode(), a++);
 		}
@@ -392,7 +392,7 @@ var ut = class {
 		let t = 0;
 		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
 	}
-}, j = class e {
+}, dt = class e {
 	get _$AU() {
 		return this._$AM?._$AU ?? this._$Cv;
 	}
@@ -448,7 +448,7 @@ var ut = class {
 	setConnected(e) {
 		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 	}
-}, M = class {
+}, j = class {
 	get tagName() {
 		return this.element.tagName;
 	}
@@ -470,21 +470,21 @@ var ut = class {
 	j(e) {
 		e === D ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
-}, dt = class extends M {
+}, en = class extends j {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
 		this.element[this.name] = e === D ? void 0 : e;
 	}
-}, en = class extends M {
+}, tn = class extends j {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
 		this.element.toggleAttribute(this.name, !!e && e !== D);
 	}
-}, tn = class extends M {
+}, nn = class extends j {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
@@ -496,7 +496,7 @@ var ut = class {
 	handleEvent(e) {
 		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 	}
-}, nn = class {
+}, rn = class {
 	constructor(e, t, n) {
 		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 	}
@@ -507,17 +507,17 @@ var ut = class {
 		A(this, e);
 	}
 };
-(0, r.litHtmlPolyfillSupport)?.(k, j), (r.litHtmlVersions ??= []).push("3.3.3");
-var rn = (e, t, n) => {
+(0, r.litHtmlPolyfillSupport)?.(k, dt), (r.litHtmlVersions ??= []).push("3.3.3");
+var an = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new j(t.insertBefore(b(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new dt(t.insertBefore(b(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
 }, 
 // node_modules/lit-element/lit-element.js
-N = globalThis, P = class extends g {
+M = globalThis, N = class extends g {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -527,7 +527,7 @@ N = globalThis, P = class extends g {
 	}
 	update(e) {
 		let t = this.render();
-		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = rn(t, this.renderRoot, this.renderOptions);
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = an(t, this.renderRoot, this.renderOptions);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -539,9 +539,9 @@ N = globalThis, P = class extends g {
 		return E;
 	}
 };
-P._$litElement$ = !0, P.finalized = !0, N.litElementHydrateSupport?.({ LitElement: P }), (0, N.litElementPolyfillSupport)?.({ LitElement: P }), (N.litElementVersions ??= []).push("4.2.2");
+N._$litElement$ = !0, N.finalized = !0, M.litElementHydrateSupport?.({ LitElement: N }), (0, M.litElementPolyfillSupport)?.({ LitElement: N }), (M.litElementVersions ??= []).push("4.2.2");
 // src/localize.ts
-var an = {
+var on = {
 	loading: "Loading TREK…",
 	noAccount: "No TREK account found. Add the TREK integration first.",
 	chooseAccount: "Several TREK accounts are set up. Choose one in the card editor.",
@@ -593,6 +593,18 @@ var an = {
 	more: (e) => `and ${e} more`,
 	needsOAuth: "Packing list and to-dos need TREK sign-in with OAuth. Entries that use an API key cannot read them.",
 	itemsError: "Could not load the list items.",
+	mapTitle: "Trip map",
+	noMapTrip: "No current or upcoming trip to show on the map.",
+	noMapPlaces: "This trip has no places with a location yet.",
+	mapError: "Could not load the trip map. Check that the TREK integration is loaded and up to date.",
+	mapUnavailable: "The Home Assistant map could not be loaded.",
+	transportNeedsOAuth: "Flights and trains need TREK sign-in with OAuth to show on the map.",
+	day: (e) => `Day ${e}`,
+	mapLegend: "Days on the map",
+	stay: "Stay",
+	idea: "Idea",
+	openInTrek: "Open in TREK",
+	close: "Close",
 	types: {
 		flight: "Flight",
 		train: "Train",
@@ -614,13 +626,20 @@ var an = {
 	title: "Title",
 	days: "Days ahead",
 	maxItems: "Maximum items",
+	showIdeas: "Show ideas (unplanned places)",
+	showTransport: "Show flights and trains",
+	themeMode: "Map theme",
+	themeAuto: "Follow the theme",
+	themeLight: "Light",
+	themeDark: "Dark",
+	people: "People on the map",
 	editorHelp: "The card finds its entities through the TREK device. Deleting the title text hides the header. The cards are read-only.",
 	dashboardTitle: "Travel",
 	statistics: "Statistics",
 	calendar: "Calendar",
 	strategyName: "TREK",
-	strategyDescription: "Trips, bookings, packing and travel statistics for each TREK account."
-}, on = {
+	strategyDescription: "Trips, a trip map, bookings, packing and travel statistics for each TREK account."
+}, sn = {
 	loading: "TREK laden…",
 	noAccount: "Geen TREK-account gevonden. Voeg eerst de TREK-integratie toe.",
 	chooseAccount: "Er zijn meerdere TREK-accounts ingesteld. Kies er een in de kaarteditor.",
@@ -672,6 +691,18 @@ var an = {
 	more: (e) => `en nog ${e}`,
 	needsOAuth: "De paklijst en taken vereisen aanmelden bij TREK met OAuth. Items met een API-sleutel kunnen ze niet lezen.",
 	itemsError: "De items van de lijst konden niet worden geladen.",
+	mapTitle: "Reiskaart",
+	noMapTrip: "Geen huidige of komende reis om op de kaart te tonen.",
+	noMapPlaces: "Deze reis heeft nog geen plaatsen met een locatie.",
+	mapError: "De reiskaart kon niet worden geladen. Controleer of de TREK-integratie geladen en bijgewerkt is.",
+	mapUnavailable: "De kaart van Home Assistant kon niet worden geladen.",
+	transportNeedsOAuth: "Vluchten en treinen verschijnen alleen op de kaart als je bij TREK aanmeldt met OAuth.",
+	day: (e) => `Dag ${e}`,
+	mapLegend: "Dagen op de kaart",
+	stay: "Verblijf",
+	idea: "Idee",
+	openInTrek: "Openen in TREK",
+	close: "Sluiten",
 	types: {
 		flight: "Vlucht",
 		train: "Trein",
@@ -693,71 +724,108 @@ var an = {
 	title: "Titel",
 	days: "Dagen vooruit",
 	maxItems: "Maximum aantal items",
+	showIdeas: "Ideeën tonen (ongeplande plaatsen)",
+	showTransport: "Vluchten en treinen tonen",
+	themeMode: "Kaartthema",
+	themeAuto: "Volg het thema",
+	themeLight: "Licht",
+	themeDark: "Donker",
+	people: "Personen op de kaart",
 	editorHelp: "De kaart vindt haar entiteiten via het TREK-apparaat. Als je de titeltekst wist, wordt de kop verborgen. De kaarten zijn alleen-lezen.",
 	dashboardTitle: "Reizen",
 	statistics: "Statistieken",
 	calendar: "Agenda",
 	strategyName: "TREK",
-	strategyDescription: "Reizen, boekingen, inpakken en reisstatistieken voor elk TREK-account."
+	strategyDescription: "Reizen, een reiskaart, boekingen, inpakken en reisstatistieken voor elk TREK-account."
 };
-function F(e) {
-	return ((e?.locale?.language ?? e?.language ?? (globalThis.navigator?.language || "en")).toLowerCase().startsWith("nl") ? "nl" : "en") == "nl" ? on : an;
+function P(e) {
+	return ((e?.locale?.language ?? e?.language ?? (globalThis.navigator?.language || "en")).toLowerCase().startsWith("nl") ? "nl" : "en") == "nl" ? sn : on;
 }
 // src/format.ts
-var sn = /^\d{4}-\d{2}-\d{2}$/;
-function I(e) {
+var cn = /^\d{4}-\d{2}-\d{2}$/;
+function F(e) {
 	return e.locale?.language || e.language || "en";
 }
-function L(e) {
+function I(e) {
 	return e.locale?.time_zone === "local" ? Intl.DateTimeFormat().resolvedOptions().timeZone : e.config.time_zone || "UTC";
 }
-function R(e) {
+function ln(e) {
+	let t = e.locale?.time_format;
+	if (t === "12") return !0;
+	if (t === "24") return !1;
+	let n = new Intl.DateTimeFormat(F(e), { hour: "numeric" }).resolvedOptions().hourCycle;
+	return n === "h11" || n === "h12";
+}
+function L(e) {
 	if (typeof e != "string" || !e) return null;
-	let t = sn.test(e), n = new Date(t ? `${e}T00:00:00Z` : e);
+	let t = cn.test(e), n = new Date(t ? `${e}T00:00:00Z` : e);
 	return Number.isNaN(n.getTime()) ? null : {
 		date: n,
 		allDay: t
 	};
 }
-function z(e, t) {
-	return t ? "UTC" : L(e);
+function R(e, t) {
+	return t ? "UTC" : I(e);
 }
-function B(e, t, n = !0) {
-	let r = R(t);
-	return r ? new Intl.DateTimeFormat(I(e), {
+function z(e, t, n = !0) {
+	let r = L(t);
+	return r ? new Intl.DateTimeFormat(F(e), {
 		day: "numeric",
 		month: "short",
 		year: n ? "numeric" : void 0,
-		timeZone: z(e, r.allDay)
+		timeZone: R(e, r.allDay)
 	}).format(r.date) : "";
 }
+function B(e, t, n) {
+	let r = L(t), i = L(n);
+	return !r || !i ? z(e, t) || z(e, n) : new Intl.DateTimeFormat(F(e), {
+		day: "numeric",
+		month: "short",
+		year: "numeric",
+		timeZone: R(e, r.allDay && i.allDay)
+	}).formatRange(r.date, i.date);
+}
 function V(e, t) {
-	let n = R(t);
+	let n = L(t);
 	if (!n || n.allDay) return "";
-	let r = function(e) {
-		let t = e.locale?.time_format;
-		if (t === "12") return !0;
-		if (t === "24") return !1;
-		let n = new Intl.DateTimeFormat(I(e), { hour: "numeric" }).resolvedOptions().hourCycle;
-		return n === "h11" || n === "h12";
-	}(e);
-	return new Intl.DateTimeFormat(I(e), {
+	let r = ln(e);
+	return new Intl.DateTimeFormat(F(e), {
 		hour: r ? "numeric" : "2-digit",
 		minute: "2-digit",
 		hour12: r,
-		timeZone: L(e)
+		timeZone: I(e)
 	}).format(n.date);
 }
 function H(e, t) {
-	let n = R(t);
+	let n = typeof t == "string" ? /^(\d{1,2}):(\d{2})/.exec(t) : null;
+	if (!n || Number(n[1]) > 23 || Number(n[2]) > 59) return "";
+	let r = ln(e);
+	return new Intl.DateTimeFormat(F(e), {
+		hour: r ? "numeric" : "2-digit",
+		minute: "2-digit",
+		hour12: r,
+		timeZone: "UTC"
+	}).format(Date.UTC(1970, 0, 1, Number(n[1]), Number(n[2])));
+}
+function un(e, t) {
+	let n = L(t);
+	return n ? new Intl.DateTimeFormat(F(e), {
+		weekday: "short",
+		day: "numeric",
+		month: "short",
+		timeZone: R(e, n.allDay)
+	}).format(n.date) : "";
+}
+function dn(e, t) {
+	let n = L(t);
 	return n ? n.allDay ? t.slice(0, 10) : new Intl.DateTimeFormat("en-CA", {
 		year: "numeric",
 		month: "2-digit",
 		day: "2-digit",
-		timeZone: L(e)
+		timeZone: I(e)
 	}).format(n.date) : "";
 }
-function U(e, t, n = {}) {
+function er(e, t, n = {}) {
 	let r = e.locale?.number_format === "none" ? { useGrouping: !1 } : {};
 	return new Intl.NumberFormat(function(e) {
 		switch (e.locale?.number_format) {
@@ -775,7 +843,7 @@ function U(e, t, n = {}) {
 			case "quote_decimal": return ["de-CH"];
 			case "none": return "en-US";
 			case "system": return;
-			default: return I(e);
+			default: return F(e);
 		}
 	}(e), {
 		...n,
@@ -783,25 +851,25 @@ function U(e, t, n = {}) {
 	}).format(t);
 }
 // src/model.ts
-var cn = /* @__PURE__ */ new Set([
+var tr = /* @__PURE__ */ new Set([
 	"unknown",
 	"unavailable",
 	""
 ]);
-function W(e, t, n) {
+function U(e, t, n) {
 	let r = t.entities[n];
 	return r ? e.states[r] : void 0;
 }
-function G(e) {
-	return e && !cn.has(e.state) ? e.state : void 0;
+function W(e) {
+	return e && !tr.has(e.state) ? e.state : void 0;
 }
-function K(e) {
-	let t = G(e);
+function G(e) {
+	let t = W(e);
 	if (t === void 0) return;
 	let n = Number(t);
 	return Number.isFinite(n) ? n : void 0;
 }
-var ln = {
+var nr = {
 	w: 7,
 	d: 1,
 	h: 1 / 24,
@@ -810,19 +878,19 @@ var ln = {
 	ms: 1 / 864e5,
 	μs: 1 / 864e8
 };
-function un(e) {
-	let t = K(e);
+function rr(e) {
+	let t = G(e);
 	if (t === void 0) return;
-	let n = ln[q(e.attributes.unit_of_measurement) ?? "d"];
+	let n = nr[K(e.attributes.unit_of_measurement) ?? "d"];
 	return n === void 0 ? void 0 : Math.round(t * n);
 }
-function q(e) {
+function K(e) {
 	return typeof e == "string" && e ? e : void 0;
 }
-function J(e) {
+function ir(e) {
 	return typeof e == "number" && Number.isFinite(e) ? e : void 0;
 }
-var Y = {
+var ar = {
 	flight: "mdi:airplane",
 	train: "mdi:train",
 	bus: "mdi:bus",
@@ -838,14 +906,14 @@ var Y = {
 	check_out: "mdi:door-closed",
 	other: "mdi:bookmark"
 };
-function dn(e) {
-	return Y[e ?? "other"] ?? Y.other;
+function or(e) {
+	return ar[e ?? "other"] ?? ar.other;
 }
-function er(e) {
+function sr(e) {
 	let t = typeof e == "string" ? e.trim().toLowerCase() : "";
-	return t in Y ? t : "other";
+	return t in ar ? t : "other";
 }
-var tr = [
+var cr = [
 	"countries_visited",
 	"cities_visited",
 	"places_visited",
@@ -853,7 +921,7 @@ var tr = [
 	"distance_travelled",
 	"total_trips",
 	"bucket_list"
-], nr = {
+], lr = {
 	countries_visited: "mdi:flag",
 	cities_visited: "mdi:city",
 	places_visited: "mdi:map-marker",
@@ -862,7 +930,7 @@ var tr = [
 	total_trips: "mdi:bag-suitcase",
 	bucket_list: "mdi:format-list-checks"
 };
-function rr(e, t) {
+function ur(e, t) {
 	if (!t) return e;
 	let n = t.filter((e) => e.status === "completed").length;
 	return {
@@ -872,33 +940,33 @@ function rr(e, t) {
 		open: t.length - n
 	};
 }
-function ir(e) {
+function dr(e) {
 	return typeof e == "string" ? e : e?.dateTime ?? e?.date;
 }
-function ar(e, t) {
+function ei(e, t) {
 	let n = [];
 	for (let t of e) {
 		let e = t.uid ?? "";
 		if (e.startsWith("trip-")) continue;
-		let r = ir(t.start);
+		let r = dr(t.start);
 		if (!r) continue;
 		let i, a, o = t.summary;
 		if (e.startsWith("stay-")) i = e.endsWith("-out") ? "check_out" : "check_in", o = o.replace(/^Check-(?:in|out):\s*/, "");
 		else {
 			let e = t.description ?? "";
-			i = er(/^Type:\s*(.+)$/m.exec(e)?.[1]), a = /^Status:\s*(.+)$/m.exec(e)?.[1]?.trim();
+			i = sr(/^Type:\s*(.+)$/m.exec(e)?.[1]), a = /^Status:\s*(.+)$/m.exec(e)?.[1]?.trim();
 		}
 		n.push({
 			title: o,
 			type: i,
 			start: r,
-			end: ir(t.end),
+			end: dr(t.end),
 			location: t.location ?? void 0,
 			status: a
 		});
 	}
 	let r = new Map(n.map((e) => [e, [function(e, t) {
-		let n = R(t);
+		let n = L(t);
 		if (!n) return "";
 		if (n.allDay) return t.slice(0, 10);
 		let r = {};
@@ -910,31 +978,31 @@ function ar(e, t) {
 			minute: "2-digit",
 			second: "2-digit",
 			hourCycle: "h23",
-			timeZone: L(e)
+			timeZone: I(e)
 		}).formatToParts(n.date)) r[t.type] = t.value;
 		return `${r.year}-${r.month}-${r.day}T${r.hour}:${r.minute}:${r.second}`;
-	}(t, e.start), R(e.start)?.date.getTime() ?? 0]]));
+	}(t, e.start), L(e.start)?.date.getTime() ?? 0]]));
 	return n.sort((e, t) => {
 		let [n, i] = r.get(e), [a, o] = r.get(t);
 		return n.localeCompare(a) || i - o;
 	});
 }
-var or = new Set(/* @__PURE__ */ "trip_status.travelling.current_trip.current_trip_day.next_trip.days_until_next_trip.last_trip.days_since_last_trip.trip_departure.trip_return.next_reservation.next_reservation_start.total_trips.countries_visited.cities_visited.places_visited.days_travelled.distance_travelled.bucket_list.trip_budget.packing_progress.open_todos.unread_notifications.trips.packing.todos".split("."));
-function sr(e, t, n) {
+var ti = new Set(/* @__PURE__ */ "trip_status.travelling.current_trip.current_trip_day.next_trip.days_until_next_trip.last_trip.days_since_last_trip.trip_departure.trip_return.next_reservation.next_reservation_start.total_trips.countries_visited.cities_visited.places_visited.days_travelled.distance_travelled.bucket_list.trip_budget.packing_progress.open_todos.unread_notifications.trips.packing.todos".split("."));
+function ni(e, t, n) {
 	let r = t ? e.devices?.[t] : void 0;
 	return r?.name_by_user || r?.name || n;
 }
-function cr(e) {
+function ri(e) {
 	return [...e.values()].sort((e, t) => e.name.localeCompare(t.name) || e.entryId.localeCompare(t.entryId));
 }
-var lr = /* @__PURE__ */ new WeakMap(), ur = /* @__PURE__ */ new WeakMap();
-function dr(e) {
-	let t = e.entities ?? e, n = e.devices ?? e, r = ur.get(t);
-	r || (r = /* @__PURE__ */ new WeakMap(), ur.set(t, r));
+var ii = /* @__PURE__ */ new WeakMap(), ai = /* @__PURE__ */ new WeakMap();
+function oi(e) {
+	let t = e.entities ?? e, n = e.devices ?? e, r = ai.get(t);
+	r || (r = /* @__PURE__ */ new WeakMap(), ai.set(t, r));
 	let i = r.get(n);
 	if (!i) {
-		let a = lr.get(t);
-		a || (a = e.callWS({ type: "config/entity_registry/list" }).catch(() => null), lr.set(t, a)), i = a.then((t) => t ? function(e, t) {
+		let a = ii.get(t);
+		a || (a = e.callWS({ type: "config/entity_registry/list" }).catch(() => null), ii.set(t, a)), i = a.then((t) => t ? function(e, t) {
 			let n = /* @__PURE__ */ new Map();
 			for (let t of e) {
 				let e = t.config_entry_id;
@@ -942,7 +1010,7 @@ function dr(e) {
 				let r = `${e}_`;
 				if (!t.unique_id.startsWith(r)) continue;
 				let i = t.unique_id.slice(r.length);
-				if (!or.has(i)) continue;
+				if (!ti.has(i)) continue;
 				let a = n.get(e);
 				a || (a = {
 					entryId: e,
@@ -951,31 +1019,31 @@ function dr(e) {
 					entities: {}
 				}, n.set(e, a)), a.deviceId ??= t.device_id ?? null, a.entities[i] = t.entity_id;
 			}
-			for (let e of n.values()) e.name = sr(t, e.deviceId, e.name);
-			return cr(n);
+			for (let e of n.values()) e.name = ni(t, e.deviceId, e.name);
+			return ri(n);
 		}(t, e) : function(e) {
 			let t = /* @__PURE__ */ new Map();
 			for (let n of Object.values(e.entities ?? {})) {
 				let r = n?.translation_key, i = n?.device_id;
-				if (n?.platform !== "trek" || !r || !or.has(r) || !i) continue;
+				if (n?.platform !== "trek" || !r || !ti.has(r) || !i) continue;
 				let a = e.devices?.[i]?.config_entries?.[0] ?? i, o = t.get(a);
 				o || (o = {
 					entryId: a,
 					deviceId: i,
-					name: sr(e, i, a),
+					name: ni(e, i, a),
 					entities: {}
 				}, t.set(a, o)), o.entities[r] = n.entity_id;
 			}
-			return cr(t);
+			return ri(t);
 		}(e)), r.set(n, i);
 	}
 	return i;
 }
-function ei(e, t) {
+function si(e, t) {
 	return !e || e.entities !== t.entities || e.devices !== t.devices;
 }
 // src/styles.ts
-var X = o`
+var q = o`
   :host {
     display: block;
     --trek-accent: var(--primary-color, #03a9f4);
@@ -1086,23 +1154,27 @@ var X = o`
   }
 `;
 // src/base.ts
-function ti(e, t) {
+function ci(e, t) {
 	let n = e[t];
 	if (n !== void 0 && typeof n != "string") throw Error(`"${t}" must be a string`);
 }
-function Z(e, t, n, r) {
+function li(e, t) {
+	let n = e[t];
+	if (n !== void 0 && typeof n != "boolean") throw Error(`"${t}" must be true or false`);
+}
+function ui(e, t, n, r) {
 	let i = e[t];
 	if (i !== void 0 && (typeof i != "number" || !Number.isInteger(i) || i < n || i > r)) throw Error(`"${t}" must be a whole number from ${n} to ${r}`);
 }
-function ni(e, t, n) {
+function di(e, t, n) {
 	e.dispatchEvent(new CustomEvent(t, {
 		detail: n,
 		bubbles: !0,
 		composed: !0
 	}));
 }
-var Q = class extends P {
-	static styles = X;
+var J = class extends N {
+	static styles = q;
 	config;
 	accounts;
 	_hass;
@@ -1123,13 +1195,13 @@ var Q = class extends P {
 	}
 	setConfig(e) {
 		if (!e || typeof e != "object") throw Error("Invalid configuration");
-		ti(e, "device"), ti(e, "entry"), ti(e, "title"), this.validate(e), this.config = { ...e }, this.configChanged(), this.requestUpdate();
+		ci(e, "device"), ci(e, "entry"), ci(e, "title"), this.validate(e), this.config = { ...e }, this.configChanged(), this.requestUpdate();
 	}
 	validate(e) {}
 	set hass(e) {
 		let t = this._hass;
-		if (this._hass = e, ei(t, e)) {
-			let t = dr(e);
+		if (this._hass = e, si(t, e)) {
+			let t = oi(e);
 			this.pendingAccounts = t, t.then((e) => {
 				this.pendingAccounts === t && (this.accounts = e, this.configChanged(), this.requestUpdate());
 			});
@@ -1140,7 +1212,7 @@ var Q = class extends P {
 		return this._hass;
 	}
 	get strings() {
-		return F(this._hass);
+		return P(this._hass);
 	}
 	get selection() {
 		if (this.accounts && this.config) return function(e, t) {
@@ -1200,8 +1272,8 @@ var Q = class extends P {
       ${i}
     </ha-card>`;
 	}
-}, ri = 9e5, ii = class extends Q {
-	static styles = [X, o`
+}, ea = 9e5, ta = class extends J {
+	static styles = [q, o`
       .day {
         display: flex;
         flex-direction: column;
@@ -1243,13 +1315,13 @@ var Q = class extends P {
 	timer;
 	request = 0;
 	static getStubConfig(e) {
-		return Q.stubConfig("custom:trek-bookings-card", e);
+		return J.stubConfig("custom:trek-bookings-card", e);
 	}
 	validate(e) {
-		Z(e, "days", 1, 365), Z(e, "max_items", 1, 50);
+		ui(e, "days", 1, 365), ui(e, "max_items", 1, 50);
 	}
 	connectedCallback() {
-		super.connectedCallback(), this.timer = setInterval(() => void this.load(), ri), this.loadedFor && this.load();
+		super.connectedCallback(), this.timer = setInterval(() => void this.load(), ea), this.loadedFor && this.load();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), clearInterval(this.timer);
@@ -1281,7 +1353,7 @@ var Q = class extends P {
 		try {
 			let r = await e.callApi("GET", `calendars/${t}?${a}`);
 			if (n !== this.request) return;
-			this.bookings = ar(r, e), this.failed = !1;
+			this.bookings = ei(r, e), this.failed = !1;
 		} catch {
 			if (n !== this.request) return;
 			this.failed = !0;
@@ -1315,16 +1387,8 @@ var Q = class extends P {
 				day: e,
 				bookings: t
 			}));
-		}(r, (t) => H(e, t)).map((t) => T`<section class="day">
-            <h3>${function(e, t) {
-			let n = R(t);
-			return n ? new Intl.DateTimeFormat(I(e), {
-				weekday: "short",
-				day: "numeric",
-				month: "short",
-				timeZone: z(e, n.allDay)
-			}).format(n.date) : "";
-		}(e, t.day)}</h3>
+		}(r, (t) => dn(e, t)).map((t) => T`<section class="day">
+            <h3>${un(e, t.day)}</h3>
             <ul>
               ${t.bookings.map((t) => this.renderBooking(e, t))}
             </ul>
@@ -1336,7 +1400,7 @@ var Q = class extends P {
 		let n = this.strings, r = V(e, t.start) || n.allDay, i = [n.types[t.type], t.location].filter(Boolean).join(" · ");
 		return T`<li>
       <span class="chip"
-        ><ha-icon .icon=${dn(t.type)} aria-hidden="true"></ha-icon
+        ><ha-icon .icon=${or(t.type)} aria-hidden="true"></ha-icon
       ></span>
       <span class="text">
         <span class="ellipsis">${t.title}</span>
@@ -1345,8 +1409,562 @@ var Q = class extends P {
       <span class="time small">${r}</span>
     </li>`;
 	}
-}, ai = 9e5, oi = class extends Q {
-	static styles = [X, o`
+};
+// src/tripmap.ts
+function na(e) {
+	return e && typeof e == "object" && !Array.isArray(e) ? e : void 0;
+}
+function Y(e) {
+	return Array.isArray(e) ? e.map(na).filter((e) => e !== void 0) : [];
+}
+function X(e) {
+	return typeof e == "string" && e.trim() ? e : null;
+}
+function Z(e) {
+	let { lat: t, lng: n } = e;
+	return typeof t == "number" && typeof n == "number" && Number.isFinite(t) && Number.isFinite(n) && Math.abs(t) <= 90 && Math.abs(n) <= 180 ? {
+		lat: t,
+		lng: n
+	} : void 0;
+}
+var Q = [
+	"#e53935",
+	"#1e88e5",
+	"#43a047",
+	"#fb8c00",
+	"#8e24aa",
+	"#00acc1",
+	"#d81b60",
+	"#6d4c41",
+	"#3949ab",
+	"#7cb342"
+], ra = "#263238", ia = "#9e9e9e", aa = "#546e7a";
+function oa(e) {
+	return Q[((e - 1) % Q.length + Q.length) % Q.length];
+}
+function sa(e, t) {
+	let n = Number.parseInt(e.slice(1), 16);
+	return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${t})`;
+}
+var ca = .35, 
+// src/cards/map.ts
+la = [
+	"auto",
+	"light",
+	"dark"
+], ua = "trek/trip_map/subscribe", da = 15e3, eo = 15, to;
+function no(e = da) {
+	return customElements.get("ha-map") ? Promise.resolve(!0) : to ??= (async () => {
+		try {
+			(await window.loadCardHelpers?.())?.createCardElement({
+				type: "map",
+				entities: ["zone.home"]
+			});
+		} catch {}
+		let t, n = await Promise.race([customElements.whenDefined("ha-map").then(() => !0), new Promise((n) => {
+			t = setTimeout(() => n(!1), e);
+		})]);
+		return clearTimeout(t), n || (to = void 0), n;
+	})();
+}
+var ro = {
+	place: 24,
+	stay: 26,
+	idea: 20,
+	transport: 22
+}, io = class extends J {
+	static styles = [q, o`
+      .summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 8px;
+      }
+      .summary strong {
+        font-weight: var(--ha-font-weight-medium, 500);
+      }
+      .map {
+        position: relative;
+        border-radius: var(--ha-card-border-radius, 12px);
+        overflow: hidden;
+      }
+      ha-map {
+        display: block;
+        height: 320px;
+      }
+      .popup {
+        position: absolute;
+        inset: auto 8px 8px 8px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 40px 12px 12px;
+        border-radius: var(--ha-card-border-radius, 12px);
+        background: var(--card-background-color, #fff);
+        color: var(--primary-text-color, #212121);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      }
+      .popup h3 {
+        margin: 0;
+        font-size: var(--ha-font-size-m, 1rem);
+        font-weight: var(--ha-font-weight-medium, 500);
+      }
+      .popup a {
+        color: var(--trek-accent);
+        margin-top: 4px;
+      }
+      .popup button.close {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+      }
+      .legend li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend li.faded {
+        opacity: 0.6;
+      }
+      .legend li.today {
+        font-weight: var(--ha-font-weight-bold, 600);
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex: none;
+      }
+    `];
+	data;
+	failed = !1;
+	entryId;
+	subscription;
+	request = 0;
+	mapReady;
+	selected;
+	drawn;
+	fitted;
+	static getStubConfig(e) {
+		return J.stubConfig("custom:trek-map-card", e);
+	}
+	validate(e) {
+		li(e, "show_ideas"), li(e, "show_transport");
+		let t = e.theme_mode;
+		if (t !== void 0 && !la.includes(t)) throw Error("\"theme_mode\" must be auto, light or dark");
+		let n = e.entities;
+		if (n !== void 0 && (!Array.isArray(n) || n.some((e) => typeof e != "string"))) throw Error("\"entities\" must be a list of entity IDs");
+	}
+	connectedCallback() {
+		super.connectedCallback(), this.subscribe(), no().then((e) => {
+			this.mapReady = e, this.requestUpdate();
+		});
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), this.unsubscribe(), this.fitted = void 0;
+	}
+	configChanged() {
+		this.subscribe();
+	}
+	stateChanged() {
+		this.subscribe();
+	}
+	subscribe() {
+		let e = this.isConnected ? this.account?.entryId : void 0, t = this.hass?.connection;
+		if (this.subscription && e === this.entryId || (this.unsubscribe(), !e || !t)) return;
+		e !== this.entryId && (this.data = void 0, this.selected = void 0), this.entryId = e, this.failed = !1;
+		let n = ++this.request, r = t.subscribeMessage((e) => {
+			n === this.request && (this.data = function(e) {
+				let t = na(e) ?? {}, n = t.status === "current" || t.status === "upcoming" ? t.status : "none", r = na(t.trip), i = t.today, a = (e) => X(e.name) ?? "";
+				return {
+					status: n,
+					trip: r && n !== "none" ? {
+						id: typeof r.id == "number" || typeof r.id == "string" ? r.id : "",
+						title: X(r.title) ?? "",
+						start_date: X(r.start_date),
+						end_date: X(r.end_date),
+						url: X(r.url)
+					} : null,
+					today: typeof i == "number" && Number.isInteger(i) ? i : null,
+					days: Y(t.days).map((e, t) => ({
+						day_number: typeof e.day_number == "number" ? e.day_number : t + 1,
+						date: X(e.date),
+						title: X(e.title),
+						places: Y(e.places).flatMap((e) => {
+							let t = Z(e);
+							return t ? [{
+								name: a(e),
+								...t,
+								time: X(e.time),
+								end_time: X(e.end_time),
+								category: X(e.category),
+								address: X(e.address)
+							}] : [];
+						})
+					})),
+					ideas: Y(t.ideas).flatMap((e) => {
+						let t = Z(e);
+						return t ? [{
+							name: a(e),
+							...t,
+							category: X(e.category),
+							address: X(e.address)
+						}] : [];
+					}),
+					stays: Y(t.stays).flatMap((e) => {
+						let t = Z(e);
+						return t ? [{
+							name: a(e),
+							...t,
+							address: X(e.address),
+							start_date: X(e.start_date),
+							end_date: X(e.end_date),
+							check_in: X(e.check_in),
+							check_out: X(e.check_out)
+						}] : [];
+					}),
+					transport: Y(t.transport).map((e) => ({
+						title: X(e.title) ?? "",
+						type: sr(e.type),
+						start: X(e.start),
+						end: X(e.end),
+						points: Y(e.points).flatMap((e) => {
+							let t = Z(e);
+							return t ? [{
+								name: a(e),
+								code: X(e.code),
+								...t
+							}] : [];
+						})
+					})),
+					transport_available: t.transport_available !== !1
+				};
+			}(e), this.failed = !1, this.requestUpdate());
+		}, {
+			type: ua,
+			entry_id: e
+		});
+		this.subscription = r, r.catch(() => {
+			n === this.request && (this.failed = !0, this.requestUpdate());
+		});
+	}
+	unsubscribe() {
+		this.request += 1;
+		let e = this.subscription;
+		this.subscription = void 0, e?.then((e) => e()).catch(() => void 0);
+	}
+	defaultTitle() {
+		return this.strings.mapTitle;
+	}
+	icon() {
+		return "mdi:map-legend";
+	}
+	getCardSize() {
+		return 8;
+	}
+	draw(e) {
+		let t = this.config?.show_ideas === !0, n = this.config?.show_transport !== !1, r = this.strings, i = this.drawn;
+		if (i && i.data === e && i.showIdeas === t && i.showTransport === n && i.strings === r) return i;
+		let a = function(e, t) {
+			let n = [], r = [], i = [], a = [], o = e.trip?.start_date ?? null;
+			t.showIdeas && e.ideas.forEach((e, t) => {
+				n.push({
+					id: `idea-${t}`,
+					kind: "idea",
+					lat: e.lat,
+					lng: e.lng,
+					color: ia,
+					icon: "mdi:lightbulb-outline",
+					name: e.name,
+					faded: !1,
+					today: !1,
+					idea: e
+				});
+			}), t.showTransport && e.transport.forEach((e, t) => {
+				if (!e.points.length) return;
+				let i = e.points.length - 1;
+				e.points.forEach((r, i) => {
+					n.push({
+						id: `transport-${t}-${i}`,
+						kind: "transport",
+						lat: r.lat,
+						lng: r.lng,
+						color: aa,
+						icon: or(e.type),
+						name: r.code ? `${r.name} (${r.code})` : r.name,
+						faded: !1,
+						today: !1,
+						transport: e,
+						point: r
+					});
+				}), i > 0 && r.push({
+					id: `transport-${t}`,
+					kind: "transport",
+					color: aa,
+					faded: !1,
+					transport: e,
+					points: e.points.map((t, n) => ({
+						lat: t.lat,
+						lng: t.lng,
+						date: (n === i ? e.end : e.start) ?? e.start ?? e.end ?? o,
+						time: null
+					}))
+				});
+			}), e.stays.forEach((e, t) => {
+				n.push({
+					id: `stay-${t}`,
+					kind: "stay",
+					lat: e.lat,
+					lng: e.lng,
+					color: ra,
+					icon: "mdi:bed",
+					name: e.name,
+					faded: !1,
+					today: !1,
+					stay: e
+				});
+			});
+			for (let t of e.days) {
+				if (!t.places.length) continue;
+				let s = oa(t.day_number), c = e.today !== null && t.day_number === e.today, l = e.today !== null && !c;
+				i.push({
+					day_number: t.day_number,
+					color: s,
+					today: c
+				}), t.places.forEach((e, r) => {
+					(c ? a : n).push({
+						id: `place-${t.day_number}-${r}`,
+						kind: "place",
+						lat: e.lat,
+						lng: e.lng,
+						color: s,
+						label: String(r + 1),
+						name: e.name,
+						faded: l,
+						today: c,
+						day: t,
+						place: e
+					});
+				}), t.places.length > 1 && r.push({
+					id: `day-${t.day_number}`,
+					kind: "day",
+					color: l ? sa(s, ca) : s,
+					faded: l,
+					day: t,
+					points: t.places.map((e) => ({
+						lat: e.lat,
+						lng: e.lng,
+						date: t.date ?? o,
+						time: e.time
+					}))
+				});
+			}
+			n.push(...a);
+			let s = n.filter((e) => e.kind === "place" || e.kind === "stay");
+			return {
+				markers: n,
+				lines: r,
+				bounds: (s.length ? s : n).map((e) => [e.lat, e.lng]),
+				days: i
+			};
+		}(e, {
+			showIdeas: t,
+			showTransport: n
+		}), o = new Set(a.bounds.map((e) => e.join()));
+		return this.drawn = {
+			data: e,
+			showIdeas: t,
+			showTransport: n,
+			strings: r,
+			layers: a,
+			locations: a.markers.map((e) => {
+				let t = function(e) {
+					let t = ro[e.kind] + (e.today ? 6 : 0), n = document.createElement("div");
+					n.className = `trek-marker trek-marker-${e.kind}`;
+					let r = "0 1px 4px rgba(0, 0, 0, 0.45)";
+					if (Object.assign(n.style, {
+						boxSizing: "border-box",
+						width: `${t}px`,
+						height: `${t}px`,
+						borderRadius: "50%",
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						background: e.color,
+						color: "#fff",
+						border: "2px solid #fff",
+						boxShadow: e.today ? `0 0 0 4px ${sa(e.color, .35)}, ${r}` : r,
+						font: `600 ${e.today ? 14 : 12}px/1 var(--ha-font-family-body, sans-serif)`,
+						opacity: e.faded ? "0.5" : "1",
+						cursor: "pointer"
+					}), e.icon) {
+						let r = document.createElement("ha-icon");
+						r.icon = e.icon, r.style.setProperty("--mdc-icon-size", `${t - 10}px`), r.style.display = "flex", n.append(r);
+					} else n.textContent = e.label ?? "";
+					return n;
+				}(e), n = Number.parseInt(t.style.width, 10);
+				return {
+					id: e.id,
+					location: [e.lat, e.lng],
+					element: t,
+					elementSize: [n, n],
+					title: this.markerTitle(e),
+					activatable: !0,
+					fit: o.has(`${e.lat},${e.lng}`)
+				};
+			}),
+			paths: a.lines.map((e) => ({
+				name: function(e, t) {
+					if (t.transport) return t.transport.title;
+					let n = t.day;
+					return n.title ? `${e.day(n.day_number)}: ${n.title}` : e.day(n.day_number);
+				}(r, e),
+				color: e.color,
+				points: e.points.map((e) => ({
+					point: [e.lat, e.lng],
+					timestamp: function(e) {
+						let t = e.date;
+						if (t && /^\d{4}-\d{2}-\d{2}$/.test(t)) {
+							let n = /^(\d{1,2}):(\d{2})/.exec(e.time ?? "");
+							t = `${t}T${n ? `${n[1].padStart(2, "0")}:${n[2]}` : "12:00"}`;
+						}
+						let n = new Date(t ?? NaN);
+						return Number.isNaN(n.getTime()) ? /* @__PURE__ */ new Date(0) : n;
+					}(e)
+				}))
+			}))
+		}, this.drawn;
+	}
+	markerTitle(e) {
+		let t = this.strings;
+		return e.kind === "place" ? `${t.day(e.day.day_number)}, ${e.label}. ${e.name}` : e.kind === "stay" ? `${t.stay}: ${e.name}` : e.kind === "idea" ? `${t.idea}: ${e.name}` : `${e.transport.title}: ${e.name}`;
+	}
+	select(e) {
+		this.selected = e.detail.id, this.requestUpdate();
+	}
+	close() {
+		this.selected !== void 0 && (this.selected = void 0, this.requestUpdate());
+	}
+	updated() {
+		let e = this.renderRoot.querySelector("ha-map"), t = this.drawn?.layers.bounds;
+		if (!e || !t?.length || typeof e.fitBounds != "function") return;
+		let n = JSON.stringify(t);
+		(this.fitted?.key !== n || this.fitted.map !== e) && (this.fitted = {
+			key: n,
+			map: e
+		}, e.fitBounds(t, {
+			zoom: eo,
+			pad: .1
+		}));
+	}
+	renderBody(e, t) {
+		let n = this.strings;
+		if (this.failed) return this.message(n.mapError, "mdi:alert-circle-outline", !0);
+		if (this.mapReady === !1) return this.message(n.mapUnavailable, "mdi:map-marker-off", !0);
+		let r = this.data;
+		if (!r || this.mapReady === void 0) return this.message(n.loading, "mdi:timer-sand");
+		if (r.status === "none" || !r.trip) return this.message(n.noMapTrip, "mdi:map-marker-off");
+		let i = this.draw(r), { layers: a } = i, o = this.config?.show_transport !== !1, s = this.renderSummary(e, r);
+		if (!a.markers.length && !a.lines.length) return T`${s}
+      ${this.message(n.noMapPlaces, "mdi:map-marker-question-outline")}`;
+		let c = this.config?.theme_mode ?? "auto";
+		return T`${s}
+      <div class="map" @keydown=${this.onKeydown}>
+        <ha-map
+          .entities=${this.config?.entities}
+          .paths=${i.paths}
+          .editableLocations=${i.locations}
+          .themeMode=${c}
+          @editable-location-clicked=${this.select}
+        ></ha-map>
+        ${this.renderPopup(e, r, a)}
+      </div>
+      ${a.days.length ? T`<ul class="legend small" aria-label=${n.mapLegend}>
+              ${a.days.map((e) => T`<li
+                    class=${e.today ? "today" : r.today === null ? "" : "faded"}
+                  >
+                    <span
+                      class="dot"
+                      style="background: ${e.color}"
+                      aria-hidden="true"
+                    ></span
+                    >${e.today ? `${n.day(e.day_number)} (${n.today})` : n.day(e.day_number)}
+                  </li>`)}
+            </ul>` : D}
+      ${o && !r.transport_available ? T`<span class="muted small">${n.transportNeedsOAuth}</span>` : D}`;
+	}
+	onKeydown(e) {
+		e.key === "Escape" && this.close();
+	}
+	renderSummary(e, t) {
+		let n = this.strings, r = t.trip, i = t.status === "current", a = i && t.today !== null ? n.dayOf(t.today, t.days.length || t.today) : B(e, r.start_date, r.end_date);
+		return T`<div class="summary">
+      <span class="muted small">${i ? n.currentTrip : n.nextTrip}</span>
+      <strong>${r.title}</strong>
+      ${a ? T`<span class="muted small">${a}</span>` : D}
+    </div>`;
+	}
+	renderPopup(e, t, n) {
+		var r;
+		let i = n.markers.find((e) => e.id === this.selected);
+		if (!i) return D;
+		let a = this.strings, o = [], s = null, c = null;
+		if (i.place) {
+			let t = i.place, n = i.day, r = [H(e, t.time), H(e, t.end_time)].filter(Boolean).join(" – ");
+			o.push([
+				a.day(n.day_number),
+				un(e, n.date),
+				r
+			].filter(Boolean).join(" · ")), s = t.address, c = t.category;
+		} else if (i.stay) {
+			let t = i.stay;
+			o.push([a.stay, B(e, t.start_date, t.end_date)].filter(Boolean).join(" · "));
+			let n = [t.check_in && `${a.types.check_in} ${H(e, t.check_in)}`, t.check_out && `${a.types.check_out} ${H(e, t.check_out)}`].filter(Boolean);
+			n.length && o.push(n.join(" · ")), s = t.address;
+		} else if (i.idea) o.push(a.idea), s = i.idea.address, c = i.idea.category;
+		else {
+			let t = i.transport;
+			o.push(`${a.types[t.type] ?? a.types.other}: ${t.title}`);
+			let n = [t.start, t.end].map((t) => t ? `${z(e, t, !1)} ${V(e, t)}`.trim() : "").filter(Boolean).join(" – ");
+			n && o.push(n);
+		}
+		c && o.push(c);
+		let l = (r = t.trip?.url) && /^https?:\/\//i.test(r) ? r : void 0;
+		return T`<div class="popup" role="dialog" aria-label=${i.name}>
+      <h3>${i.name}</h3>
+      ${o.map((e) => T`<span class="muted small">${e}</span>`)}
+      ${s ? T`<span class="small">${s}</span>` : D}
+      ${l ? T`<a
+              class="small"
+              href=${l}
+              target="_blank"
+              rel="noopener noreferrer"
+              >${a.openInTrek}</a
+            >` : D}
+      <button
+        class="plain close"
+        type="button"
+        aria-label=${a.close}
+        @click=${this.close}
+      >
+        <ha-icon icon="mdi:close" aria-hidden="true"></ha-icon>
+      </button>
+    </div>`;
+	}
+}, ao = 9e5, oo = class extends J {
+	static styles = [q, o`
       section {
         display: flex;
         flex-direction: column;
@@ -1398,13 +2016,13 @@ var Q = class extends P {
 	timer;
 	request = 0;
 	static getStubConfig(e) {
-		return Q.stubConfig("custom:trek-packing-card", e);
+		return J.stubConfig("custom:trek-packing-card", e);
 	}
 	validate(e) {
-		Z(e, "max_items", 1, 50);
+		ui(e, "max_items", 1, 50);
 	}
 	connectedCallback() {
-		super.connectedCallback(), this.timer = setInterval(() => void this.load(), ai);
+		super.connectedCallback(), this.timer = setInterval(() => void this.load(), ao);
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), clearInterval(this.timer);
@@ -1456,18 +2074,18 @@ var Q = class extends P {
 				"open_todos",
 				"packing",
 				"todos"
-			].every((e) => !t.entities[e]), r = W(e, t, "packing_progress"), i = W(e, t, "packing"), a = W(e, t, "todos"), o = J(r?.attributes.packed), s = J(r?.attributes.total), c = { entityId: t.entities.packing };
-			return o !== void 0 && s !== void 0 ? (c.done = o, c.total = s, c.open = s - o) : c.open = K(i), {
+			].every((e) => !t.entities[e]), r = U(e, t, "packing_progress"), i = U(e, t, "packing"), a = U(e, t, "todos"), o = ir(r?.attributes.packed), s = ir(r?.attributes.total), c = { entityId: t.entities.packing };
+			return o !== void 0 && s !== void 0 ? (c.done = o, c.total = s, c.open = s - o) : c.open = G(i), {
 				unsupported: n,
 				packing: c,
 				todos: {
 					entityId: t.entities.todos,
-					open: K(W(e, t, "open_todos")) ?? K(a)
+					open: G(U(e, t, "open_todos")) ?? G(a)
 				}
 			};
 		}(e, t);
 		if (r.unsupported) return this.message(n.needsOAuth, "mdi:lock-outline");
-		let i = rr(r.packing, this.items.packing), a = rr(r.todos, this.items.todos);
+		let i = ur(r.packing, this.items.packing), a = ur(r.todos, this.items.todos);
 		return T`
       ${this.renderList(e, "packing", i)}
       ${this.renderList(e, "todos", a)}
@@ -1514,7 +2132,7 @@ var Q = class extends P {
                     ></ha-icon>
                     <span class="ellipsis">${t.summary}</span>
                     ${t.due ? T`<span class="due muted small"
-                            >${r.due} ${B(e, t.due, !1)}</span
+                            >${r.due} ${z(e, t.due, !1)}</span
                           >` : D}
                   </li>`)}
             </ul>` : D}
@@ -1525,8 +2143,8 @@ var Q = class extends P {
 	}
 }, 
 // src/cards/stats.ts
-si = class extends Q {
-	static styles = [X, o`
+so = class extends J {
+	static styles = [q, o`
       /* Rows fill the width, so a lone tile on a narrow card spans the row. */
       .tiles {
         display: flex;
@@ -1559,7 +2177,7 @@ si = class extends Q {
       }
     `];
 	static getStubConfig(e) {
-		return Q.stubConfig("custom:trek-stats-card", e);
+		return J.stubConfig("custom:trek-stats-card", e);
 	}
 	defaultTitle() {
 		return this.strings.statsTitle;
@@ -1570,16 +2188,16 @@ si = class extends Q {
 	renderBody(e, t) {
 		let n = function(e, t) {
 			let n = [];
-			for (let r of tr) {
-				let i = W(e, t, r);
+			for (let r of cr) {
+				let i = U(e, t, r);
 				if (!i) continue;
-				let a = q(i.attributes.unit_of_measurement);
+				let a = K(i.attributes.unit_of_measurement);
 				n.push({
 					key: r,
 					entityId: i.entity_id,
-					value: K(i),
+					value: G(i),
 					unit: r === "distance_travelled" ? a : void 0,
-					icon: nr[r]
+					icon: lr[r]
 				});
 			}
 			return n;
@@ -1589,11 +2207,11 @@ si = class extends Q {
     </div>` : this.message(this.strings.noStats);
 	}
 	renderTile(e, t) {
-		let n = this.strings.stats[t.key], r = t.value === void 0 ? "–" : U(e, t.value, { maximumFractionDigits: 0 }), i = t.unit ? ` ${t.unit}` : "";
+		let n = this.strings.stats[t.key], r = t.value === void 0 ? "–" : er(e, t.value, { maximumFractionDigits: 0 }), i = t.unit ? ` ${t.unit}` : "";
 		return T`<button
       class="plain tile"
       type="button"
-      @click=${() => ni(this, "hass-more-info", { entityId: t.entityId })}
+      @click=${() => di(this, "hass-more-info", { entityId: t.entityId })}
     >
       <ha-icon .icon=${t.icon} aria-hidden="true"></ha-icon>
       <span class="value">${r}${i}</span>
@@ -1602,8 +2220,8 @@ si = class extends Q {
 	}
 }, 
 // src/cards/trip.ts
-ci = 6e4, li = class extends Q {
-	static styles = [X, o`
+co = 6e4, lo = class extends J {
+	static styles = [q, o`
       .hero {
         display: flex;
         flex-direction: column;
@@ -1678,10 +2296,10 @@ ci = 6e4, li = class extends Q {
     `];
 	timer;
 	static getStubConfig(e) {
-		return Q.stubConfig("custom:trek-trip-card", e);
+		return J.stubConfig("custom:trek-trip-card", e);
 	}
 	connectedCallback() {
-		super.connectedCallback(), this.timer = setInterval(() => this.requestUpdate(), ci);
+		super.connectedCallback(), this.timer = setInterval(() => this.requestUpdate(), co);
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), clearInterval(this.timer);
@@ -1697,31 +2315,31 @@ ci = 6e4, li = class extends Q {
 	}
 	renderBody(e, t) {
 		let n = this.strings, r = function(e, t) {
-			let n = G(W(e, t, "trip_status")), r = W(e, t, "current_trip"), i = W(e, t, "next_trip"), a = { mode: "none" };
-			if (G(r) !== void 0 && n !== "upcoming") {
-				a.mode = "current", a.name = G(r), a.start = q(r.attributes.start_date), a.end = q(r.attributes.end_date), a.entityId = r.entity_id;
-				let n = W(e, t, "current_trip_day");
-				a.day = K(n), a.daysTotal = J(n?.attributes.days_total), a.day !== void 0 && a.daysTotal && (a.progress = Math.min(1, Math.max(0, a.day / a.daysTotal)));
-			} else G(i) !== void 0 && (a.mode = "upcoming", a.name = G(i), a.start = q(i.attributes.start_date), a.end = q(i.attributes.end_date), a.entityId = i.entity_id, a.daysUntil = un(W(e, t, "days_until_next_trip")));
+			let n = W(U(e, t, "trip_status")), r = U(e, t, "current_trip"), i = U(e, t, "next_trip"), a = { mode: "none" };
+			if (W(r) !== void 0 && n !== "upcoming") {
+				a.mode = "current", a.name = W(r), a.start = K(r.attributes.start_date), a.end = K(r.attributes.end_date), a.entityId = r.entity_id;
+				let n = U(e, t, "current_trip_day");
+				a.day = G(n), a.daysTotal = ir(n?.attributes.days_total), a.day !== void 0 && a.daysTotal && (a.progress = Math.min(1, Math.max(0, a.day / a.daysTotal)));
+			} else W(i) !== void 0 && (a.mode = "upcoming", a.name = W(i), a.start = K(i.attributes.start_date), a.end = K(i.attributes.end_date), a.entityId = i.entity_id, a.daysUntil = rr(U(e, t, "days_until_next_trip")));
 			if (a.mode === "none") {
-				let n = G(W(e, t, "last_trip")), r = un(W(e, t, "days_since_last_trip"));
+				let n = W(U(e, t, "last_trip")), r = rr(U(e, t, "days_since_last_trip"));
 				return n !== void 0 && r !== void 0 && (a.lastTrip = n, a.daysSince = r), a;
 			}
-			a.departure = G(W(e, t, "trip_departure")), a.return = G(W(e, t, "trip_return"));
-			let o = W(e, t, "trip_budget"), s = K(o);
+			a.departure = W(U(e, t, "trip_departure")), a.return = W(U(e, t, "trip_return"));
+			let o = U(e, t, "trip_budget"), s = G(o);
 			s !== void 0 && (a.budget = {
 				amount: s,
-				currency: q(o.attributes.unit_of_measurement)
+				currency: K(o.attributes.unit_of_measurement)
 			});
-			let c = W(e, t, "next_reservation"), l = G(c), u = q(c?.attributes.start) ?? G(W(e, t, "next_reservation_start"));
+			let c = U(e, t, "next_reservation"), l = W(c), u = K(c?.attributes.start) ?? W(U(e, t, "next_reservation_start"));
 			return l !== void 0 && u && (a.nextBooking = {
 				title: l,
-				type: er(c.attributes.type),
+				type: sr(c.attributes.type),
 				start: u,
-				end: q(c.attributes.end),
-				location: q(c.attributes.location),
-				status: q(c.attributes.status),
-				trip: q(c.attributes.trip)
+				end: K(c.attributes.end),
+				location: K(c.attributes.location),
+				status: K(c.attributes.status),
+				trip: K(c.attributes.trip)
 			}), a;
 		}(e, t);
 		if (r.mode === "none") return T`<div class="hero">
@@ -1732,15 +2350,7 @@ ci = 6e4, li = class extends Q {
               >` : D}
         <span class="muted">${n.noTripHint}</span>
       </div>`;
-		let i = function(e, t, n) {
-			let r = R(t), i = R(n);
-			return !r || !i ? B(e, t) || B(e, n) : new Intl.DateTimeFormat(I(e), {
-				day: "numeric",
-				month: "short",
-				year: "numeric",
-				timeZone: z(e, r.allDay && i.allDay)
-			}).formatRange(r.date, i.date);
-		}(e, r.start, r.end), a;
+		let i = B(e, r.start, r.end), a;
 		if (r.mode === "current") {
 			let e = Math.round((r.progress ?? 0) * 100);
 			a = r.day !== void 0 && r.daysTotal ? T`<div class="progress">
@@ -1763,21 +2373,21 @@ ci = 6e4, li = class extends Q {
 			let e = r.daysUntil, t = e === void 0 ? "" : e <= 0 ? n.today : e === 1 ? n.tomorrow : n.inDays(e);
 			a = t ? T`<div class="countdown"><span class="big">${t}</span></div>` : D;
 		}
-		let o = /* @__PURE__ */ new Date(), s = (t) => [B(e, t, !function(e, t, n) {
-			let r = H(e, t);
-			return r !== "" && r.slice(0, 4) === H(e, n.toISOString()).slice(0, 4);
+		let o = /* @__PURE__ */ new Date(), s = (t) => [z(e, t, !function(e, t, n) {
+			let r = dn(e, t);
+			return r !== "" && r.slice(0, 4) === dn(e, n.toISOString()).slice(0, 4);
 		}(e, t, o)), V(e, t)], c = [
 			r.departure ? [n.departure, ...s(r.departure)] : void 0,
 			r.return ? [n.return, ...s(r.return)] : void 0,
 			r.budget ? [
 				n.budget,
 				function(e, t, n) {
-					if (typeof n == "string" && /^[A-Z]{3}$/.test(n)) return U(e, t, {
+					if (typeof n == "string" && /^[A-Z]{3}$/.test(n)) return er(e, t, {
 						style: "currency",
 						currency: n,
 						maximumFractionDigits: 0
 					});
-					let r = U(e, t, { maximumFractionDigits: 0 });
+					let r = er(e, t, { maximumFractionDigits: 0 });
 					return typeof n == "string" && n ? `${r} ${n}` : r;
 				}(e, r.budget.amount, r.budget.currency),
 				""
@@ -1804,10 +2414,10 @@ ci = 6e4, li = class extends Q {
     `;
 	}
 	renderBooking(e, t) {
-		let n = this.strings, r = [B(e, t.start, !1), V(e, t.start)].filter(Boolean).join(" "), i = function(e, t, n) {
-			let r = R(t);
+		let n = this.strings, r = [z(e, t.start, !1), V(e, t.start)].filter(Boolean).join(" "), i = function(e, t, n) {
+			let r = L(t);
 			if (!r) return "";
-			let i = (r.date.getTime() - n.getTime()) / 1e3, a = new Intl.RelativeTimeFormat(I(e), { numeric: "auto" });
+			let i = (r.date.getTime() - n.getTime()) / 1e3, a = new Intl.RelativeTimeFormat(F(e), { numeric: "auto" });
 			for (let [e, t] of [
 				["day", 86400],
 				["hour", 3600],
@@ -1817,7 +2427,7 @@ ci = 6e4, li = class extends Q {
 		}(e, t.start, /* @__PURE__ */ new Date());
 		return T`<div class="booking">
       <span class="chip"
-        ><ha-icon .icon=${dn(t.type)} aria-hidden="true"></ha-icon
+        ><ha-icon .icon=${or(t.type)} aria-hidden="true"></ha-icon
       ></span>
       <div class="text">
         <span class="muted small"
@@ -1833,7 +2443,7 @@ ci = 6e4, li = class extends Q {
 	}
 }, 
 // src/editor.ts
-ui = {
+uo = {
 	"custom:trek-bookings-card": [[
 		"days",
 		14,
@@ -1851,11 +2461,12 @@ ui = {
 		1,
 		50
 	]]
-}, di = {
+}, es = "custom:trek-map-card", ts = {
 	"custom:trek-bookings-card": "bookingsTitle",
+	[es]: "mapTitle",
 	"custom:trek-packing-card": "packingTitle",
 	"custom:trek-stats-card": "statsTitle"
-}, ea = class extends P {
+}, ns = class extends N {
 	static styles = o`
     :host {
       display: block;
@@ -1902,6 +2513,33 @@ ui = {
       color: var(--secondary-text-color);
       font-size: var(--ha-font-size-s, 0.875rem);
     }
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary-text-color);
+      font-size: var(--ha-font-size-m, 1rem);
+    }
+    label.check input {
+      width: 20px;
+      height: 20px;
+      min-height: 0;
+      margin: 0;
+      flex: none;
+      accent-color: var(--primary-color);
+    }
+    fieldset {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    legend {
+      padding: 0 0 4px;
+      color: var(--secondary-text-color);
+      font-size: var(--ha-font-size-s, 0.875rem);
+    }
   `;
 	config;
 	accounts = [];
@@ -1909,8 +2547,8 @@ ui = {
 	pendingAccounts;
 	set hass(e) {
 		let t = this._hass, n = t?.locale !== e.locale;
-		if (this._hass = e, ei(t, e)) {
-			let t = dr(e);
+		if (this._hass = e, si(t, e)) {
+			let t = oi(e);
 			this.pendingAccounts = t, t.then((e) => {
 				this.pendingAccounts === t && (this.accounts = e, this.requestUpdate());
 			});
@@ -1929,7 +2567,7 @@ ui = {
 			...e
 		};
 		for (let [n, r] of Object.entries(e)) (r === void 0 || r === "" && n !== "title") && delete t[n];
-		this.config = t, ni(this, "config-changed", { config: t }), this.requestUpdate();
+		this.config = t, di(this, "config-changed", { config: t }), this.requestUpdate();
 	}
 	selectAccount(e) {
 		let t = e.target.value, n = this.accounts.find((e) => (e.deviceId ?? `entry:${e.entryId}`) === t);
@@ -1949,7 +2587,7 @@ ui = {
 	}
 	render() {
 		if (!this.config) return D;
-		let e = F(this._hass), t = this.config.device ?? (this.config.entry ? `entry:${this.config.entry}` : ""), n = ui[this.config.type] ?? [], r = di[this.config.type];
+		let e = P(this._hass), t = this.config.device ?? (this.config.entry ? `entry:${this.config.entry}` : ""), n = uo[this.config.type] ?? [], r = ts[this.config.type];
 		return T`<form @submit=${(e) => e.preventDefault()}>
       <label
         >${e.account}
@@ -1987,8 +2625,64 @@ ui = {
                     />
                   </label>`)}
             </div>` : D}
+      ${this.config.type === es ? this.renderMapFields(e) : D}
       <p>${e.editorHelp}</p>
     </form>`;
+	}
+	checked(e) {
+		return e.target.checked;
+	}
+	renderMapFields(e) {
+		let t = this.config, n = t.theme_mode ?? "", r = t.entities ?? [], i = this._hass?.states ?? {}, a = [.../* @__PURE__ */ new Set([...Object.keys(i).filter((e) => e.startsWith("person.")).sort(), ...r])], o = (e, t) => {
+			let n = t ? [...r.filter((t) => t !== e), e] : r.filter((t) => t !== e);
+			this.update_({ entities: n.length ? n : void 0 });
+		};
+		return T`<label class="check"
+        ><input
+          type="checkbox"
+          name="show_ideas"
+          .checked=${t.show_ideas === !0}
+          @change=${(e) => this.update_({ show_ideas: this.checked(e) || void 0 })}
+        />${e.showIdeas}</label
+      >
+      <label class="check"
+        ><input
+          type="checkbox"
+          name="show_transport"
+          .checked=${t.show_transport !== !1}
+          @change=${(e) => this.update_({ show_transport: this.checked(e) ? void 0 : !1 })}
+        />${e.showTransport}</label
+      >
+      <label
+        >${e.themeMode}
+        <select
+          name="theme_mode"
+          @change=${(e) => this.update_({ theme_mode: e.target.value })}
+        >
+          ${[
+			["", e.themeAuto],
+			["light", e.themeLight],
+			["dark", e.themeDark]
+		].map(([e, t]) => T`<option .value=${e} ?selected=${e === n}>
+                ${t}
+              </option>`)}
+        </select>
+      </label>
+      ${a.length ? T`<fieldset>
+              <legend>${e.people}</legend>
+              ${a.map((e) => {
+			let t = i[e]?.attributes.friendly_name;
+			return T`<label class="check"
+                  ><input
+                    type="checkbox"
+                    name="entities"
+                    .value=${e}
+                    .checked=${r.includes(e)}
+                    @change=${(t) => o(e, this.checked(t))}
+                  />${typeof t == "string" && t ? t : e}</label
+                >`;
+		})}
+            </fieldset>` : D}`;
 	}
 };
 function $(e, t) {
@@ -1998,12 +2692,12 @@ function $(e, t) {
 		icon: t
 	};
 }
-async function ta(e, t) {
-	let n = F(t), r = (await dr(t)).filter((t) => (!e.device || t.deviceId === e.device) && (!e.entry || t.entryId === e.entry));
+async function rs(e, t) {
+	let n = P(t), r = (await oi(t)).filter((t) => (!e.device || t.deviceId === e.device) && (!e.entry || t.entryId === e.entry));
 	return r.length ? {
 		title: n.dashboardTitle,
 		views: r.map((e, n) => function(e, t, n, r) {
-			let i = F(e), a = (e, n = {}) => {
+			let i = P(e), a = (e, n = {}) => {
 				var r;
 				return {
 					type: `custom:${e}`,
@@ -2017,6 +2711,9 @@ async function ta(e, t) {
 					a("trek-trip-card"),
 					...t.entities.trips ? [a("trek-bookings-card")] : []
 				]
+			}, {
+				type: "grid",
+				cards: [$(i.mapTitle, "mdi:map-legend"), a("trek-map-card", { title: "" })]
 			}];
 			return [
 				"packing_progress",
@@ -2061,24 +2758,25 @@ async function ta(e, t) {
 		}]
 	};
 }
-var na = class extends HTMLElement {
+var is = class extends HTMLElement {
 	static async generate(e, t) {
-		return ta(e, t);
+		return rs(e, t);
 	}
 };
 // src/index.ts
-function ra(e) {
+function as(e) {
 	let t = new URL(e).searchParams.get("v");
 	return t ? /^(.+)-[0-9a-f]{12}$/.exec(t)?.[1] ?? t : "unknown";
 }
-var ia = ra(import.meta.url), aa = "https://github.com/DevSecNinja/home-assistant-trek/blob/main/docs/dashboard.md", oa = [
-	["trek-trip-card", li],
-	["trek-bookings-card", ii],
-	["trek-stats-card", si],
-	["trek-packing-card", oi],
-	["trek-card-editor", ea],
-	["ll-strategy-dashboard-trek", na]
-], sa = [
+var os = as(import.meta.url), ss = "https://github.com/DevSecNinja/home-assistant-trek/blob/main/docs/dashboard.md", cs = [
+	["trek-trip-card", lo],
+	["trek-bookings-card", ta],
+	["trek-stats-card", so],
+	["trek-packing-card", oo],
+	["trek-map-card", io],
+	["trek-card-editor", ns],
+	["ll-strategy-dashboard-trek", is]
+], ls = [
 	{
 		type: "trek-trip-card",
 		name: "TREK trip",
@@ -2098,24 +2796,29 @@ var ia = ra(import.meta.url), aa = "https://github.com/DevSecNinja/home-assistan
 		type: "trek-packing-card",
 		name: "TREK packing",
 		description: "Packing and to-do progress of the trip, with the open items."
+	},
+	{
+		type: "trek-map-card",
+		name: "TREK trip map",
+		description: "The current or next trip on a map: places per day, routes, hotels and transport."
 	}
 ];
-function ca(e = window) {
-	for (let [e, t] of oa) customElements.get(e) || customElements.define(e, t);
+function us(e = window) {
+	for (let [e, t] of cs) customElements.get(e) || customElements.define(e, t);
 	let t = e.customCards ??= [];
-	for (let e of sa) t.some((t) => t.type === e.type) || t.push({
+	for (let e of ls) t.some((t) => t.type === e.type) || t.push({
 		...e,
 		preview: !0,
-		documentationURL: aa
+		documentationURL: ss
 	});
-	let n = F(), r = e.customStrategies ??= [];
+	let n = P(), r = e.customStrategies ??= [];
 	r.some((e) => e.type === "trek") || r.push({
 		type: "trek",
 		strategyType: "dashboard",
 		name: n.strategyName,
 		description: n.strategyDescription,
-		documentationURL: aa
+		documentationURL: ss
 	});
 }
-ca(), console.info(`%c TREK-CARDS %c ${ia} `, "color: white; background: #0f766e; font-weight: 700", "");
-export { oa as ELEMENTS, ia as VERSION, ca as register, ra as versionFromUrl };
+us(), console.info(`%c TREK-CARDS %c ${os} `, "color: white; background: #0f766e; font-weight: 700", "");
+export { cs as ELEMENTS, os as VERSION, us as register, as as versionFromUrl };

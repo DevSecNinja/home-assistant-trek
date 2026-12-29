@@ -8,7 +8,7 @@ nothing else to install. The cards are read-only.
 
 **Settings > Dashboards > Add dashboard > TREK** (under community dashboards)
 creates a dashboard with one view per TREK account: the trip, upcoming
-bookings, packing and to-dos (OAuth entries only), travel statistics and the
+bookings, a trip map, packing and to-dos (OAuth entries only), travel statistics and the
 trips calendar. It follows new and removed accounts by itself. In YAML:
 
 ```yaml
@@ -37,6 +37,7 @@ their entities through the device, so renaming entities does not break them.
 | `custom:trek-bookings-card` | Upcoming bookings from the trips calendar, per day, with type icons                                                                                 | `device`, `title`, `days` (14), `max_items` (8) |
 | `custom:trek-stats-card`    | Countries, cities\*, places\*, days, distance, trips and bucket list; tap for details                                                               | `device`, `title`                               |
 | `custom:trek-packing-card`  | Packing and to-do progress with the open items; OAuth entries only                                                                                  | `device`, `title`, `max_items` (5)              |
+| `custom:trek-map-card`      | The current trip, or else the next one, on a map: places per day, stays, transport and optional ideas and people                                    | `device`, `title`, see [Trip map](#trip-map)    |
 
 `title: ""` hides a card's header; in the visual editor, delete the title text.
 Entries that use an API key have no packing list or to-dos; the packing card
@@ -57,6 +58,52 @@ device: 0123456789abcdef0123456789abcdef
 days: 30
 max_items: 10
 ```
+
+## Trip map
+
+`custom:trek-map-card` shows the current trip on Home Assistant's own map, or
+the next trip when you are not travelling:
+
+- Places of the itinerary, numbered in visiting order and coloured per day,
+  with a line through each day's places. During a trip, today's places stand
+  out and the other days are faded.
+- Stays as bed icons.
+- Flights and trains as a line between both ends. TREK returns their
+  coordinates only to OAuth connections; with an API key the card leaves them
+  out and says so.
+- Ideas (places not planned on a day) as grey pins, when `show_ideas` is on.
+- People or trackers from Home Assistant, when listed in `entities`.
+
+Tap a pin for its name, day, time and address, with a link to the trip in
+TREK. Places without coordinates are left out. The legend under the map shows
+the colour of each day.
+
+| Option           | Default | Meaning                                                   |
+| ---------------- | ------- | --------------------------------------------------------- |
+| `show_ideas`     | `false` | Show the trip's ideas as grey pins                        |
+| `show_transport` | `true`  | Show flights and trains (OAuth connections only)          |
+| `theme_mode`     | `auto`  | Map style: `auto` follows Home Assistant, `light`, `dark` |
+| `entities`       | none    | `person` or `device_tracker` entities to show on the map  |
+
+```yaml
+type: custom:trek-map-card
+show_ideas: true
+entities:
+  - person.jane
+```
+
+The card reads the trip over the `trek/trip_map/subscribe` WebSocket command
+and updates with the integration. The coordinates stay out of entity
+attributes and the recorder.
+
+**Privacy:** the map tiles come from Home Assistant's map tile provider, the
+same as for Home Assistant's own map card (OpenStreetMap through Home
+Assistant by default). That provider sees which area you view, so it can tell
+where your trip goes. The card does not send TREK data, coordinates or
+addresses anywhere else.
+
+The map is Home Assistant's internal `ha-map` element. The card loads it the
+way Home Assistant's own map card does, and shows a message when it cannot.
 
 The full card contract (options, entities and attributes the cards read) is
 in [specs/002-trek-cards/contracts/card-v1.md](../specs/002-trek-cards/contracts/card-v1.md).

@@ -27,10 +27,11 @@ contain the manifest version and a release bump does not change it.
 | `trek-bookings-card`         | upcoming bookings from the trips calendar |
 | `trek-stats-card`            | statistics tiles                          |
 | `trek-packing-card`          | packing and to-do progress                |
+| `trek-map-card`              | current or next trip on a map             |
 | `trek-card-editor`           | shared visual editor                      |
 | `ll-strategy-dashboard-trek` | dashboard strategy `custom:trek`          |
 
-`window.customCards` gets the four cards (with `preview: true` and a
+`window.customCards` gets the five cards (with `preview: true` and a
 documentation URL); `window.customStrategies` gets
 `{type: "trek", strategyType: "dashboard"}` with a name and description.
 
@@ -80,6 +81,38 @@ An account counts as having the OAuth extras when any of `packing_progress`,
 read as missing; when every entity of the card is unavailable, the card shows
 "TREK is unavailable".
 
+## Trip map subscription
+
+The map card reads no entities for the map itself. It subscribes with
+`hass.connection.subscribeMessage` to
+`{"type": "trek/trip_map/subscribe", "entry_id": "<config entry id>"}` of its
+account and unsubscribes when it leaves the page or its account changes. Each
+event replaces the previous one:
+
+| Field                 | Read as                                                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `status`              | `current`, `upcoming`; anything else means no trip                                                          |
+| `trip`                | `title`, `start_date`, `end_date`, `url` (only `http` and `https` links are shown)                          |
+| `today`               | `day_number` of today on a current trip, else `null`                                                        |
+| `days[]`              | `day_number`, `date`, `title`, `places[]` (`name`, `lat`, `lng`, `time`, `end_time`, `category`, `address`) |
+| `ideas[]`             | `name`, `lat`, `lng`, `category`, `address`                                                                 |
+| `stays[]`             | `name`, `lat`, `lng`, `address`, `start_date`, `end_date`, `check_in`, `check_out`                          |
+| `transport[]`         | `title`, `type`, `start`, `end`, `points[]` (`name`, `code`, `lat`, `lng`)                                  |
+| `transport_available` | `false` adds a note that transport needs OAuth (when `show_transport` is on)                                |
+
+Items without a valid `lat` and `lng` are left out, and malformed fields read
+as missing. A failed subscription (for example an integration without the
+command) shows an error in the card.
+
+The map is Home Assistant's internal `ha-map` element. When it is not defined
+yet, the card creates Home Assistant's own map card once through
+`window.loadCardHelpers()` (never attached) so the frontend loads `ha-map`,
+and waits up to 15 seconds for it. The card sets only these `ha-map`
+properties: `entities`, `paths` (a line per day and per transport),
+`editableLocations` (static, activatable HTML markers) and `themeMode`; it
+listens to `editable-location-clicked` and calls `fitBounds(points, {zoom: 15,
+pad: 0.1})` once per trip.
+
 The cards make no service calls and no requests other than those above. They
 store nothing in browser storage.
 
@@ -96,11 +129,15 @@ All cards:
 
 Card specific:
 
-| Card     | Option      | Type    | Default | Range |
-| -------- | ----------- | ------- | ------- | ----- |
-| bookings | `days`      | integer | 14      | 1–365 |
-| bookings | `max_items` | integer | 8       | 1–50  |
-| packing  | `max_items` | integer | 5       | 1–50  |
+| Card     | Option           | Type     | Default | Range                              |
+| -------- | ---------------- | -------- | ------- | ---------------------------------- |
+| bookings | `days`           | integer  | 14      | 1–365                              |
+| bookings | `max_items`      | integer  | 8       | 1–50                               |
+| packing  | `max_items`      | integer  | 5       | 1–50                               |
+| map      | `show_ideas`     | boolean  | false   |                                    |
+| map      | `show_transport` | boolean  | true    |                                    |
+| map      | `theme_mode`     | string   | auto    | `auto`, `light`, `dark`            |
+| map      | `entities`       | string[] | none    | entity IDs, for example `person.*` |
 
 Invalid options raise in `setConfig`, so Home Assistant shows its error card.
 When neither `device` nor `entry` is set and several accounts exist, the card
@@ -122,9 +159,10 @@ Output: one `sections` view per account (path `trek` for a single account,
 else `<slug>-<n>`), with these sections:
 
 1. Trip: heading, trip card, bookings card (when the calendar exists).
-2. Packing and to-dos: heading and packing card (OAuth extras only).
-3. Statistics: heading and stats card.
-4. Calendar: heading and the built-in calendar card in `listWeek` view (when
+2. Trip map: heading and map card (`title: ""`).
+3. Packing and to-dos: heading and packing card (OAuth extras only).
+4. Statistics: heading and stats card.
+5. Calendar: heading and the built-in calendar card in `listWeek` view (when
    the calendar exists).
 
 Without accounts it returns one view with a markdown hint.

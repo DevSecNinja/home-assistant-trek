@@ -11,6 +11,7 @@ describe("registration", () => {
       "trek-bookings-card",
       "trek-stats-card",
       "trek-packing-card",
+      "trek-map-card",
     ]);
     expect(
       window.customCards!.every((c) => c.preview && c.documentationURL),
@@ -27,7 +28,7 @@ describe("registration", () => {
   it("registers on a fresh window object", () => {
     const target = {} as Window;
     register(target);
-    expect(target.customCards).toHaveLength(4);
+    expect(target.customCards).toHaveLength(5);
     expect(target.customStrategies).toHaveLength(1);
   });
 

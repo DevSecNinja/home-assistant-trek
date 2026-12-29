@@ -223,8 +223,155 @@ export const TODO_ITEMS: Record<string, TodoItem[]> = {
   ],
 };
 
+/** `trek/trip_map/subscribe` events per entry; fictional places. */
+export const TRIP_MAP: Record<string, Record<string, unknown>> = {
+  [OAUTH.entry]: {
+    status: "current",
+    trip: {
+      id: 7,
+      title: "Summer in Portugal",
+      start_date: "2026-07-01",
+      end_date: "2026-07-14",
+      url: "https://trek.example.com/trips/7",
+    },
+    today: 2,
+    days: [
+      {
+        day_number: 1,
+        date: "2026-07-01",
+        title: "Arrival",
+        places: [
+          {
+            name: "Praça do Comércio",
+            lat: 38.7075,
+            lng: -9.1365,
+            time: "15:00",
+            end_time: "16:00",
+            category: "Sight",
+            address: "Praça do Comércio, Lisboa",
+          },
+          {
+            name: "Time Out Market",
+            lat: 38.7069,
+            lng: -9.1458,
+            time: null,
+            end_time: null,
+            category: null,
+            address: null,
+          },
+        ],
+      },
+      {
+        day_number: 2,
+        date: "2026-07-02",
+        title: null,
+        places: [
+          {
+            name: "Torre de Belém",
+            lat: 38.6916,
+            lng: -9.216,
+            time: "09:00",
+            end_time: "10:30",
+            category: "Sight",
+            address: "Av. Brasília, Lisboa",
+          },
+          {
+            name: "Pastéis de Belém",
+            lat: 38.6975,
+            lng: -9.2032,
+            time: "11:00",
+            end_time: null,
+            category: "Food",
+            address: null,
+          },
+        ],
+      },
+      { day_number: 3, date: "2026-07-03", title: "Free day", places: [] },
+    ],
+    ideas: [
+      {
+        name: "Sintra",
+        lat: 38.7979,
+        lng: -9.3906,
+        category: "Day trip",
+        address: null,
+      },
+    ],
+    stays: [
+      {
+        name: "Casa do Rio",
+        lat: 38.7101,
+        lng: -9.1424,
+        address: "Rua do Rio 10, Lisboa",
+        start_date: "2026-07-01",
+        end_date: "2026-07-14",
+        check_in: "15:00",
+        check_out: "11:00",
+      },
+    ],
+    transport: [
+      {
+        title: "Amsterdam to Lisbon",
+        type: "flight",
+        start: "2026-07-01T05:30:00+00:00",
+        end: "2026-07-01T08:30:00+00:00",
+        points: [
+          { name: "Amsterdam Schiphol", code: "AMS", lat: 52.31, lng: 4.76 },
+          {
+            name: "Lisbon Humberto Delgado",
+            code: "LIS",
+            lat: 38.77,
+            lng: -9.13,
+          },
+        ],
+      },
+    ],
+    transport_available: true,
+  },
+  [APIKEY.entry]: {
+    status: "upcoming",
+    trip: {
+      id: 3,
+      title: "City break Vienna",
+      start_date: "2026-07-20",
+      end_date: "2026-07-23",
+      url: "https://trek.example.com/trips/3",
+    },
+    today: null,
+    days: [
+      {
+        day_number: 1,
+        date: "2026-07-20",
+        title: null,
+        places: [
+          {
+            name: "Stephansdom",
+            lat: 48.2085,
+            lng: 16.3731,
+            time: null,
+            end_time: null,
+            category: null,
+            address: null,
+          },
+        ],
+      },
+    ],
+    ideas: [],
+    stays: [],
+    transport: [],
+    transport_available: false,
+  },
+};
+
+export interface Subscription {
+  message: Record<string, unknown>;
+  callback: (message: unknown) => void;
+  active: boolean;
+}
+
 export interface FakeHass extends HomeAssistant {
   calls: { ws: Record<string, unknown>[]; api: string[] };
+  subscriptions: Subscription[];
   /** Return a copy with changed states, as Home Assistant does on updates. */
   withStates(changes: Record<string, string>): FakeHass;
 }
@@ -291,6 +438,7 @@ export function createHass(options: FixtureOptions = {}): FakeHass {
   });
 
   const calls: FakeHass["calls"] = { ws: [], api: [] };
+  const subscriptions: Subscription[] = [];
   const language = options.language ?? "en";
   const hass: FakeHass = {
     states,
@@ -300,6 +448,28 @@ export function createHass(options: FixtureOptions = {}): FakeHass {
     locale: { language, time_format: "24", time_zone: "server" },
     config: { time_zone: "Europe/Amsterdam" },
     calls,
+    subscriptions,
+    connection: {
+      async subscribeMessage<T>(
+        callback: (message: T) => void,
+        message: Record<string, unknown>,
+      ) {
+        const event = TRIP_MAP[message.entry_id as string];
+        if (message.type !== "trek/trip_map/subscribe" || !event) {
+          throw { code: "not_found", message: "Unknown entry" };
+        }
+        const subscription: Subscription = {
+          message,
+          callback: callback as (message: unknown) => void,
+          active: true,
+        };
+        subscriptions.push(subscription);
+        callback(structuredClone(event) as T);
+        return () => {
+          subscription.active = false;
+        };
+      },
+    },
     async callWS<T>(message: Record<string, unknown>): Promise<T> {
       calls.ws.push(message);
       if (message.type === "config/entity_registry/list") {

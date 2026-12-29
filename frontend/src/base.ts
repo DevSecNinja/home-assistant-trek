@@ -33,6 +33,13 @@ export function assertString(config: TrekCardConfig, key: string) {
   }
 }
 
+export function assertBoolean(config: TrekCardConfig, key: string) {
+  const value = config[key];
+  if (value !== undefined && typeof value !== "boolean") {
+    throw new Error(`"${key}" must be true or false`);
+  }
+}
+
 export function assertInteger(
   config: TrekCardConfig,
   key: string,

@@ -49,6 +49,14 @@ export function accountView(
         ...(account.entities.trips ? [card("trek-bookings-card")] : []),
       ],
     },
+    {
+      type: "grid",
+      cards: [
+        heading(s.mapTitle, "mdi:map-legend"),
+        // The section heading already names the card.
+        card("trek-map-card", { title: "" }),
+      ],
+    },
   ];
   const extras = [
     "packing_progress",

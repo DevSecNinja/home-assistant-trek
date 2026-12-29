@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   dayKey,
+  formatClock,
   formatDate,
   formatDateRange,
   formatDay,
@@ -62,6 +63,16 @@ describe("format", () => {
       Intl.DateTimeFormat().resolvedOptions().timeZone,
     );
     expect(timeZone({ config: { time_zone: "" } })).toBe("UTC");
+  });
+
+  it("formats wall-clock times without a time zone", () => {
+    expect(formatClock(hass, "09:05")).toBe("09:05");
+    expect(formatClock(hass, "9:05:30")).toBe("09:05");
+    const twelve = { ...hass, locale: { ...hass.locale, time_format: "12" } };
+    expect(formatClock(twelve, "21:30")).toMatch(/^9:30\spm$/i);
+    expect(formatClock(hass, "24:00")).toBe("");
+    expect(formatClock(hass, "12:60")).toBe("");
+    expect(formatClock(hass, null)).toBe("");
   });
 
   it("ignores invalid values", () => {

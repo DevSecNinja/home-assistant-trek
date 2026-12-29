@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing } from "lit";
 import { fireEvent, type TrekCardConfig } from "./base";
 import { DEFAULT_BOOKINGS, DEFAULT_DAYS } from "./cards/bookings";
 import { DEFAULT_OPEN_ITEMS } from "./cards/packing";
-import { strings } from "./localize";
+import { strings, type Strings } from "./localize";
 import { registryChanged, trekAccounts, type TrekAccount } from "./registry";
 import type { HomeAssistant } from "./types";
 
@@ -16,11 +16,14 @@ const NUMBER_FIELDS: Record<string, [NumberField, number, number, number][]> = {
   "custom:trek-packing-card": [["max_items", DEFAULT_OPEN_ITEMS, 1, 50]],
 };
 
+const MAP_CARD = "custom:trek-map-card";
+
 const DEFAULT_TITLES: Record<
   string,
-  "bookingsTitle" | "packingTitle" | "statsTitle"
+  "bookingsTitle" | "packingTitle" | "statsTitle" | "mapTitle"
 > = {
   "custom:trek-bookings-card": "bookingsTitle",
+  [MAP_CARD]: "mapTitle",
   "custom:trek-packing-card": "packingTitle",
   "custom:trek-stats-card": "statsTitle",
 };
@@ -70,6 +73,33 @@ export class TrekCardEditor extends LitElement {
     }
     p {
       margin: 0;
+      color: var(--secondary-text-color);
+      font-size: var(--ha-font-size-s, 0.875rem);
+    }
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary-text-color);
+      font-size: var(--ha-font-size-m, 1rem);
+    }
+    label.check input {
+      width: 20px;
+      height: 20px;
+      min-height: 0;
+      margin: 0;
+      flex: none;
+      accent-color: var(--primary-color);
+    }
+    fieldset {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    legend {
+      padding: 0 0 4px;
       color: var(--secondary-text-color);
       font-size: var(--ha-font-size-s, 0.875rem);
     }
@@ -199,7 +229,95 @@ export class TrekCardEditor extends LitElement {
             </div>`
           : nothing
       }
+      ${this.config.type === MAP_CARD ? this.renderMapFields(s) : nothing}
       <p>${s.editorHelp}</p>
     </form>`;
+  }
+
+  private checked(event: Event): boolean {
+    return (event.target as HTMLInputElement).checked;
+  }
+
+  private renderMapFields(s: Strings) {
+    const config = this.config!;
+    const theme = (config.theme_mode as string | undefined) ?? "";
+    const configured = (config.entities as string[] | undefined) ?? [];
+    const states = this._hass?.states ?? {};
+    const people = [
+      ...new Set([
+        ...Object.keys(states)
+          .filter((id) => id.startsWith("person."))
+          .sort(),
+        ...configured,
+      ]),
+    ];
+    const toggle = (id: string, on: boolean) => {
+      const next = on
+        ? [...configured.filter((entity) => entity !== id), id]
+        : configured.filter((entity) => entity !== id);
+      this.update_({ entities: next.length ? next : undefined });
+    };
+    return html`<label class="check"
+        ><input
+          type="checkbox"
+          name="show_ideas"
+          .checked=${config.show_ideas === true}
+          @change=${(e: Event) =>
+            this.update_({ show_ideas: this.checked(e) || undefined })}
+        />${s.showIdeas}</label
+      >
+      <label class="check"
+        ><input
+          type="checkbox"
+          name="show_transport"
+          .checked=${config.show_transport !== false}
+          @change=${(e: Event) =>
+            this.update_({
+              show_transport: this.checked(e) ? undefined : false,
+            })}
+        />${s.showTransport}</label
+      >
+      <label
+        >${s.themeMode}
+        <select
+          name="theme_mode"
+          @change=${(e: Event) =>
+            this.update_({
+              theme_mode: (e.target as HTMLSelectElement).value,
+            })}
+        >
+          ${(
+            [
+              ["", s.themeAuto],
+              ["light", s.themeLight],
+              ["dark", s.themeDark],
+            ] as const
+          ).map(
+            ([value, label]) =>
+              html`<option .value=${value} ?selected=${value === theme}>
+                ${label}
+              </option>`,
+          )}
+        </select>
+      </label>
+      ${
+        people.length
+          ? html`<fieldset>
+              <legend>${s.people}</legend>
+              ${people.map((id) => {
+                const name = states[id]?.attributes.friendly_name;
+                return html`<label class="check"
+                  ><input
+                    type="checkbox"
+                    name="entities"
+                    .value=${id}
+                    .checked=${configured.includes(id)}
+                    @change=${(e: Event) => toggle(id, this.checked(e))}
+                  />${typeof name === "string" && name ? name : id}</label
+                >`;
+              })}
+            </fieldset>`
+          : nothing
+      }`;
   }
 }

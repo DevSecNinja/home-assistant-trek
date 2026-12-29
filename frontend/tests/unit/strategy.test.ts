@@ -16,15 +16,17 @@ describe("dashboard strategy", () => {
     expect(view.path).toBe("trek");
     expect(view.sections.map((s) => s.cards.map((c) => c.type))).toEqual([
       ["heading", "custom:trek-trip-card", "custom:trek-bookings-card"],
+      ["heading", "custom:trek-map-card"],
       ["heading", "custom:trek-packing-card"],
       ["heading", "custom:trek-stats-card"],
       ["heading", "calendar"],
     ]);
     expect(view.sections[0]!.cards[1]!.device).toBe(OAUTH.device);
     expect(view).toMatchObject({ icon: "mdi:bag-suitcase" });
-    // Section headings replace the packing and statistics card titles.
+    // Section headings replace the map, packing and statistics card titles.
     expect(view.sections[1]!.cards[1]).toMatchObject({ title: "" });
     expect(view.sections[2]!.cards[1]).toMatchObject({ title: "" });
+    expect(view.sections[3]!.cards[1]).toMatchObject({ title: "" });
   });
 
   it("adds a view per account, leaving packing out for API-key accounts", async () => {

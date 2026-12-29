@@ -22,6 +22,14 @@ export interface DeviceEntry {
   config_entries?: string[];
 }
 
+/** `hass.connection`: the websocket connection of the frontend. */
+export interface Connection {
+  subscribeMessage<T>(
+    callback: (message: T) => void,
+    message: Record<string, unknown>,
+  ): Promise<() => Promise<void> | void>;
+}
+
 export interface HomeAssistant {
   states: Record<string, HassEntity | undefined>;
   entities?: Record<string, EntityDisplayEntry | undefined>;
@@ -34,6 +42,7 @@ export interface HomeAssistant {
     time_zone?: string;
   };
   config: { time_zone: string };
+  connection?: Connection;
   callWS<T>(message: Record<string, unknown>): Promise<T>;
   callApi<T>(method: "GET", path: string): Promise<T>;
 }

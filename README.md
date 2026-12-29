@@ -194,10 +194,10 @@ The integration brings its own dashboard cards. They load automatically, with
 no resource to add and no second HACS download.
 
 - **Ready-made dashboard**: **Settings > Dashboards > Add dashboard > TREK**
-  gives one view per TREK account with the trip, bookings, packing and to-dos,
-  statistics and calendar.
+  gives one view per TREK account with the trip, bookings, a trip map, packing
+  and to-dos, statistics and calendar.
 - **Cards**: **Edit > Add card**, search for "TREK": trip, upcoming bookings,
-  travel statistics, and packing and to-dos. Each has a visual editor; with
+  trip map, travel statistics, and packing and to-dos. Each has a visual editor; with
   several TREK accounts you pick one there.
 
 The cards are read-only, follow your theme (light and dark) and language

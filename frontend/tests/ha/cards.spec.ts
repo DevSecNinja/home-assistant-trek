@@ -244,6 +244,7 @@ test("the cards and strategy are offered in Home Assistant's pickers", async ({
       "trek-bookings-card",
       "trek-stats-card",
       "trek-packing-card",
+      "trek-map-card",
     ]),
   );
   expect(pickers.strategies).toContain("trek");

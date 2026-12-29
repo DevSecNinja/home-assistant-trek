@@ -1,4 +1,5 @@
 import { TrekBookingsCard } from "./cards/bookings";
+import { TrekMapCard } from "./cards/map";
 import { TrekPackingCard } from "./cards/packing";
 import { TrekStatsCard } from "./cards/stats";
 import { TrekTripCard } from "./cards/trip";
@@ -49,6 +50,7 @@ export const ELEMENTS: [string, CustomElementConstructor][] = [
   ["trek-bookings-card", TrekBookingsCard],
   ["trek-stats-card", TrekStatsCard],
   ["trek-packing-card", TrekPackingCard],
+  ["trek-map-card", TrekMapCard],
   ["trek-card-editor", TrekCardEditor],
   ["ll-strategy-dashboard-trek", TrekDashboardStrategy],
 ];
@@ -75,6 +77,12 @@ const CARDS: CustomCardEntry[] = [
     type: "trek-packing-card",
     name: "TREK packing",
     description: "Packing and to-do progress of the trip, with the open items.",
+  },
+  {
+    type: "trek-map-card",
+    name: "TREK trip map",
+    description:
+      "The current or next trip on a map: places per day, routes, hotels and transport.",
   },
 ];
 

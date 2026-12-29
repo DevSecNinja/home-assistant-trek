@@ -107,6 +107,98 @@ describe("trek-card-editor", () => {
     expect(root.textContent).toContain("TREK account");
   });
 
+  it("edits the map options and the people to show", async () => {
+    const hass = createHass();
+    const people = {
+      ...hass,
+      states: {
+        ...hass.states,
+        "person.sam": {
+          entity_id: "person.sam",
+          state: "home",
+          attributes: { friendly_name: "Sam" },
+        },
+        "person.alex": {
+          entity_id: "person.alex",
+          state: "home",
+          attributes: {},
+        },
+      },
+    } as ReturnType<typeof createHass>;
+    const { root, changes, element } = await editor(
+      { type: "custom:trek-map-card", entities: ["device_tracker.van"] },
+      people,
+    );
+    const input = (name: string) =>
+      root.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+    const toggle = (box: HTMLInputElement, on: boolean) => {
+      box.checked = on;
+      box.dispatchEvent(new Event("change"));
+    };
+    expect(input("show_ideas").checked).toBe(false);
+    expect(input("show_transport").checked).toBe(true);
+    const boxes = [
+      ...root.querySelectorAll<HTMLInputElement>('input[name="entities"]'),
+    ];
+    expect(boxes.map((b) => [b.value, b.checked])).toEqual([
+      ["person.alex", false],
+      ["person.sam", false],
+      ["device_tracker.van", true],
+    ]);
+    expect(root.querySelector("fieldset")!.textContent).toContain("Sam");
+    expect(root.querySelector("fieldset")!.textContent).toContain(
+      "person.alex",
+    );
+
+    toggle(input("show_ideas"), true);
+    expect(changes.at(-1)).toMatchObject({ show_ideas: true });
+    toggle(input("show_ideas"), false);
+    expect(changes.at(-1)).not.toHaveProperty("show_ideas");
+    toggle(input("show_transport"), false);
+    expect(changes.at(-1)).toMatchObject({ show_transport: false });
+    toggle(input("show_transport"), true);
+    expect(changes.at(-1)).not.toHaveProperty("show_transport");
+
+    const theme = root.querySelector<HTMLSelectElement>(
+      'select[name="theme_mode"]',
+    )!;
+    change(theme, "dark");
+    expect(changes.at(-1)).toMatchObject({ theme_mode: "dark" });
+    change(theme, "");
+    expect(changes.at(-1)).not.toHaveProperty("theme_mode");
+
+    toggle(boxes[1]!, true);
+    expect(changes.at(-1)!.entities).toEqual([
+      "device_tracker.van",
+      "person.sam",
+    ]);
+    await settle(element);
+    toggle(
+      root.querySelector<HTMLInputElement>(
+        'input[value="device_tracker.van"]',
+      )!,
+      false,
+    );
+    expect(changes.at(-1)!.entities).toEqual(["person.sam"]);
+    await settle(element);
+    toggle(
+      root.querySelector<HTMLInputElement>('input[value="person.sam"]')!,
+      false,
+    );
+    expect(changes.at(-1)).not.toHaveProperty("entities");
+  });
+
+  it("leaves out the people without person entities", async () => {
+    const { root } = await editor(
+      { type: "custom:trek-map-card", theme_mode: "light" },
+      createHass(),
+    );
+    expect(root.querySelector("fieldset")).toBeNull();
+    expect(
+      root.querySelector<HTMLSelectElement>('select[name="theme_mode"]')!.value,
+    ).toBe("light");
+  });
+
   it("keeps an empty title, which hides the header", async () => {
     const { root, changes, element } = await editor({
       type: "custom:trek-stats-card",

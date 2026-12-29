@@ -62,6 +62,21 @@ const en = {
   needsOAuth:
     "Packing list and to-dos need TREK sign-in with OAuth. Entries that use an API key cannot read them.",
   itemsError: "Could not load the list items.",
+  // Map card
+  mapTitle: "Trip map",
+  noMapTrip: "No current or upcoming trip to show on the map.",
+  noMapPlaces: "This trip has no places with a location yet.",
+  mapError:
+    "Could not load the trip map. Check that the TREK integration is loaded and up to date.",
+  mapUnavailable: "The Home Assistant map could not be loaded.",
+  transportNeedsOAuth:
+    "Flights and trains need TREK sign-in with OAuth to show on the map.",
+  day: (n: number) => `Day ${n}`,
+  mapLegend: "Days on the map",
+  stay: "Stay",
+  idea: "Idea",
+  openInTrek: "Open in TREK",
+  close: "Close",
   // Booking types
   types: {
     flight: "Flight",
@@ -85,6 +100,13 @@ const en = {
   title: "Title",
   days: "Days ahead",
   maxItems: "Maximum items",
+  showIdeas: "Show ideas (unplanned places)",
+  showTransport: "Show flights and trains",
+  themeMode: "Map theme",
+  themeAuto: "Follow the theme",
+  themeLight: "Light",
+  themeDark: "Dark",
+  people: "People on the map",
   editorHelp:
     "The card finds its entities through the TREK device. Deleting the title text hides the header. The cards are read-only.",
   // Strategy
@@ -93,7 +115,7 @@ const en = {
   calendar: "Calendar",
   strategyName: "TREK",
   strategyDescription:
-    "Trips, bookings, packing and travel statistics for each TREK account.",
+    "Trips, a trip map, bookings, packing and travel statistics for each TREK account.",
 };
 
 export type Strings = typeof en;
@@ -156,6 +178,20 @@ const nl: Strings = {
   needsOAuth:
     "De paklijst en taken vereisen aanmelden bij TREK met OAuth. Items met een API-sleutel kunnen ze niet lezen.",
   itemsError: "De items van de lijst konden niet worden geladen.",
+  mapTitle: "Reiskaart",
+  noMapTrip: "Geen huidige of komende reis om op de kaart te tonen.",
+  noMapPlaces: "Deze reis heeft nog geen plaatsen met een locatie.",
+  mapError:
+    "De reiskaart kon niet worden geladen. Controleer of de TREK-integratie geladen en bijgewerkt is.",
+  mapUnavailable: "De kaart van Home Assistant kon niet worden geladen.",
+  transportNeedsOAuth:
+    "Vluchten en treinen verschijnen alleen op de kaart als je bij TREK aanmeldt met OAuth.",
+  day: (n: number) => `Dag ${n}`,
+  mapLegend: "Dagen op de kaart",
+  stay: "Verblijf",
+  idea: "Idee",
+  openInTrek: "Openen in TREK",
+  close: "Sluiten",
   types: {
     flight: "Vlucht",
     train: "Trein",
@@ -177,6 +213,13 @@ const nl: Strings = {
   title: "Titel",
   days: "Dagen vooruit",
   maxItems: "Maximum aantal items",
+  showIdeas: "Ideeën tonen (ongeplande plaatsen)",
+  showTransport: "Vluchten en treinen tonen",
+  themeMode: "Kaartthema",
+  themeAuto: "Volg het thema",
+  themeLight: "Licht",
+  themeDark: "Donker",
+  people: "Personen op de kaart",
   editorHelp:
     "De kaart vindt haar entiteiten via het TREK-apparaat. Als je de titeltekst wist, wordt de kop verborgen. De kaarten zijn alleen-lezen.",
   dashboardTitle: "Reizen",
@@ -184,7 +227,7 @@ const nl: Strings = {
   calendar: "Agenda",
   strategyName: "TREK",
   strategyDescription:
-    "Reizen, boekingen, inpakken en reisstatistieken voor elk TREK-account.",
+    "Reizen, een reiskaart, boekingen, inpakken en reisstatistieken voor elk TREK-account.",
 };
 
 export function language(hass?: Pick<HomeAssistant, "language" | "locale">) {

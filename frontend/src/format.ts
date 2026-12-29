@@ -90,6 +90,20 @@ export function formatTime(hass: Hass, value: unknown): string {
   }).format(parsed.date);
 }
 
+/** A wall-clock time such as "09:00" in the user's 12 or 24 hour format. */
+export function formatClock(hass: Hass, value: unknown): string {
+  const match =
+    typeof value === "string" ? /^(\d{1,2}):(\d{2})/.exec(value) : null;
+  if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return "";
+  const twelve = hour12(hass);
+  return new Intl.DateTimeFormat(locale(hass), {
+    hour: twelve ? "numeric" : "2-digit",
+    minute: "2-digit",
+    hour12: twelve,
+    timeZone: "UTC",
+  }).format(Date.UTC(1970, 0, 1, Number(match[1]), Number(match[2])));
+}
+
 /** Weekday and date for a timeline group heading: "Wed 1 Jul". */
 export function formatDay(hass: Hass, value: unknown): string {
   const parsed = parseDate(value);
