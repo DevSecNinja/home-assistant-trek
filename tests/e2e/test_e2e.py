@@ -67,6 +67,8 @@ CORE_KEYS = {
     "current_trip_day",
     "next_trip",
     "days_until_next_trip",
+    "last_trip",
+    "days_since_last_trip",
     "trip_departure",
     "trip_return",
     "next_reservation",
@@ -266,7 +268,7 @@ def assert_core_entities(
     trek_v1: dict[str, Any],
 ) -> None:
     today = ha_today()
-    current, upcoming = specs["current"], specs["upcoming"]
+    current, upcoming, past = specs["current"], specs["upcoming"], specs["past"]
     s = {key: ha.state(eid) for key, eid in entities.items()}
 
     assert s["trip_status"]["state"] == "travelling"
@@ -290,6 +292,11 @@ def assert_core_entities(
     assert nxt["state"] == upcoming["title"]
     assert str(nxt["attributes"]["trip_id"]) == str(state["trips"]["upcoming"])
     assert float(s["days_until_next_trip"]["state"]) == (upcoming["start"] - today).days
+
+    last = s["last_trip"]
+    assert last["state"] == past["title"]
+    assert str(last["attributes"]["end_date"]) == past["end"].isoformat()
+    assert float(s["days_since_last_trip"]["state"]) == (today - past["end"]).days
 
     assert local(s["trip_departure"]["state"]).date() == current["start"]
     assert local(s["trip_return"]["state"]).date() == current["end"]

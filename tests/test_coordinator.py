@@ -33,6 +33,7 @@ from custom_components.trek.coordinator import (
     build_snapshot,
     classify_trips,
     departure_and_return,
+    latest_ended_trip,
     timed_departure,
 )
 from custom_components.trek.data import TripStatus
@@ -49,6 +50,9 @@ from .common import (
 )
 
 TZ = ZoneInfo(TIME_ZONE)
+ENDED_ARCHIVED = replace(
+    ARCHIVED, start_date=date(2026, 11, 1), end_date=date(2026, 11, 3)
+)
 
 
 def _trip(trip_id: int, start: date | None, end: date | None) -> Trip:
@@ -90,6 +94,23 @@ def test_classify_trips_picks_latest_current_and_earliest_upcoming() -> None:
     assert current is not None and current.id == 3
     assert upcoming is not None and upcoming.id == 5
     assert classify_trips([_trip(7, None, None)], TODAY) == (None, None)
+
+
+def test_latest_ended_trip() -> None:
+    """The latest end before today wins, ties go to the latest start, then id."""
+    trips = [
+        _trip(1, date(2026, 11, 1), date(2026, 12, 20)),
+        _trip(2, date(2026, 12, 10), date(2026, 12, 20)),
+        _trip(3, date(2026, 12, 10), date(2026, 12, 20)),
+        _trip(4, date(2026, 6, 1), date(2026, 6, 10)),
+        _trip(5, date(2026, 12, 25), date(2026, 12, 28)),
+        _trip(6, date(2027, 1, 1), date(2027, 1, 2)),
+        _trip(7, None, date(2026, 12, 27)),
+    ]
+    last = latest_ended_trip(trips, TODAY)
+    assert last is not None and last.id == 3
+    assert latest_ended_trip(trips[4:], TODAY) is None
+    assert latest_ended_trip([], TODAY) is None
 
 
 def test_departure_and_return_from_transport() -> None:
@@ -159,6 +180,7 @@ def test_build_snapshot_without_trips() -> None:
         unavailable_features=["stats", "stats"],
     )
     assert snapshot.status is TripStatus.NONE
+    assert snapshot.last is None
     assert snapshot.departure is None
     assert snapshot.return_ is None
     assert snapshot.next_reservation is None
@@ -194,6 +216,7 @@ async def test_snapshot_from_api_key_client(
     assert snapshot.current is not None and snapshot.current.trip == CURRENT
     assert snapshot.upcoming is not None and snapshot.upcoming.trip == UPCOMING
     assert ARCHIVED not in snapshot.trips
+    assert snapshot.last == PAST
     assert snapshot.next_reservation is not None
     assert snapshot.next_reservation.reservation.title == "Dinner at Ramiro"
     assert snapshot.unread_notifications is None
@@ -251,6 +274,26 @@ async def test_unavailable_features(
         "packing",
         "todos",
     )
+
+
+@pytest.mark.parametrize(
+    ("include_archived", "expected"), [(False, PAST), (True, ENDED_ARCHIVED)]
+)
+async def test_last_trip_archived(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_create_client: FakeTrekClient,
+    include_archived: bool,
+    expected: Trip,
+) -> None:
+    """An archived trip is only the last trip when archived trips are included."""
+    mock_create_client.trips = [PAST, ENDED_ARCHIVED]
+    mock_config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        mock_config_entry, options={OPT_INCLUDE_ARCHIVED: include_archived}
+    )
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    assert mock_config_entry.runtime_data.coordinator.data.last == expected
 
 
 async def test_no_current_or_upcoming_trip(

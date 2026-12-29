@@ -101,6 +101,16 @@ function oauthStates(
           },
         ],
     next_reservation_start: none ? ["unknown"] : ["2026-07-06T07:15:00+00:00"],
+    last_trip: [
+      "Spring in Rome",
+      {
+        trip_id: 5,
+        start_date: "2026-04-10",
+        end_date: "2026-04-14",
+        currency: "EUR",
+      },
+    ],
+    days_since_last_trip: ["40", { unit_of_measurement: "d" }],
     total_trips: ["12"],
     countries_visited: ["9"],
     cities_visited: ["31"],

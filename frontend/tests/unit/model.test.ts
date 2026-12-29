@@ -49,10 +49,28 @@ describe("tripView", () => {
       daysUntil: 3,
       departure: "2026-10-03T08:10:00+00:00",
     });
+    const until = hass.states["sensor.trek_admin_days_until_next_trip"]!;
+    until.state = "4320";
+    until.attributes = { unit_of_measurement: "min" };
+    expect(tripView(hass, account).daysUntil).toBe(3);
   });
 
   it("reports no trip, and tolerates missing day totals and booking types", async () => {
     const { hass, account } = await setup({ trip: "none" });
+    expect(tripView(hass, account)).toEqual({
+      mode: "none",
+      lastTrip: "Spring in Rome",
+      daysSince: 40,
+    });
+    const since = hass.states["sensor.trek_admin_days_since_last_trip"]!;
+    since.state = "960";
+    since.attributes = { unit_of_measurement: "h" };
+    expect(tripView(hass, account).daysSince).toBe(40);
+    since.attributes = {};
+    expect(tripView(hass, account).daysSince).toBe(960);
+    since.attributes = { unit_of_measurement: "fortnight" };
+    expect(tripView(hass, account)).toEqual({ mode: "none" });
+    since.state = "unknown";
     expect(tripView(hass, account)).toEqual({ mode: "none" });
     const current = await setup();
     const day = current.hass.states["sensor.trek_admin_current_trip_day"]!;

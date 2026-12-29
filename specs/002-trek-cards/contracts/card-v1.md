@@ -53,21 +53,22 @@ Entity IDs never matter, so renamed entities keep working.
 
 ## Consumed keys and attributes
 
-| Key                                                | Used for                    | State and attributes read                                           |
-| -------------------------------------------------- | --------------------------- | ------------------------------------------------------------------- |
-| `trip_status`                                      | trip mode                   | state `upcoming` means "not travelling yet"                         |
-| `current_trip`, `next_trip`                        | trip name                   | state; `start_date`, `end_date` (ISO dates)                         |
-| `current_trip_day`                                 | day X of Y                  | state; `days_total`                                                 |
-| `days_until_next_trip`                             | countdown                   | state                                                               |
-| `trip_departure`, `trip_return`                    | facts                       | state (ISO timestamp)                                               |
-| `trip_budget`                                      | facts                       | state; `unit_of_measurement` (currency)                             |
-| `next_reservation`                                 | next booking                | state (title); `type`, `start`, `end`, `location`, `status`, `trip` |
-| `next_reservation_start`                           | next booking fallback start | state                                                               |
-| `countries_visited` … `bucket_list`, `total_trips` | stats tiles                 | state; `unit_of_measurement` (distance)                             |
-| `packing_progress`                                 | packing progress            | `packed`, `total`                                                   |
-| `open_todos`                                       | to-do count fallback        | state                                                               |
-| `trips` (calendar)                                 | bookings                    | `GET /api/calendars/<entity_id>?start&end` events                   |
-| `packing`, `todos` (to-do)                         | open items                  | websocket `todo/item/list`: `summary`, `status`, `due`              |
+| Key                                                | Used for                                           | State and attributes read                                           |
+| -------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
+| `trip_status`                                      | trip mode                                          | state `upcoming` means "not travelling yet"                         |
+| `current_trip`, `next_trip`                        | trip name                                          | state; `start_date`, `end_date` (ISO dates)                         |
+| `current_trip_day`                                 | day X of Y                                         | state; `days_total`                                                 |
+| `days_until_next_trip`                             | countdown                                          | state                                                               |
+| `last_trip`, `days_since_last_trip`                | "N days since" line without a current or next trip | state (both must have a value)                                      |
+| `trip_departure`, `trip_return`                    | facts                                              | state (ISO timestamp)                                               |
+| `trip_budget`                                      | facts                                              | state; `unit_of_measurement` (currency)                             |
+| `next_reservation`                                 | next booking                                       | state (title); `type`, `start`, `end`, `location`, `status`, `trip` |
+| `next_reservation_start`                           | next booking fallback start                        | state                                                               |
+| `countries_visited` … `bucket_list`, `total_trips` | stats tiles                                        | state; `unit_of_measurement` (distance)                             |
+| `packing_progress`                                 | packing progress                                   | `packed`, `total`                                                   |
+| `open_todos`                                       | to-do count fallback                               | state                                                               |
+| `trips` (calendar)                                 | bookings                                           | `GET /api/calendars/<entity_id>?start&end` events                   |
+| `packing`, `todos` (to-do)                         | open items                                         | websocket `todo/item/list`: `summary`, `status`, `due`              |
 
 Calendar events: `uid` `trip-…` (the trip itself, skipped), `stay-…-in` and
 `stay-…-out` (check-in and check-out, summary prefix `Check-in: ` or

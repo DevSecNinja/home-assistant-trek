@@ -138,6 +138,15 @@ describe("localKey", () => {
 });
 
 describe("localize", () => {
+  it("counts the days since the last trip", () => {
+    const en = strings({ language: "en" });
+    const nl = strings({ language: "nl" });
+    expect(en.sinceLastTrip(1, "Rome")).toBe("1 day since Rome");
+    expect(en.sinceLastTrip(40, "Rome")).toBe("40 days since Rome");
+    expect(nl.sinceLastTrip(1, "Rome")).toBe("1 dag sinds Rome");
+    expect(nl.sinceLastTrip(40, "Rome")).toBe("40 dagen sinds Rome");
+  });
+
   it("picks Dutch for nl locales and English otherwise", () => {
     expect(strings({ locale: { language: "nl" } }).statsTitle).toBe(
       "Reisstatistieken",

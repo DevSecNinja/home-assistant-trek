@@ -30,6 +30,26 @@ export function numberOf(entity: HassEntity | undefined): number | undefined {
   return Number.isFinite(value) ? value : undefined;
 }
 
+// Duration sensors can be shown in another unit chosen by the user.
+const DAYS_PER_UNIT: Record<string, number> = {
+  w: 7,
+  d: 1,
+  h: 1 / 24,
+  min: 1 / 1440,
+  s: 1 / 86400,
+  ms: 1 / 86400000,
+  μs: 1 / 86400000000,
+};
+
+/** A duration sensor in whole days, whatever unit it is displayed in. */
+export function daysOf(entity: HassEntity | undefined): number | undefined {
+  const value = numberOf(entity);
+  if (value === undefined) return undefined;
+  const factor =
+    DAYS_PER_UNIT[text(entity!.attributes.unit_of_measurement) ?? "d"];
+  return factor === undefined ? undefined : Math.round(value * factor);
+}
+
 function text(value: unknown): string | undefined {
   return typeof value === "string" && value ? value : undefined;
 }
@@ -103,6 +123,9 @@ export interface TripView {
   /** 0 to 1 when travelling. */
   progress?: number;
   daysUntil?: number;
+  /** Most recently ended trip, only without a current or next trip. */
+  lastTrip?: string;
+  daysSince?: number;
   departure?: string;
   return?: string;
   budget?: { amount: number; currency?: string };
@@ -137,9 +160,17 @@ export function tripView(
     view.start = text(next!.attributes.start_date);
     view.end = text(next!.attributes.end_date);
     view.entityId = next!.entity_id;
-    view.daysUntil = numberOf(entityFor(hass, account, "days_until_next_trip"));
+    view.daysUntil = daysOf(entityFor(hass, account, "days_until_next_trip"));
   }
-  if (view.mode === "none") return view;
+  if (view.mode === "none") {
+    const last = stateOf(entityFor(hass, account, "last_trip"));
+    const since = daysOf(entityFor(hass, account, "days_since_last_trip"));
+    if (last !== undefined && since !== undefined) {
+      view.lastTrip = last;
+      view.daysSince = since;
+    }
+    return view;
+  }
 
   view.departure = stateOf(entityFor(hass, account, "trip_departure"));
   view.return = stateOf(entityFor(hass, account, "trip_return"));

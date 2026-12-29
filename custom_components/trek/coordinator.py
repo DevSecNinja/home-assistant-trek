@@ -74,6 +74,26 @@ def classify_trips(
     return current, upcoming
 
 
+def latest_ended_trip(trips: Iterable[Trip], today: date) -> Trip | None:
+    """Return the trip that ended most recently before ``today``.
+
+    Like :func:`classify_trips`, trips without both dates are ignored. Ties
+    on the end date go to the latest start, then to the highest id.
+    """
+    ended = (
+        trip
+        for trip in trips
+        if trip.start_date is not None
+        and trip.end_date is not None
+        and trip.end_date < today
+    )
+    return max(
+        ended,
+        key=lambda trip: (trip.end_date, trip.start_date, trip.id),
+        default=None,
+    )
+
+
 def _aware(value: datetime, tz: tzinfo) -> datetime:
     """Return a TREK datetime in the Home Assistant time zone.
 
@@ -169,6 +189,7 @@ def build_snapshot(
 ) -> TrekSnapshot:
     """Compute the snapshot the entities read from already fetched data."""
     today = now.astimezone(tz).date()
+    trips = tuple(trips)
     if current is not None:
         status = TripStatus.TRAVELLING
     elif upcoming is not None:
@@ -192,7 +213,7 @@ def build_snapshot(
     return TrekSnapshot(
         fetched_at=now,
         today=today,
-        trips=tuple(trips),
+        trips=trips,
         current=current,
         upcoming=upcoming,
         status=status,
@@ -210,6 +231,7 @@ def build_snapshot(
         next_departure=(
             timed_departure(upcoming, tz) if upcoming is not None else None
         ),
+        last=latest_ended_trip(trips, today),
     )
 
 

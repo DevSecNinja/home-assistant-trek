@@ -63,9 +63,17 @@ describe("trek-trip-card", () => {
   });
 
   it("shows a hint without trips and when TREK is unavailable", async () => {
-    expect(
-      text(await mount("trek-trip-card", {}, createHass({ trip: "none" }))),
-    ).toContain("No trips planned");
+    const none = createHass({ trip: "none" });
+    expect(text(await mount("trek-trip-card", {}, none))).toContain(
+      "No trips planned",
+    );
+    expect(text(await mount("trek-trip-card", {}, none))).toContain(
+      "40 days since Spring in Rome",
+    );
+    none.states["sensor.trek_admin_last_trip"]!.state = "unknown";
+    expect(text(await mount("trek-trip-card", {}, none))).not.toContain(
+      "since",
+    );
     expect(
       text(
         await mount("trek-trip-card", {}, createHass({ unavailable: true })),

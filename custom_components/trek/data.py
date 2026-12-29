@@ -56,7 +56,8 @@ class TrekSnapshot:
     first day of ``upcoming``, also while a current trip is in progress, and
     ``None`` without one (no midnight fallback). ``next_reservation`` is the next
     booking starting at or after the refresh time across the current and
-    upcoming trip.
+    upcoming trip. ``last`` is the trip that ended most recently before
+    today (from the trip list only, so no details).
     Fields are ``None`` when the data is unavailable, and empty/zero when TREK
     reports nothing. ``missing_scopes`` are the optional scopes the
     credentials lack (see :mod:`.scopes`); data of ``blocked_features`` is
@@ -81,6 +82,7 @@ class TrekSnapshot:
     missing_scopes: tuple[str, ...] = field(default_factory=tuple)
     blocked_features: frozenset[Feature] = field(default_factory=frozenset)
     next_departure: datetime | None = None
+    last: Trip | None = None
 
     @property
     def focus(self) -> TripDetail | None:

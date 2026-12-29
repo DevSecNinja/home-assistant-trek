@@ -90,6 +90,12 @@ def _days_until_next(data: TrekSnapshot) -> int | None:
     return (data.upcoming.trip.start_date - data.today).days
 
 
+def _days_since_last(data: TrekSnapshot) -> int | None:
+    if data.last is None or data.last.end_date is None:
+        return None
+    return (data.today - data.last.end_date).days
+
+
 def _focus_trip_id(data: TrekSnapshot) -> dict[str, Any] | None:
     if (focus := data.focus) is None:
         return None
@@ -219,6 +225,20 @@ SENSORS: tuple[TrekSensorEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfTime.DAYS,
         suggested_display_precision=0,
         value_fn=_days_until_next,
+    ),
+    TrekSensorEntityDescription(
+        key="last_trip",
+        translation_key="last_trip",
+        value_fn=lambda data: data.last.title if data.last else None,
+        attr_fn=lambda data: _trip_attrs(data.last),
+    ),
+    TrekSensorEntityDescription(
+        key="days_since_last_trip",
+        translation_key="days_since_last_trip",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.DAYS,
+        suggested_display_precision=0,
+        value_fn=_days_since_last,
     ),
     TrekSensorEntityDescription(
         key="trip_departure",
