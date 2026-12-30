@@ -84,7 +84,7 @@ trip you are on, otherwise the next one.
 | Current trip / Next trip                                                                         | Trip title, dates and currency as attributes; the next trip also has its departure and packing progress                                         |
 | Current trip day                                                                                 | Day number of the trip in progress                                                                                                              |
 | Days until next trip                                                                             | Whole days until the next trip starts                                                                                                           |
-| Last trip / Days since last trip                                                                 | The trip that ended most recently, with its dates and currency as attributes, and the whole days since it ended                                 |
+| Last trip / Days since last trip                                                                 | The trip that ended most recently, with its dates, currency and countries as attributes, and the whole days since it ended                      |
 | Departure / Return                                                                               | Start of the first and end of the last transport booking of the focus trip, otherwise midnight of the start date and the day after the end date |
 | Next booking / Next booking start                                                                | The next flight, train, restaurant or other booking                                                                                             |
 | Trips, Countries visited, Cities visited\*, Places visited\*, Days travelled, Distance travelled | Lifetime statistics from TREK                                                                                                                   |
@@ -101,6 +101,13 @@ TREK device under **Settings > Devices & services > TREK**, select
 **entities not shown**, pick the entity, open its settings and turn on
 **Enabled**. Home Assistant reloads the integration about 30 seconds later.
 From then on the entity has a state and the TREK cards and dashboard show it.
+
+The `countries` attribute of the last trip lists ISO country codes, most
+visited first, from TREK's statistics. Only API-key entries have it, because
+the OAuth connection does not report them per trip. TREK counts a trip as
+the last one as soon as it starts, so while you are on a trip the two differ.
+The attribute appears only when TREK and the integration mean the same trip
+(same title and dates).
 
 TREK stores booking times without a time zone. They are interpreted in the
 Home Assistant time zone.

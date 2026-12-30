@@ -19,6 +19,7 @@ from pytest_homeassistant_custom_component.common import (
 from custom_components.trek.api import (
     AuthKind,
     Reservation,
+    StatsTrip,
     TrekAuthError,
     TrekConnectionError,
     TrekFeatureUnavailableError,
@@ -33,6 +34,7 @@ from custom_components.trek.coordinator import (
     build_snapshot,
     classify_trips,
     departure_and_return,
+    last_trip_countries,
     latest_ended_trip,
     timed_departure,
 )
@@ -42,6 +44,7 @@ from .common import (
     ARCHIVED,
     CURRENT,
     PAST,
+    STATS,
     TIME_ZONE,
     TODAY,
     UPCOMING,
@@ -111,6 +114,37 @@ def test_latest_ended_trip() -> None:
     assert last is not None and last.id == 3
     assert latest_ended_trip(trips[4:], TODAY) is None
     assert latest_ended_trip([], TODAY) is None
+
+
+def _named(**changes: object) -> StatsTrip:
+    named = StatsTrip(
+        title=PAST.title,
+        start_date=PAST.start_date,
+        end_date=PAST.end_date,
+        countries=("IS", "GL"),
+    )
+    return replace(named, **changes)
+
+
+@pytest.mark.parametrize(
+    ("last", "named", "expected"),
+    [
+        (PAST, _named(), ("IS", "GL")),
+        (PAST, _named(countries=()), ()),
+        (PAST, _named(title=CURRENT.title), None),
+        (PAST, _named(start_date=date(2026, 6, 2)), None),
+        (PAST, _named(end_date=None), None),
+        (PAST, None, None),
+        (None, _named(), None),
+    ],
+)
+def test_last_trip_countries(
+    last: Trip | None, named: StatsTrip | None, expected: tuple[str, ...] | None
+) -> None:
+    """TREK's countries count only when its last trip is ours."""
+    stats = replace(STATS, last_trip=named)
+    assert last_trip_countries(last, stats) == expected
+    assert last_trip_countries(last, None) is None
 
 
 def test_departure_and_return_from_transport() -> None:
@@ -217,6 +251,7 @@ async def test_snapshot_from_api_key_client(
     assert snapshot.upcoming is not None and snapshot.upcoming.trip == UPCOMING
     assert ARCHIVED not in snapshot.trips
     assert snapshot.last == PAST
+    assert snapshot.last_countries is None
     assert snapshot.next_reservation is not None
     assert snapshot.next_reservation.reservation.title == "Dinner at Ramiro"
     assert snapshot.unread_notifications is None

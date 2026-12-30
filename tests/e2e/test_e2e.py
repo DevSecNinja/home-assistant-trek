@@ -297,6 +297,10 @@ def assert_core_entities(
     assert last["state"] == past["title"]
     assert str(last["attributes"]["end_date"]) == past["end"].isoformat()
     assert float(s["days_since_last_trip"]["state"]) == (today - past["end"]).days
+    # TREK's last trip is the Lisbon trip under way, not Rome, so its countries
+    # must not be shown for Rome (and MCP never has them).
+    assert trek_v1["stats"]["last_trip"]["title"] == current["title"]
+    assert "countries" not in last["attributes"], last["attributes"]
 
     assert local(s["trip_departure"]["state"]).date() == current["start"]
     assert local(s["trip_return"]["state"]).date() == current["end"]

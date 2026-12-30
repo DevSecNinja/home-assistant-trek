@@ -144,6 +144,10 @@ class TrekMcpClient:
         )
 
     async def async_get_stats(self) -> TravelStats:
+        # No ``last_trip``: the atlas ``lastTrip`` carries a single
+        # ``countryCode`` (the first place that resolves), and the per-country
+        # ``lastVisit`` dates mix in other trips (one ending the same day, or
+        # one under way that ends "today"), so neither gives the full list.
         data = as_object(await self._mcp.call_tool("get_atlas_stats"), "atlas")
         if isinstance(travel := data.get("travel"), dict):
             return TravelStats(

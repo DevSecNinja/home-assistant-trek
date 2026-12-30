@@ -19,7 +19,7 @@ The authoritative definitions are code:
 | `Budget`             | not available (`None`)                                                                                           | `get_trip_summary.budget`: `currency`, `total`, `by_category`, `item_count`, `unconverted_item_ids`                               |
 | packing              | not available                                                                                                    | `get_trip_summary.packing.items[]` (`checked` 0/1)                                                                                |
 | todos                | not available                                                                                                    | `get_trip_summary.todos[]` (`checked`, `due_date`, `description`)                                                                 |
-| `TravelStats`        | `GET /stats`: `total_*`                                                                                          | `get_atlas_stats.travel`: `totalTrips`, `countries`, `cities`, `totalPlaces`, `totalDays`, `totalDistanceKm`                      |
+| `TravelStats`        | `GET /stats`: `total_*`, `last_trip` (`StatsTrip`: `title`, dates, `countries`)                                  | `get_atlas_stats.travel`: `totalTrips`, `countries`, `cities`, `totalPlaces`, `totalDays`, `totalDistanceKm`; no `last_trip`      |
 | `BucketItem`         | `GET /bucket-list` → `items[]`, `target_date`                                                                    | `list_bucket_list`                                                                                                                |
 | unread notifications | not available                                                                                                    | `get_unread_notification_count` → `count`                                                                                         |
 
@@ -35,6 +35,8 @@ Unknown fields are ignored. Missing optional fields map to `None`.
   **Upcoming**: earliest `start_date` (ties: lowest id). **Last**: among
   trips with `end_date < today`, the latest `end_date` (ties: latest
   `start_date`, then highest id); trip list data only, no details.
+  **Last countries**: `TravelStats.last_trip.countries` when its `title`,
+  `start_date` and `end_date` equal those of the last trip, else `None`.
 - **Status**: `travelling` if current, `upcoming` if only upcoming, else `none`.
 - **Departure / return**: see the `TrekSnapshot` docstring.
 - **Next reservation**: smallest aware start ≥ `fetched_at` among the timed

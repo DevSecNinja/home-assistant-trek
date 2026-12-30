@@ -94,6 +94,26 @@ def latest_ended_trip(trips: Iterable[Trip], today: date) -> Trip | None:
     )
 
 
+def last_trip_countries(
+    last: Trip | None, stats: TravelStats | None
+) -> tuple[str, ...] | None:
+    """Return the countries of ``last`` when TREK's statistics name that trip.
+
+    TREK's last trip is the started trip with the latest end date, which can
+    still be under way, and it carries no id. Its countries are used only when its
+    title and dates are those of our last trip.
+    """
+    if last is None or stats is None or (named := stats.last_trip) is None:
+        return None
+    if (named.title, named.start_date, named.end_date) != (
+        last.title,
+        last.start_date,
+        last.end_date,
+    ):
+        return None
+    return named.countries
+
+
 def _aware(value: datetime, tz: tzinfo) -> datetime:
     """Return a TREK datetime in the Home Assistant time zone.
 
@@ -210,6 +230,7 @@ def build_snapshot(
         key=lambda item: item.start,
     )
     next_reservation = next((item for item in reservations if item.start >= now), None)
+    last = latest_ended_trip(trips, today)
     return TrekSnapshot(
         fetched_at=now,
         today=today,
@@ -231,7 +252,8 @@ def build_snapshot(
         next_departure=(
             timed_departure(upcoming, tz) if upcoming is not None else None
         ),
-        last=latest_ended_trip(trips, today),
+        last=last,
+        last_countries=last_trip_countries(last, stats),
     )
 
 
