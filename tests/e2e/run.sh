@@ -16,6 +16,12 @@
 #   run.sh cards-test  run the Playwright card tests against it (screenshots
 #                 land in specs/002-trek-cards/evidence)
 #   run.sh cards-down  remove only the card Home Assistant and its state
+#   run.sh cards  cards-up, then cards-test
+#   run.sh pull [LOG]  pull the images of both stacks in the background,
+#                 output to LOG; `compose up` and `run` wait for a pull in
+#                 progress (CI starts it before installing the toolchains)
+#   run.sh logs   write the container logs of both stacks to
+#                 .artifacts/logs
 #
 # Extra arguments after `up` or `test` go to pytest (e.g. `-k oauth -x`).
 set -euo pipefail
@@ -77,6 +83,14 @@ cards_compose() {
     docker compose -f compose.cards.yaml "$@"
 }
 
+cards_up() {
+    mkdir -p config-cards
+    sed 's/18123/18124/g' config/configuration.yaml >config-cards/configuration.yaml
+    ensure_automations_file config-cards
+    cards_compose up -d --wait homeassistant-cards
+    cards_compose run --rm setup
+}
+
 cards_teardown() {
     cards_compose --profile tools down -v --remove-orphans
     rm -rf config-cards .cards-state.json
@@ -130,11 +144,7 @@ down)
     teardown
     ;;
 cards-up)
-    mkdir -p config-cards
-    sed 's/18123/18124/g' config/configuration.yaml >config-cards/configuration.yaml
-    ensure_automations_file config-cards
-    cards_compose up -d --wait homeassistant-cards
-    cards_compose run --rm setup
+    cards_up
     ;;
 cards-test)
     cards_compose run --rm playwright "$@"
@@ -142,8 +152,26 @@ cards-test)
 cards-down)
     cards_teardown
     ;;
+cards)
+    cards_up
+    cards_compose run --rm playwright "$@"
+    ;;
+pull)
+    log="${1:-${here}/.artifacts/pull.log}"
+    mkdir -p "$(dirname "${log}")"
+    (
+        docker compose pull --quiet
+        cards_compose --profile tools pull --quiet
+    ) >"${log}" 2>&1 &
+    ;;
+logs)
+    # Best effort: this runs after a failure, when a stack may be half up.
+    mkdir -p .artifacts/logs
+    docker compose logs --no-color >.artifacts/logs/stack.log 2>&1 || true
+    cards_compose logs --no-color >.artifacts/logs/cards.log 2>&1 || true
+    ;;
 *)
-    echo "usage: ${0} [up|test|reset-ha|demo|probe|down|cards-up|cards-test|cards-down] [args]" >&2
+    echo "usage: ${0} [up|test|reset-ha|demo|probe|down|cards-up|cards-test|cards-down|cards|pull|logs] [args]" >&2
     exit 2
     ;;
 esac

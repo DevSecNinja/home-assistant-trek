@@ -1,6 +1,9 @@
 {
   "domain": "trek",
   "name": "TREK",
+  "categories": [
+    "productivity_information"
+  ],
   "after_dependencies": [
     "automation",
     "frontend"

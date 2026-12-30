@@ -25,5 +25,15 @@
       matchJsonata: ["managerData.depGroup = 'minimum'"],
       enabled: false,
     },
+    {
+      // ci.yml and lefthook run ruff from the uv dev group; the shared lint
+      // workflow installs it from .mise.toml. One branch and one soak keep
+      // both pins on the same release.
+      description: "Update the ruff dev dependency and the .mise.toml ruff pin together",
+      matchManagers: ["pep621", "mise"],
+      matchDepNames: ["ruff"],
+      groupName: "ruff",
+      minimumReleaseAge: "14 days",
+    },
   ],
 }
