@@ -14,6 +14,8 @@ Layout of the seeded world:
   because that is the account a Home Assistant user would link. The admin owns
   a second machine client so a client-credentials entry for another TREK user
   can stay configured next to the SSO user's OAuth entry.
+* Seeded flights carry their airports as route endpoints with coordinates,
+  which TREK returns over MCP only (the transport points on the trip map).
 * The admin is added as a second traveller on the current trip, and invites
   the SSO user to throwaway trips so that user has unread notifications.
 
@@ -85,6 +87,15 @@ ADMIN_MACHINE_CLIENT_NAME = "hatrek-e2e admin machine"
 NOTIFICATION_TRIP_TITLE = "E2E notification carrier"
 UNREAD_NOTIFICATIONS = 2
 HA_REDIRECT_URI = "http://127.0.0.1:18123/auth/external/callback"
+# Airport positions for the seeded flights' route endpoints, which TREK only
+# returns over MCP (the transport points on the trip map). TREK replaces them
+# with its own airport database position and names them "<city> (<code>)".
+AIRPORTS = {
+    "AMS": ("Amsterdam Airport Schiphol", 52.3105, 4.7683),
+    "LIS": ("Lisbon Humberto Delgado Airport", 38.7742, -9.1342),
+    "NRT": ("Narita International Airport", 35.7720, 140.3929),
+    "FCO": ("Rome Fiumicino Airport", 41.8003, 12.2389),
+}
 TRIP_TITLES = {
     "current": "E2E Lisbon city break",
     "upcoming": "E2E Japan spring trip",
@@ -479,6 +490,50 @@ def day_index(days: list[dict[str, Any]], idx: int) -> dict[str, Any]:
     return days[idx] if idx >= 0 else days[len(days) + idx]
 
 
+def flight_endpoints(
+    fl: dict[str, Any], dep: dict[str, Any], arr: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """The ``from`` and ``to`` airports of a seeded flight, with coordinates."""
+    _, _, frm, to = fl["meta"]
+    ends = (("from", frm, dep["date"], fl["time"]), ("to", to, arr["date"], fl["end"]))
+    return [
+        {
+            "role": role,
+            "sequence": seq,
+            "name": AIRPORTS[code][0],
+            "code": code,
+            "lat": AIRPORTS[code][1],
+            "lng": AIRPORTS[code][2],
+            "local_date": day,
+            "local_time": hhmm,
+        }
+        for seq, (role, code, day, hhmm) in enumerate(ends)
+    ]
+
+
+def ensure_flight_endpoints(user: Client, spec: dict[str, Any], tid: int) -> None:
+    """Add route endpoints to flights of a trip seeded before they existed."""
+    base = f"{TREK_URL}/api/trips/{tid}"
+    days = sorted(
+        check(user.get(f"{base}/days"), 200)["days"], key=lambda x: x["day_number"]
+    )
+    flights = {fl["title"]: fl for fl in spec["flights"]}
+    for res in check(user.get(f"{base}/reservations"), 200)["reservations"]:
+        fl = flights.get(res["title"])
+        if fl is None or res.get("endpoints"):
+            continue
+        dep = day_index(days, fl["day"])
+        arr = day_index(days, fl.get("end_day", fl["day"]))
+        check(
+            user.put(
+                f"{base}/reservations/{res['id']}",
+                json_body={"endpoints": flight_endpoints(fl, dep, arr)},
+            ),
+            200,
+        )
+        log(f"trek: added route endpoints to {res['title']!r}")
+
+
 def create_trip(user: Client, spec: dict[str, Any]) -> int:
     base = f"{TREK_URL}/api/trips"
     trip = check(
@@ -582,6 +637,7 @@ def create_trip(user: Client, spec: dict[str, Any]) -> int:
                         "departure_airport": frm,
                         "arrival_airport": to,
                     },
+                    "endpoints": flight_endpoints(fl, dep, arr),
                 },
             ),
         )
@@ -660,6 +716,8 @@ def seed_trips(user: Client, today: dt.date, *, reset: bool) -> dict[str, int]:
         if tid is None:
             tid = create_trip(user, spec)
             log(f"trek: created {spec['key']} trip {spec['title']!r} ({tid})")
+        else:
+            ensure_flight_endpoints(user, spec, tid)
         ids[spec["key"]] = tid
     return ids
 

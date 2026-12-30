@@ -53,6 +53,7 @@ def mock_healthy(aioclient_mock: AiohttpClientMocker) -> None:
 async def test_properties(client: TrekRestClient) -> None:
     assert client.auth_kind is AuthKind.API_KEY
     assert client.supports_extras is False
+    assert client.supports_transport_points is False
     with pytest.raises(TrekFeatureUnavailableError):
         await client.async_get_unread_notifications()
     await client.async_close()
@@ -342,6 +343,16 @@ async def test_get_trip_detail(
             end_date=date(2026, 12, 31),
             check_in=time(15, 0),
             check_out=time(11, 0),
+            latitude=38.714,
+            longitude=-9.1413,
+        ),
+    )
+    assert detail.unplanned_places == (
+        Place(
+            name="Pasteis de Belem",
+            address="R. de Belem 84-92, Lisboa",
+            latitude=38.6975,
+            longitude=-9.2032,
         ),
     )
     assert detail.budget is None
@@ -404,6 +415,7 @@ async def test_get_trip_detail_minimal(
         ),
     )
     assert detail.accommodations == ()
+    assert detail.unplanned_places == ()
 
 
 @pytest.mark.parametrize(
@@ -414,6 +426,7 @@ async def test_get_trip_detail_minimal(
         {"id": 1, "title": "x", "days": {}},
         {"id": 1, "title": "x", "days": [{"title": "no number"}]},
         {"id": 1, "title": "x", "accommodations": [{"address": "no name"}]},
+        {"id": 1, "title": "x", "unplanned_places": [{"address": "no name"}]},
     ],
 )
 async def test_get_trip_detail_malformed(

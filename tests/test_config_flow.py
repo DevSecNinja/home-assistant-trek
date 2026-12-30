@@ -47,6 +47,7 @@ from custom_components.trek.const import (
     OAUTH_SCOPES,
     OPT_INCLUDE_ARCHIVED,
     OPT_SCAN_INTERVAL,
+    OPT_SHOW_UNPLANNED_PLACES,
 )
 from custom_components.trek.issues import (
     ISSUE_MISSING_SCOPES,
@@ -1538,16 +1539,22 @@ async def test_reconfigure_sign_in_client_credentials(
 async def test_options_flow(
     hass: HomeAssistant, mock_config_entry: MockConfigEntry
 ) -> None:
-    """Options store an integer interval and the archived flag."""
+    """Options store an integer interval and the archived and map flags."""
     mock_config_entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "init"
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {OPT_SCAN_INTERVAL: 30.0, OPT_INCLUDE_ARCHIVED: True}
+        result["flow_id"],
+        {
+            OPT_SCAN_INTERVAL: 30.0,
+            OPT_INCLUDE_ARCHIVED: True,
+            OPT_SHOW_UNPLANNED_PLACES: True,
+        },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert mock_config_entry.options == {
         OPT_SCAN_INTERVAL: 30,
         OPT_INCLUDE_ARCHIVED: True,
+        OPT_SHOW_UNPLANNED_PLACES: True,
     }

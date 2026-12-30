@@ -63,6 +63,22 @@ class Place:
 
 
 @dataclass(frozen=True, slots=True)
+class ReservationEndpoint:
+    """One end or stop of a transport booking, with coordinates.
+
+    ``role`` is ``from``, ``stop`` or ``to``; ``sequence`` orders the points.
+    Only MCP returns these; ``/api/v1`` has no coordinates for bookings.
+    """
+
+    role: str
+    sequence: int
+    name: str
+    latitude: float
+    longitude: float
+    code: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class Reservation:
     """A booking (flight, train, hotel, restaurant, event, ...).
 
@@ -78,6 +94,7 @@ class Reservation:
     end: datetime | date | None
     id: int | None = None
     trip_id: int | None = None
+    endpoints: tuple[ReservationEndpoint, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,6 +107,8 @@ class Accommodation:
     end_date: date | None
     check_in: time | None
     check_out: time | None
+    latitude: float | None = None
+    longitude: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,11 +151,13 @@ class TripDetail:
     ``reservations`` includes scheduled and unscheduled bookings. The extras
     (``budget``, ``packing``, ``todos``) are ``None`` when the transport or
     TREK configuration cannot provide them, and an empty value when TREK
-    reports none.
+    reports none. ``unplanned_places`` are the places not assigned to a day;
+    only ``/api/v1`` returns them, MCP's trip summary leaves them out.
     """
 
     trip: Trip
     days: tuple[Day, ...] = ()
+    unplanned_places: tuple[Place, ...] = ()
     reservations: tuple[Reservation, ...] = ()
     accommodations: tuple[Accommodation, ...] = ()
     budget: Budget | None = None

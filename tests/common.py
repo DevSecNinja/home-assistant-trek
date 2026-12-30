@@ -240,6 +240,10 @@ class FakeTrekClient:
     def supports_extras(self) -> bool:
         return self._auth_kind is not AuthKind.API_KEY
 
+    @property
+    def supports_transport_points(self) -> bool:
+        return self._auth_kind is not AuthKind.API_KEY
+
     async def async_validate(self) -> TrekAccount:
         self._check("async_validate")
         return self.account

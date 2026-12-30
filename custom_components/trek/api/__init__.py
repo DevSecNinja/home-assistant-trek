@@ -33,6 +33,7 @@ from .models import (
     Day,
     Place,
     Reservation,
+    ReservationEndpoint,
     StatsTrip,
     TravelStats,
     TrekAccount,
@@ -58,6 +59,10 @@ class TrekClient(Protocol):
     @property
     def supports_extras(self) -> bool:
         """Whether budget, packing, to-dos and notifications can be read."""
+
+    @property
+    def supports_transport_points(self) -> bool:
+        """Whether bookings come with the coordinates of their endpoints."""
 
     @property
     def server_version(self) -> str | None:
@@ -109,6 +114,7 @@ __all__ = [
     "Day",
     "Place",
     "Reservation",
+    "ReservationEndpoint",
     "StatsTrip",
     "TravelStats",
     "TrekAccount",

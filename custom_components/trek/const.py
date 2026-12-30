@@ -17,6 +17,7 @@ CONF_OAUTH_CLIENT_SCOPES: Final = "oauth_client_scopes"
 
 OPT_SCAN_INTERVAL: Final = "scan_interval"
 OPT_INCLUDE_ARCHIVED: Final = "include_archived"
+OPT_SHOW_UNPLANNED_PLACES: Final = "show_unplanned_places"
 
 DEFAULT_SCAN_INTERVAL_MINUTES: Final = 15
 MIN_SCAN_INTERVAL_MINUTES: Final = 5

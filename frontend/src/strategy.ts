@@ -49,6 +49,24 @@ export function accountView(
         ...(account.entities.trips ? [card("trek-bookings-card")] : []),
       ],
     },
+    {
+      type: "grid",
+      cards: [
+        heading(s.map, "mdi:map"),
+        // Home Assistant's map card shows the trip's geo_location entities.
+        // It filters by source only, so every TREK account shares the map.
+        // Pins show their icon, and far away airports stay out of the zoom.
+        {
+          type: "map",
+          geo_location_sources: [
+            { source: "trek", label_mode: "icon" },
+            { source: "trek_transport", label_mode: "icon", focus: false },
+          ],
+          auto_fit: true,
+          grid_options: { columns: "full" },
+        },
+      ],
+    },
   ];
   const extras = [
     "packing_progress",

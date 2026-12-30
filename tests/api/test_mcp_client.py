@@ -21,6 +21,7 @@ from custom_components.trek.api import (
     ChecklistItem,
     Place,
     Reservation,
+    ReservationEndpoint,
     TravelStats,
     TrekAccount,
     TrekAuthError,
@@ -68,6 +69,7 @@ async def test_properties(session: ClientSession) -> None:
     )
     assert client.auth_kind is AuthKind.CLIENT_CREDENTIALS
     assert client.supports_extras is True
+    assert client.supports_transport_points is True
     assert client.server_version is None
     assert client.granted_scopes is None
     scoped = TrekMcpClient(
@@ -240,8 +242,12 @@ async def test_get_trip_detail(
             end_date=date(2026, 12, 31),
             check_in=time(15, 0),
             check_out=time(11, 0),
+            latitude=38.714,
+            longitude=-9.1413,
         ),
     )
+    # get_trip_summary has no unplanned places.
+    assert detail.unplanned_places == ()
     assert detail.budget == Budget(
         currency="EUR",
         total=1205.73,
@@ -302,10 +308,34 @@ async def test_get_trip_detail_variants(
     day["assignments"][1]["place"]["category"] = "Food"
     day["assignments"].append({"id": 99, "place": None})
     data["reservations"][1]["place_name"] = "Hotel place"
+    data["reservations"][0]["endpoints"] = None
+    data["reservations"][2]["endpoints"] = [
+        {
+            "role": "to",
+            "sequence": 2,
+            "name": "Lisbon",
+            "code": "LIS",
+            "lat": 38.77,
+            "lng": "-9.13",
+        },
+        {
+            "role": "from",
+            "sequence": 0,
+            "name": "Amsterdam Schiphol",
+            "code": "AMS",
+            "lat": 52.31,
+            "lng": 4.76,
+        },
+        {"name": "Porto", "lat": 41.24, "lng": -8.68},
+        {"role": "stop", "sequence": 3, "name": "Nowhere", "lat": None, "lng": 1.0},
+        {"role": "stop", "sequence": 4, "name": "", "lat": 1.0, "lng": 1.0},
+        "not an endpoint",
+    ]
     accommodation = data["accommodations"][0]
     accommodation["place_name"] = None
     accommodation["end_day_id"] = None
     accommodation["start_day_id"] = 12345
+    accommodation["place_lat"] = None
     mcp_server.tools["get_trip_summary"] = text_result(data)
 
     detail = await client.async_get_trip_detail(6)
@@ -316,9 +346,33 @@ async def test_get_trip_detail_variants(
     assert first.category == "Sights"
     assert second.category == "Food"
     assert detail.reservations[1].location == "Hotel place"
+    assert detail.reservations[0].endpoints == ()
+    assert detail.reservations[2].endpoints == (
+        ReservationEndpoint(
+            role="from",
+            sequence=0,
+            name="Amsterdam Schiphol",
+            latitude=52.31,
+            longitude=4.76,
+            code="AMS",
+        ),
+        ReservationEndpoint(
+            role="stop", sequence=0, name="Porto", latitude=41.24, longitude=-8.68
+        ),
+        ReservationEndpoint(
+            role="to",
+            sequence=2,
+            name="Lisbon",
+            latitude=38.77,
+            longitude=-9.13,
+            code="LIS",
+        ),
+    )
     assert detail.accommodations[0].name == "Hotel Avenida Palace"
     assert detail.accommodations[0].start_date is None
     assert detail.accommodations[0].end_date is None
+    assert detail.accommodations[0].latitude is None
+    assert detail.accommodations[0].longitude == -9.1413
     assert detail.budget is None
     assert detail.packing is None
     assert detail.todos == (ChecklistItem(id=1, name="T", checked=True),)

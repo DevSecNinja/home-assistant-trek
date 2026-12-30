@@ -618,6 +618,7 @@ var an = {
 	dashboardTitle: "Travel",
 	statistics: "Statistics",
 	calendar: "Calendar",
+	map: "Map",
 	strategyName: "TREK",
 	strategyDescription: "Trips, bookings, packing and travel statistics for each TREK account."
 }, on = {
@@ -697,6 +698,7 @@ var an = {
 	dashboardTitle: "Reizen",
 	statistics: "Statistieken",
 	calendar: "Agenda",
+	map: "Kaart",
 	strategyName: "TREK",
 	strategyDescription: "Reizen, boekingen, inpakken en reisstatistieken voor elk TREK-account."
 };
@@ -2017,6 +2019,21 @@ async function ta(e, t) {
 					a("trek-trip-card"),
 					...t.entities.trips ? [a("trek-bookings-card")] : []
 				]
+			}, {
+				type: "grid",
+				cards: [$(i.map, "mdi:map"), {
+					type: "map",
+					geo_location_sources: [{
+						source: "trek",
+						label_mode: "icon"
+					}, {
+						source: "trek_transport",
+						label_mode: "icon",
+						focus: !1
+					}],
+					auto_fit: !0,
+					grid_options: { columns: "full" }
+				}]
 			}];
 			return [
 				"packing_progress",

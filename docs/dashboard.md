@@ -8,8 +8,8 @@ nothing else to install. The cards are read-only.
 
 **Settings > Dashboards > Add dashboard > TREK** (under community dashboards)
 creates a dashboard with one view per TREK account: the trip, upcoming
-bookings, packing and to-dos (OAuth entries only), travel statistics and the
-trips calendar. It follows new and removed accounts by itself. In YAML:
+bookings, the [trip map](#trip-map), packing and to-dos (OAuth entries only),
+travel statistics and the trips calendar. It follows new and removed accounts by itself. In YAML:
 
 ```yaml
 strategy:
@@ -60,6 +60,53 @@ max_items: 10
 
 The full card contract (options, entities and attributes the cards read) is
 in [specs/002-trek-cards/contracts/card-v1.md](../specs/002-trek-cards/contracts/card-v1.md).
+
+## Trip map
+
+The current trip, or else the next one, is on Home Assistant's own map card
+through `geo_location` entities. Places, stays and ideas have the source
+`trek`; airports and stations have the source `trek_transport`:
+
+- every itinerary place that has coordinates, named "Day N: place";
+- every stay with coordinates;
+- the airports and stations of bookings (OAuth and machine-client entries
+  only, because TREK's API keys return no coordinates for bookings). A point
+  used by several bookings appears once;
+- unplanned places, named "Idea: place", when **Show unplanned places on the
+  map** is on in the [options](../README.md#options). TREK only returns them
+  to API keys.
+
+The entities have no unique ID and no device. They follow the trip and
+disappear when there is no current or next trip. Their state is the distance
+from home in km; the attributes hold the account (the TREK device name), the
+trip title, day, date, times, address, category and `kind` (`place`, `idea`,
+`stay` or `transport`).
+
+```yaml
+type: map
+geo_location_sources:
+  - source: trek
+    label_mode: icon
+  - source: trek_transport
+    label_mode: icon
+    focus: false
+auto_fit: true
+```
+
+`label_mode: icon` shows each point's icon instead of an abbreviation of its
+name. `focus: false` keeps the airports out of the zoom, so the map fits the
+destination rather than the whole flight. Without it the departure airport
+at home zooms the map out to a whole continent. Leave the `trek_transport`
+source out to hide airports and stations altogether.
+
+The map card filters on the source only, so with several TREK accounts it
+shows the points of all of them, also in the per-account views of the TREK
+dashboard.
+
+The map tiles come from the map provider Home Assistant uses (CARTO with
+OpenStreetMap data by default), so your browser asks that provider for the
+area around your trip. Routes between points and colours per day are out of
+scope for this first version.
 
 ## Built-in cards only
 
@@ -135,6 +182,14 @@ views:
         initial_view: listWeek
         entities:
           - calendar.trek_ssouser_trips
+      - type: map
+        geo_location_sources:
+          - source: trek
+            label_mode: icon
+          - source: trek_transport
+            label_mode: icon
+            focus: false
+        auto_fit: true
       - type: todo-list
         entity: todo.trek_ssouser_packing_list
         hide_completed: true

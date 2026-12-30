@@ -91,6 +91,7 @@ const en = {
   dashboardTitle: "Travel",
   statistics: "Statistics",
   calendar: "Calendar",
+  map: "Map",
   strategyName: "TREK",
   strategyDescription:
     "Trips, bookings, packing and travel statistics for each TREK account.",
@@ -182,6 +183,7 @@ const nl: Strings = {
   dashboardTitle: "Reizen",
   statistics: "Statistieken",
   calendar: "Agenda",
+  map: "Kaart",
   strategyName: "TREK",
   strategyDescription:
     "Reizen, boekingen, inpakken en reisstatistieken voor elk TREK-account.",

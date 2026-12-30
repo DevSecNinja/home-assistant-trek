@@ -74,8 +74,8 @@ revokes the grant. Add the integration separately on each instance instead.
 
 ## Entities
 
-All entities belong to one device per TREK account. "Focus trip" means the
-trip you are on, otherwise the next one.
+All entities belong to one device per TREK account, except the trip map
+points. "Focus trip" means the trip you are on, otherwise the next one.
 
 | Entity                                                                                           | Description                                                                                                                                     |
 | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -95,6 +95,7 @@ trip you are on, otherwise the next one.
 | Open to-dos (OAuth)                                                                              | Unchecked to-dos of the focus trip                                                                                                              |
 | Unread notifications\* (OAuth)                                                                   | TREK in-app notifications                                                                                                                       |
 | Packing list, Trip to-dos (OAuth, to-do lists)                                                   | Read-only lists of the focus trip                                                                                                               |
+| Trip map points (geo location)                                                                   | Places, stays and (OAuth) airports and stations of the focus trip for the map card; no device, see [Trip map](docs/dashboard.md#trip-map)       |
 
 \* Disabled by default, because few people need them. To enable one, open the
 TREK device under **Settings > Devices & services > TREK**, select
@@ -201,8 +202,8 @@ The integration brings its own dashboard cards. They load automatically, with
 no resource to add and no second HACS download.
 
 - **Ready-made dashboard**: **Settings > Dashboards > Add dashboard > TREK**
-  gives one view per TREK account with the trip, bookings, packing and to-dos,
-  statistics and calendar.
+  gives one view per TREK account with the trip, bookings, a map of the trip,
+  packing and to-dos, statistics and calendar.
 - **Cards**: **Edit > Add card**, search for "TREK": trip, upcoming bookings,
   travel statistics, and packing and to-dos. Each has a visual editor; with
   several TREK accounts you pick one there.
@@ -221,6 +222,9 @@ YAML and a dashboard built only from Home Assistant's own cards are in
 - **Update interval**: 5 to 120 minutes (default 15). Each update makes at
   most six requests to TREK, well below its rate limits.
 - **Include archived trips** (default off).
+- **Show unplanned places on the map** (default off): adds the trip's ideas
+  to the [trip map](docs/dashboard.md#trip-map). TREK only returns them to
+  API keys.
 
 **Reconfigure** offers **Change server address** and **Sign in again**. Sign
 in again to grant other permissions, for example after a new version asks for
