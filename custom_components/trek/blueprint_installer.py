@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 from typing import Final
 
-from homeassistant.components.automation import DATA_COMPONENT
+from homeassistant.components.automation.const import DATA_COMPONENT
 from homeassistant.const import SERVICE_RELOAD
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.start import async_at_started

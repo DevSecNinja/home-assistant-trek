@@ -10,7 +10,7 @@ The integration is read-only. It never changes anything in TREK.
 
 ## Requirements
 
-- Home Assistant 2026.10 or newer
+- Home Assistant 2026.11 or newer
 - TREK 5.3.1 or newer, reachable from Home Assistant
 - For OAuth: the MCP add-on enabled in TREK (Admin > Add-ons)
 
@@ -300,6 +300,13 @@ mise run check         # tests (current and minimum HA), lint, mypy
 mise run e2e           # TREK + Pocket ID + Home Assistant in Docker
 mise run frontend-install && mise run frontend-build   # the cards (frontend/)
 ```
+
+The backend tests use Home Assistant's own
+[`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), whose
+releases pin the matching Home Assistant version. `mise run test` uses the
+current release from the `dev` group. `mise run test-minimum` uses the
+`minimum` group, whose pin must equal the minimum in `hacs.json` and only moves
+when the supported floor does.
 
 The cards live in [`frontend/`](frontend) (Lit, TypeScript, Vite). The build
 writes `custom_components/trek/www/trek-cards.js`, which is committed because

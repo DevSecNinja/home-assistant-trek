@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import pytest
 from aiohttp import ClientSession
-from pytest_homeassistant_custom_component.test_util.aiohttp import (
+from pytest_homeassistant.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 

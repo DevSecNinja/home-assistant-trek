@@ -21,7 +21,7 @@
       description: "Keep the minimum-version test harness pin fixed",
       matchManagers: ["pep621"],
       matchDepTypes: ["dependency-groups"],
-      matchPackageNames: ["pytest-homeassistant-custom-component"],
+      matchPackageNames: ["pytest-homeassistant"],
       matchJsonata: ["managerData.depGroup = 'minimum'"],
       enabled: false,
     },

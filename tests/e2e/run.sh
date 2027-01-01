@@ -36,7 +36,7 @@ run_tests() {
         -o addopts= \
         -m e2e \
         -p no:cacheprovider \
-        -p no:homeassistant \
+        -p no:pytest_homeassistant \
         --confcutdir=tests/e2e \
         --force-enable-socket \
         --no-cov \

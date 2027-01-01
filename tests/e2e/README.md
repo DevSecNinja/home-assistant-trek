@@ -238,7 +238,7 @@ load a config that includes a missing file) and `mobile_app`.
 
 The pytest command in `run.sh` overrides the offline suite's settings:
 `-o addopts=` drops `-m 'not e2e'`, `--disable-socket` and coverage;
-`-p no:homeassistant` and `--confcutdir=tests/e2e` keep the in-process Home
+`-p no:pytest_homeassistant` and `--confcutdir=tests/e2e` keep the in-process Home
 Assistant test harness and `tests/conftest.py` out; `--force-enable-socket`
 allows network access. Calendar responses and diagnostics are saved to
 `.artifacts/ha/`, and the Home Assistant log is `config/home-assistant.log`.
