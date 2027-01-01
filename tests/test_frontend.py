@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.typing import ClientSessionGenerator
 
 from custom_components.trek.const import DOMAIN
 from custom_components.trek.frontend import CARDS_PATH, CARDS_URL

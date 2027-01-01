@@ -11,11 +11,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.components.diagnostics import (
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.components.diagnostics import (
     get_diagnostics_for_config_entry,
 )
-from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
+from pytest_homeassistant.typing import ClientSessionGenerator
 
 from custom_components.trek.api import AuthKind
 from custom_components.trek.api.rest import API_KEY_SCOPES
@@ -211,7 +211,7 @@ async def test_fix_flow_starts_reauth(
 
     manager = repairs_flow_manager(hass)
     assert manager is not None
-    result = await manager.async_init(DOMAIN, data={"issue_id": ISSUE_ID})
+    result = await manager.async_init(DOMAIN, context={"issue_id": ISSUE_ID})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == auth_kind.value
     placeholders = result["description_placeholders"]
@@ -247,7 +247,7 @@ async def test_fix_flow_issue_gone(
         hass, ISSUE_ID, {"entry_id": mock_config_entry.entry_id}
     )
     flow.hass = hass
-    flow.issue_id = ISSUE_ID
+    flow.context = {"issue_id": ISSUE_ID}
     result = await flow.async_step_init()
     assert result["type"] is FlowResultType.FORM
     assert result["description_placeholders"] is None
