@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/DevSecNinja/home-assistant-trek/compare/v0.3.0...v0.4.0) (2027-01-01)
+
+
+### Features
+
+* add the countries of the last trip ([#47](https://github.com/DevSecNinja/home-assistant-trek/issues/47)) ([bddce59](https://github.com/DevSecNinja/home-assistant-trek/commit/bddce5917fc1ddb1f5f4bb154ec95513435b47d9))
+* show the trip on the built-in map ([#48](https://github.com/DevSecNinja/home-assistant-trek/issues/48)) ([5ec9b91](https://github.com/DevSecNinja/home-assistant-trek/commit/5ec9b91d5329c3d51c322b3f52436aabcdc6b22c))
+
+
+### Bug Fixes
+
+* **ci:** let Renovate track the hassfest and HACS action pins ([#56](https://github.com/DevSecNinja/home-assistant-trek/issues/56)) ([5c1b2f1](https://github.com/DevSecNinja/home-assistant-trek/commit/5c1b2f1443cfd4c20edbcf447d1946086bd79c2a))
+
 ## [0.3.0](https://github.com/DevSecNinja/home-assistant-trek/compare/v0.2.0...v0.3.0) (2026-12-29)
 
 
