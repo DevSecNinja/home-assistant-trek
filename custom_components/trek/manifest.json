@@ -5,6 +5,9 @@
     "automation",
     "frontend"
   ],
+  "categories": [
+    "productivity_information"
+  ],
   "codeowners": [
     "@DevSecNinja"
   ],

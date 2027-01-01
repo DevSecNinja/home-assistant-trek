@@ -9,6 +9,9 @@ min_version = "2026.11.14"
 python = "3.14.11"
 node = "24.24.0"
 uv = "0.14.0"
+# Same version as the ruff dev dependency in pyproject.toml (Renovate groups
+# them); the shared lint workflow runs ruff only when it is pinned here.
+ruff = "0.17.8"
 lefthook = "2.3.3"
 dprint = "0.66.1"
 yamlfmt = "0.21.0"

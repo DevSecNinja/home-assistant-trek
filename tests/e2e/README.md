@@ -14,11 +14,14 @@ All images are pinned by digest in [`compose.yaml`](compose.yaml). Ports are
 published on `127.0.0.1` only, the volumes (`hatrek-e2e-*`) are disposable and
 every credential is a test-only value.
 
-The [E2E workflow](../../.github/workflows/e2e.yml) runs `run.sh up` and the
-card tests on every pull request that touches the integration, the cards, these
+The [E2E workflow](../../.github/workflows/e2e.yml) runs `run.sh up` and
+`run.sh cards` on every pull request that touches the integration, the cards, these
 tests or the Python dependencies, so Renovate's image bumps are tested before
 they automerge. `test_e2e.py` reads the expected TREK version from the image tag
-in `compose.yaml`.
+in `compose.yaml`. Before that, it starts `run.sh pull` to pull the images of
+both stacks in the background while the toolchains install, and after a failure
+`run.sh logs` writes the container logs to `.artifacts/logs` for the uploaded
+artifact.
 
 ## Networking
 
@@ -255,6 +258,7 @@ config in `config-cards/` (gitignored), and the integration mounted read-only.
 ./run.sh cards-up     # needs a running, seeded stack (./run.sh up)
 ./run.sh cards-test   # Playwright; extra arguments go to `playwright test`
 ./run.sh cards-down   # remove only the card Home Assistant and its state
+./run.sh cards        # cards-up, then cards-test (what CI runs)
 ```
 
 `cards-up` writes `config-cards/configuration.yaml` from
